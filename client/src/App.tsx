@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { socket } from './socket';
+import Login from './login';
 
 // Placeholder home page: proves the client <-> server wiring works.
 // Replace with the router + real pages once auth and chat land.
@@ -43,6 +44,7 @@ export default function App() {
 
   return (
     <main className="container">
+      <Login />
       <h1>Group 22: Mini Games and Chat</h1>
       <p>Project skeleton is running.</p>
       <table>
