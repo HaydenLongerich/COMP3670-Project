@@ -1,5 +1,18 @@
 import { useEffect, useState } from 'react';
 
+// Asks the server who is logged in (based on the session cookie).
+// Returns the username, or null if not logged in.
+async function fetchCurrentUser(): Promise<string | null> {
+  const response = await fetch('/api/me');
+
+  if (!response.ok) {
+    return null;
+  }
+
+  const data = await response.json();
+  return data.username;
+}
+
 export default function Login() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -13,36 +26,47 @@ export default function Login() {
     const response = await fetch('/api/' + mode, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ username, password })
+      body: JSON.stringify({ username, password }),
     });
 
     const data = await response.json();
     alert(data.message);
-  }
 
-  async function loadCurrentUser() {
-    const response = await fetch('/api/me');
-
-    if (!response.ok) {
-      setLoggedInUsername(null);
-      return;
+    // After a successful login the server has set the session cookie,
+    // so ask who we are now and switch to the "Welcome" view.
+    if (mode === 'login' && response.ok) {
+      setPassword('');
+      setLoggedInUsername(await fetchCurrentUser());
     }
-
-    const data = await response.json();
-    setLoggedInUsername(data.username);
   }
 
+  // On page load, check whether a session cookie already logs us in.
   useEffect(() => {
-    loadCurrentUser().catch(() => setLoggedInUsername(null));
+    let cancelled = false;
+
+    fetchCurrentUser()
+      .then((name) => {
+        if (!cancelled) setLoggedInUsername(name);
+      })
+      .catch(() => {
+        if (!cancelled) setLoggedInUsername(null);
+      });
+
+    // Ignore a late response if the component is removed before it arrives.
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   if (loggedInUsername !== null) {
     return (
       <>
         <h1>Welcome, {loggedInUsername}!</h1>
-        <button type="button" onClick={handleLogout}>Log out</button>
+        <button type="button" onClick={handleLogout}>
+          Log out
+        </button>
       </>
     );
   }
@@ -58,8 +82,7 @@ export default function Login() {
 
       setPassword('');
       setLoggedInUsername(null);
-    } 
-    catch {
+    } catch {
       alert('Could not reach the server. Try again.');
     }
   }
@@ -84,19 +107,18 @@ export default function Login() {
 
       <button type="submit">{mode === 'login' ? 'Log in' : 'Create account'}</button>
 
-      <button type="button" 
+      <button
+        type="button"
 
         onClick={() => {
           if (mode === 'login') {
             setMode('register');
-          } 
-          else {
+          } else {
             setMode('login');
           }
-        }}>
-
+        }}
+      >
         {mode === 'login' ? 'Create account instead' : 'Log in instead'}
-        
       </button>
     </form>
   );
