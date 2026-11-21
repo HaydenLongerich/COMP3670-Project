@@ -56,9 +56,14 @@ app.post('/api/logout', (req, res) => {
   res.status(204).end();
 });
 
-app.post('/api/register', async(req, res) => {
+app.post('/api/register', async (req, res) => {
   const { username, password } = req.body ?? {};
-  if (typeof username !== 'string' || !username.trim() || typeof password !== 'string' || !password) {
+  if (
+    typeof username !== 'string' ||
+    !username.trim() ||
+    typeof password !== 'string' ||
+    !password
+  ) {
     res.status(400).json({ message: 'Enter a username and password' });
     return;
   }
@@ -80,13 +85,17 @@ app.post('/api/register', async(req, res) => {
   accounts.set(trimmedUsername, passwordHash);
 
   res.json({ message: 'Registration request received' });
-
 });
 
 app.post('/api/login', async (req, res) => {
   const { username, password } = req.body ?? {};
 
-  if (typeof username !== 'string' || !username.trim() || typeof password !== 'string' || !password) {
+  if (
+    typeof username !== 'string' ||
+    !username.trim() ||
+    typeof password !== 'string' ||
+    !password
+  ) {
     res.status(400).json({ message: 'Enter a username and password' });
     return;
   }
@@ -133,5 +142,3 @@ createSocketServer(httpServer);
 httpServer.listen(config.port, () => {
   console.log(`[server] listening on http://localhost:${config.port}`);
 });
-
-
