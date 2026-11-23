@@ -44,7 +44,15 @@ export interface ServerToClientEvents {
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface InterServerEvents {}
 
-/** Per-socket data attached on the server (filled in by auth later). */
+/**
+ * Per-socket data attached on the server. Set by the login check when the socket
+ * connects, so every handler can rely on knowing who sent an event.
+ */
 export interface SocketData {
-  user?: PublicUser;
+  user: PublicUser;
+  /** The login session (sessionID cookie) this socket belongs to. */
+  sessionId: string;
 }
+
+/** Error message the server sends when a socket connects without a valid login. */
+export const SOCKET_NOT_LOGGED_IN = 'not logged in';

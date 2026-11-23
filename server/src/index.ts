@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { config } from './config';
-import { createSocketServer } from './socket';
+import { createSocketServer, disconnectSession } from './socket';
 import * as argon2 from 'argon2';
 import cookieParser from 'cookie-parser';
 import {
@@ -19,6 +19,10 @@ import {
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
+
+// One HTTP server for both the REST API (Express) and the live connection (Socket.IO).
+const httpServer = createServer(app);
+const io = createSocketServer(httpServer);
 
 // Accounts and sessions are stored in SQLite (server/src/db), so they survive restarts.
 // Clear out expired sessions once an hour.
@@ -53,6 +57,8 @@ app.post('/api/logout', (req, res) => {
 
   if (typeof sessionID === 'string') {
     deleteSession(sessionID);
+    // Also close this session's live socket connections (chat, games).
+    disconnectSession(io, sessionID);
   }
 
   res.clearCookie('sessionID', {
@@ -149,9 +155,6 @@ if (config.isProd) {
     res.sendFile(path.join(clientDist, 'index.html'));
   });
 }
-
-const httpServer = createServer(app);
-createSocketServer(httpServer);
 
 httpServer.listen(config.port, () => {
   console.log(`[server] listening on http://localhost:${config.port}`);

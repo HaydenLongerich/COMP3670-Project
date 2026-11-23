@@ -55,7 +55,7 @@ export default function App() {
           </tr>
           <tr>
             <th>Socket.IO</th>
-            <td>{connected ? 'connected' : 'disconnected'}</td>
+            <td>{connected ? 'connected' : 'disconnected (log in to connect)'}</td>
           </tr>
           <tr>
             <th>Transport</th>

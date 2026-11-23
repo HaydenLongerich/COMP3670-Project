@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { SOCKET_NOT_LOGGED_IN } from '@group22/shared';
+import { socket } from './socket';
 
 // Asks the server who is logged in (based on the session cookie).
 // Returns the username, or null if not logged in.
@@ -57,6 +59,35 @@ export default function Login() {
     // Ignore a late response if the component is removed before it arrives.
     return () => {
       cancelled = true;
+    };
+  }, []);
+
+  // The live connection (chat, games) only works when logged in: the server checks
+  // the session cookie when the socket connects. Connect on login, disconnect on logout.
+  useEffect(() => {
+    if (loggedInUsername !== null) {
+      socket.connect();
+    } else {
+      socket.disconnect();
+    }
+  }, [loggedInUsername]);
+
+  // If the server says our login is no longer valid (expired, or logged out in
+  // another tab), go back to the login form.
+  useEffect(() => {
+    const onConnectError = (err: Error) => {
+      if (err.message === SOCKET_NOT_LOGGED_IN) setLoggedInUsername(null);
+    };
+    const onServerError = (message: string) => {
+      alert(message);
+      setLoggedInUsername(null);
+    };
+
+    socket.on('connect_error', onConnectError);
+    socket.on('system:error', onServerError);
+    return () => {
+      socket.off('connect_error', onConnectError);
+      socket.off('system:error', onServerError);
     };
   }, []);
 
