@@ -2,7 +2,7 @@
 
 A website where users chat in DMs or groups (up to 10 people) and use those chat rooms as lobbies for multiplayer mini games.
 
-**Stack:** React + TypeScript (Vite) · Node.js + Express + TypeScript · Socket.IO · SQL
+**Stack:** React + TypeScript (Vite) · Node.js + Express + TypeScript · Socket.IO · SQLite
 
 ## Layout
 
@@ -16,7 +16,7 @@ shared/   TypeScript types used by BOTH sides: the Socket.IO event contract and 
 
 ## Getting started
 
-Requires Node 22+ (developed on Node 24).
+Requires Node 22.13+ (developed on Node 24). The database uses Node's built-in `node:sqlite` module, which needs 22.13 or newer.
 
 ```bash
 npm install
@@ -47,6 +47,19 @@ NODE_ENV=production npm start
 ```
 
 In production the Node server serves the built React app itself, so the site, REST API and WebSocket all share one port.
+
+## Database
+
+SQLite, through Node's built-in `node:sqlite` (no extra packages, nothing to install).
+
+- The database file is `server/data/app.db`. It's created with all tables the first time the server starts, and it's git-ignored, so each person has their own local copy. Set `DB_PATH` in `server/.env` to move it, or to `:memory:` for a throwaway database.
+- To start fresh, stop the server and delete `server/data/`.
+- `server/src/db/schema.ts` is the full schema: users and sessions, games and high scores, friends, chat rooms (DMs and groups of up to 10) and messages, game invites, matches with rounds and moves, and tournaments with brackets. It's normalized to 3NF, and calculated values (match points, leaderboards, win records, friend lists) are views.
+- `server/src/db/*.ts` has the functions the server calls (`createUser`, `getSessionUser`, `saveMessage`, `getRecentMessages`, ...). They return the types in `shared/src/models.ts`. Database ids are integers, sent to the client as strings.
+- To change the schema after people have a database: bump `SCHEMA_VERSION` in `schema.ts` and add a migration step in `server/src/db/connection.ts`.
+- You'll see `ExperimentalWarning: SQLite is an experimental feature` on start. That's expected.
+
+To look inside the database, open `server/data/app.db` with [DB Browser for SQLite](https://sqlitebrowser.org/) or the SQLite extension for VS Code.
 
 ## Where things go next
 

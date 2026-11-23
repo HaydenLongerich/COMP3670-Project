@@ -5,14 +5,24 @@ import express from 'express';
 import { config } from './config';
 import { createSocketServer } from './socket';
 import * as argon2 from 'argon2';
-import { randomUUID } from 'node:crypto';
 import cookieParser from 'cookie-parser';
+import {
+  createSession,
+  createUser,
+  deleteExpiredSessions,
+  deleteSession,
+  findUserForLogin,
+  getSessionUser,
+  recordLogin,
+} from './db';
 
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
-const accounts = new Map<string, string>();
+// Accounts and sessions are stored in SQLite (server/src/db), so they survive restarts.
+// Clear out expired sessions once an hour.
+setInterval(deleteExpiredSessions, 60 * 60 * 1000).unref();
 
 function hashPassword(password: string): Promise<string> {
   return argon2.hash(password);
@@ -22,29 +32,27 @@ function verifyPassword(password: string, storedHash: string): Promise<boolean> 
   return argon2.verify(storedHash, password);
 }
 
-const sessions = new Map<string, { username: string; expiresAt: number }>();
-
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, time: new Date().toISOString() });
 });
 
 app.get('/api/me', (req, res) => {
   const sessionID = req.cookies.sessionID;
-  const session = typeof sessionID === 'string' ? sessions.get(sessionID) : undefined;
+  const user = typeof sessionID === 'string' ? getSessionUser(sessionID) : undefined;
 
-  if (!session || Date.now() >= session.expiresAt) {
+  if (!user) {
     res.status(401).json({ message: 'Not logged in' });
     return;
   }
 
-  res.json({ username: session.username });
+  res.json({ id: user.id, username: user.username });
 });
 
 app.post('/api/logout', (req, res) => {
   const sessionID = req.cookies.sessionID;
 
   if (typeof sessionID === 'string') {
-    sessions.delete(sessionID);
+    deleteSession(sessionID);
   }
 
   res.clearCookie('sessionID', {
@@ -70,19 +78,24 @@ app.post('/api/register', async (req, res) => {
 
   const trimmedUsername = username.trim();
 
-  if (accounts.has(trimmedUsername)) {
+  if (trimmedUsername.length > 30) {
+    res.status(400).json({ message: 'Username can be at most 30 characters' });
+    return;
+  }
+
+  // Quick check before spending time hashing. Usernames are case-insensitive.
+  if (findUserForLogin(trimmedUsername)) {
     res.status(409).json({ message: 'Username taken' });
     return;
   }
 
   const passwordHash = await hashPassword(password);
 
-  if (accounts.has(trimmedUsername)) {
+  // The database's UNIQUE constraint catches anyone who registered the name while we hashed.
+  if (!createUser(trimmedUsername, passwordHash)) {
     res.status(409).json({ message: 'Username taken' });
     return;
   }
-
-  accounts.set(trimmedUsername, passwordHash);
 
   res.json({ message: 'Registration request received' });
 });
@@ -102,17 +115,16 @@ app.post('/api/login', async (req, res) => {
 
   const trimmedUsername = username.trim();
 
-  const storedHash = accounts.get(trimmedUsername);
+  const account = findUserForLogin(trimmedUsername);
 
-  if (storedHash === undefined || !(await verifyPassword(password, storedHash))) {
+  if (account === undefined || !(await verifyPassword(password, account.passwordHash))) {
     res.status(401).json({ message: 'Invalid username or password' });
     return;
   }
 
-  const sessionID = randomUUID();
   const expiresAt = Date.now() + 60 * 60 * 1000;
-
-  sessions.set(sessionID, { username: trimmedUsername, expiresAt });
+  const sessionID = createSession(account.id, expiresAt);
+  recordLogin(account.id);
 
   res.cookie('sessionID', sessionID, {
     httpOnly: true,
