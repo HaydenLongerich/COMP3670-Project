@@ -94,7 +94,7 @@ export default function Login() {
   if (loggedInUsername !== null) {
     return (
       <>
-        <h1>Welcome, {loggedInUsername}!</h1>
+        <h2>Welcome, {loggedInUsername}!</h2>
         <button type="button" onClick={handleLogout}>
           Log out
         </button>
@@ -120,7 +120,7 @@ export default function Login() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <h1>{mode === 'login' ? 'Log in' : 'Create account'}</h1>
+      <h2>{mode === 'login' ? 'Log in' : 'Create account'}</h2>
 
       <input
         type="text"
