@@ -70,21 +70,25 @@ Do this once, from the account that will host. The database lives in that accoun
 With the VPN on, log in with `ssh <uwinid>@delta.cs.uwindsor.ca`, then paste:
 
 ```bash
-bash
 mkdir -p ~/.ssh && ssh-keygen -t ed25519 -f ~/.ssh/comp3670_github -N "" -C delta-comp3670
-printf 'Host github.com\n  HostName ssh.github.com\n  Port 443\n  User git\n  IdentityFile ~/.ssh/comp3670_github\n' >> ~/.ssh/config && chmod 600 ~/.ssh/config
+printf 'Host github.com\n  IdentityFile ~/.ssh/comp3670_github\n' >> ~/.ssh/config && chmod 600 ~/.ssh/config
 cat ~/.ssh/comp3670_github.pub
 ```
+
+(If your Delta prompt isn't `bash`, type `bash` and press Enter first, then paste the block.)
 
 Copy the line it prints. On GitHub, open the repo's **Settings → Deploy keys → Add deploy key**, paste it, and leave "Allow write access" **off**. Then, back on Delta:
 
 ```bash
-ssh -T git@github.com
-git clone git@github.com:HaydenLongerich/COMP3670-Project.git ~/COMP3670-Project
-exit
+ssh -o ConnectTimeout=15 -T git@github.com
 ```
 
-Answer `yes` to the fingerprint question. A "successfully authenticated" message is expected. The first `npm run delta` then installs Node 24 into `~/.local/node`, which takes a minute.
+Answer `yes` to the fingerprint question. A "successfully authenticated" message means it worked (the campus network interferes with GitHub's port-443 SSH, so this uses the normal port 22). Then:
+
+````bash
+git clone git@github.com:HaydenLongerich/COMP3670-Project.git ~/COMP3670-Project
+exit
+``` The first `npm run delta` then installs Node 24 into `~/.local/node`, which takes a minute.
 
 Settings: `DELTA_PORT=36723 npm run delta` uses a different port if 36722 is taken. `.delta-user` holds your saved UWinID (not committed); delete it to change accounts.
 
@@ -111,3 +115,4 @@ To look inside the database, open `server/data/app.db` with [DB Browser for SQLi
 ## Notes
 
 - TypeScript is pinned to 6.0 because `typescript-eslint` doesn't support TypeScript 7 yet.
+````

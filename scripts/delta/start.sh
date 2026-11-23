@@ -47,7 +47,13 @@ fi
 # --- 2. Latest code ------------------------------------------------------------
 cd "$REPO_DIR"
 say "Pulling latest code ($(git rev-parse --abbrev-ref HEAD))"
-git pull --ff-only
+# The campus network sometimes stalls connections to GitHub. Give up after 60s and
+# start with the code already on Delta rather than hanging forever.
+if ! GIT_SSH_COMMAND="ssh -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3" \
+  timeout 60 git pull --ff-only; then
+  echo "Could not pull from GitHub (timed out or failed). Starting with the code already on Delta:"
+  git log -1 --format='  %h %s (%cr)'
+fi
 
 # --- 3. Install and build --------------------------------------------------------
 lock_hash=$(sha256sum package-lock.json | cut -d' ' -f1)
