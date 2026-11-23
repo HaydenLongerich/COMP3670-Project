@@ -58,7 +58,8 @@ app.post('/api/logout', (req, res) => {
   res.clearCookie('sessionID', {
     httpOnly: true,
     sameSite: 'lax',
-    secure: config.isProd,
+    // Secure cookies are only sent over HTTPS. Delta serves plain HTTP, so match the request.
+    secure: req.secure,
   });
 
   res.status(204).end();
@@ -129,7 +130,8 @@ app.post('/api/login', async (req, res) => {
   res.cookie('sessionID', sessionID, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: config.isProd,
+    // Secure cookies are only sent over HTTPS. Delta serves plain HTTP, so match the request.
+    secure: req.secure,
     expires: new Date(expiresAt),
   });
 
