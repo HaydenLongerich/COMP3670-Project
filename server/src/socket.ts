@@ -1,28 +1,81 @@
 import type { Server as HttpServer } from 'node:http';
-import { Server } from 'socket.io';
-import type {
-  ClientToServerEvents,
-  InterServerEvents,
-  ServerToClientEvents,
-  SocketData,
+import { Server, type Socket } from 'socket.io';
+import {
+  SOCKET_NOT_LOGGED_IN,
+  type ClientToServerEvents,
+  type InterServerEvents,
+  type ServerToClientEvents,
+  type SocketData,
 } from '@group22/shared';
 import { config } from './config';
+import { getSessionUser } from './db';
 
 export type IO = Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>;
+export type AppSocket = Socket<
+  ClientToServerEvents,
+  ServerToClientEvents,
+  InterServerEvents,
+  SocketData
+>;
+
+/** Socket.IO room every socket of one login session joins (used to kick them on logout). */
+const sessionRoom = (sessionId: string) => `session:${sessionId}`;
+/** Socket.IO room every socket of one user joins (all their tabs/devices). Useful for invites. */
+export const userRoom = (userId: string) => `user:${userId}`;
+
+/** Read one cookie from a raw Cookie header ("a=1; sessionID=abc"). */
+function readCookie(header: string | undefined, name: string): string | undefined {
+  for (const part of header?.split(';') ?? []) {
+    const eq = part.indexOf('=');
+    if (eq !== -1 && part.slice(0, eq).trim() === name) {
+      return decodeURIComponent(part.slice(eq + 1).trim());
+    }
+  }
+  return undefined;
+}
 
 export function createSocketServer(httpServer: HttpServer): IO {
   const io: IO = new Server(httpServer, {
-    cors: config.isProd ? undefined : { origin: config.clientOrigin },
+    cors: config.isProd ? undefined : { origin: config.clientOrigin, credentials: true },
   });
 
-  // TODO(auth): add io.use(...) middleware here to verify the login token
-  // and set socket.data.user before the connection is accepted.
+  // Login check. The WebSocket handshake is an HTTP request, so the browser sends the same
+  // sessionID cookie as for /api calls. Unknown or expired session = connection refused.
+  io.use((socket, next) => {
+    const sessionId = readCookie(socket.handshake.headers.cookie, 'sessionID');
+    const user = sessionId ? getSessionUser(sessionId) : undefined;
+
+    if (!sessionId || !user) {
+      next(new Error(SOCKET_NOT_LOGGED_IN));
+      return;
+    }
+
+    socket.data.user = user;
+    socket.data.sessionId = sessionId;
+    next();
+  });
 
   io.on('connection', (socket) => {
-    console.log(`[socket] connected ${socket.id} via ${socket.conn.transport.name}`);
+    const { user, sessionId } = socket.data;
+    console.log(
+      `[socket] ${user.username} connected (${socket.id}) via ${socket.conn.transport.name}`,
+    );
+
+    void socket.join([sessionRoom(sessionId), userRoom(user.id)]);
 
     socket.conn.on('upgrade', (transport) => {
       console.log(`[socket] ${socket.id} upgraded to ${transport.name}`);
+    });
+
+    // Re-check the session before every event, so a session that expires (or is
+    // logged out from another tab) stops working immediately, not just on reconnect.
+    socket.use((_event, next) => {
+      if (getSessionUser(sessionId)) {
+        next();
+      } else {
+        socket.emit('system:error', 'Your login has expired. Please log in again.');
+        socket.disconnect(true);
+      }
     });
 
     socket.on('system:ping', (_clientSentAt, ack) => {
@@ -30,12 +83,17 @@ export function createSocketServer(httpServer: HttpServer): IO {
     });
 
     // TODO: register chat / room / game handlers here, one file per feature,
-    // e.g. registerChatHandlers(io, socket).
+    // e.g. registerChatHandlers(io, socket). socket.data.user is who sent the event.
 
     socket.on('disconnect', (reason) => {
-      console.log(`[socket] disconnected ${socket.id} (${reason})`);
+      console.log(`[socket] ${user.username} disconnected (${socket.id}, ${reason})`);
     });
   });
 
   return io;
+}
+
+/** Close every live socket that belongs to a login session (called on logout). */
+export function disconnectSession(io: IO, sessionId: string): void {
+  io.in(sessionRoom(sessionId)).disconnectSockets(true);
 }
