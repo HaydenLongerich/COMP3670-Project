@@ -48,6 +48,46 @@ NODE_ENV=production npm start
 
 In production the Node server serves the built React app itself, so the site, REST API and WebSocket all share one port.
 
+## Hosting on Delta (shared server)
+
+The shared server runs on the CS department's `delta.cs.uwindsor.ca` **only while someone has it launched**. Everyone who joins sees the same accounts, chat and games.
+
+### Launch it (from your laptop)
+
+1. Connect the UWindsor **GlobalProtect VPN** (portal `networklogin.uwindsor.ca`).
+2. In the project folder: `npm run delta`. It asks for your UWinID once, then your UWindsor password.
+3. It pulls the latest `main`, builds, and prints the link: **http://delta.cs.uwindsor.ca:36722**
+4. Keep the window open while people play. **Ctrl+C** (or closing the window) stops the server.
+
+### Join it (everyone else)
+
+Connect the VPN (or be on campus Wi-Fi) and open **http://delta.cs.uwindsor.ca:36722**. You don't need to run anything.
+
+### One-time setup on Delta
+
+Do this once, from the account that will host. The database lives in that account's `~/comp3670-data/app.db`, so **launch from the same account every time**. Another person's account would start with an empty database.
+
+With the VPN on, log in with `ssh <uwinid>@delta.cs.uwindsor.ca`, then paste:
+
+```bash
+bash
+mkdir -p ~/.ssh && ssh-keygen -t ed25519 -f ~/.ssh/comp3670_github -N "" -C delta-comp3670
+printf 'Host github.com\n  HostName ssh.github.com\n  Port 443\n  User git\n  IdentityFile ~/.ssh/comp3670_github\n' >> ~/.ssh/config && chmod 600 ~/.ssh/config
+cat ~/.ssh/comp3670_github.pub
+```
+
+Copy the line it prints. On GitHub, open the repo's **Settings → Deploy keys → Add deploy key**, paste it, and leave "Allow write access" **off**. Then, back on Delta:
+
+```bash
+ssh -T git@github.com
+git clone git@github.com:HaydenLongerich/COMP3670-Project.git ~/COMP3670-Project
+exit
+```
+
+Answer `yes` to the fingerprint question. A "successfully authenticated" message is expected. The first `npm run delta` then installs Node 24 into `~/.local/node`, which takes a minute.
+
+Settings: `DELTA_PORT=36723 npm run delta` uses a different port if 36722 is taken. `.delta-user` holds your saved UWinID (not committed); delete it to change accounts.
+
 ## Database
 
 SQLite, through Node's built-in `node:sqlite` (no extra packages, nothing to install).
