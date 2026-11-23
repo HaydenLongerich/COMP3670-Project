@@ -83,6 +83,7 @@ ssh.on('error', (err) => {
   process.exit(1);
 });
 ssh.on('exit', (code) => {
-  console.log('\nServer stopped.');
+  // 3 = Delta not set up yet (message already shown); 255 = ssh itself failed (login, network).
+  if (code !== 3 && code !== 255) console.log('\nServer stopped.');
   process.exit(code ?? 0);
 });
