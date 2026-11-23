@@ -1,0 +1,114 @@
+/* Connect 4: styles from the GameDesign mockup, scoped to this page. */
+
+.c4 {
+  .game-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+  }
+
+  /* Player cards */
+  .player {
+    background: #0c1420;
+    width: 150px;
+    padding: 20px;
+    border-radius: 15px;
+  }
+
+  .red-player {
+    border: 1px solid #ff4141;
+    box-shadow: 0 0 20px #702020;
+  }
+
+  .yellow-player {
+    border: 1px solid gold;
+    box-shadow: 0 0 20px #705820;
+  }
+
+  .piece {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    margin: auto;
+  }
+
+  /* Connect 4 board */
+  .game {
+    background: #0c1420;
+    border: 2px solid #b38b50;
+    border-radius: 15px;
+    padding: 20px;
+  }
+
+  #status {
+    color: #ff6262;
+  }
+
+  #board {
+    display: grid;
+    grid-template-columns: repeat(7, 55px);
+    gap: 8px;
+    background: #164794;
+    padding: 15px;
+    border-radius: 12px;
+    border: 3px solid #397dd9;
+    box-shadow: 0 0 25px #153d77;
+  }
+
+  .cell {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: #091322;
+    border: 2px solid #102e60;
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+
+  .cell:hover {
+    border-color: white;
+  }
+
+  /* Red and yellow pieces */
+  .red {
+    background: radial-gradient(circle, #ff6666, #c51111);
+    box-shadow: 0 0 10px #ff4141;
+  }
+
+  .yellow {
+    background: radial-gradient(circle, #fff18a, #e4ae00);
+    box-shadow: 0 0 10px #ffd700;
+  }
+
+  .winner {
+    border: 3px solid white;
+  }
+
+  /* Game buttons */
+  .controls {
+    margin-top: 30px;
+  }
+
+  .controls button {
+    background: #101a29;
+    color: white;
+    padding: 15px 40px;
+    margin: 10px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  #reset {
+    border: 1px solid #529aff;
+  }
+
+  #leave {
+    border: 1px solid #ff6262;
+  }
+
+  .controls button:hover {
+    background: #29384c;
+  }
+}

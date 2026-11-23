@@ -1,0 +1,135 @@
+/* Hangman: styles from the GameDesign mockup, scoped to this page. */
+
+.hangman {
+  .reward {
+    color: #efc078;
+    margin-bottom: 35px;
+  }
+
+  .game-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+  }
+
+  /* Hangman drawing */
+  .drawing {
+    width: 300px;
+    padding: 25px;
+    background: #0c1420;
+    border: 2px solid #b38b50;
+    border-radius: 15px;
+    box-shadow: 0 0 20px #594421;
+  }
+
+  .drawing svg {
+    width: 100%;
+  }
+
+  .part {
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .part.visible {
+    opacity: 1;
+  }
+
+  /* Word guessing area */
+  .game {
+    width: 450px;
+    background: #0c1420;
+    padding: 25px;
+    border: 1px solid #b38b50;
+    border-radius: 15px;
+  }
+
+  #category {
+    color: #a5b3ca;
+  }
+
+  #word {
+    font-size: 35px;
+    letter-spacing: 8px;
+    color: #efc078;
+    margin: 35px 0;
+  }
+
+  #attempts {
+    color: #ff6262;
+    font-weight: bold;
+  }
+
+  /* Letter keyboard */
+  #keyboard {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 25px;
+  }
+
+  .letter {
+    width: 42px;
+    height: 42px;
+    background: #19283c;
+    color: white;
+    border: 1px solid #485365;
+    border-radius: 7px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .letter:hover {
+    background: #344968;
+    border-color: gold;
+  }
+
+  .letter.correct {
+    background: #205c39;
+    border-color: #61ce88;
+  }
+
+  .letter.wrong {
+    background: #632525;
+    border-color: #ff6262;
+  }
+
+  .letter:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  #status {
+    color: #efc078;
+    margin-top: 25px;
+  }
+
+  /* Bottom buttons */
+  .controls {
+    margin-top: 30px;
+  }
+
+  .controls button {
+    background: #101a29;
+    color: white;
+    padding: 15px 40px;
+    margin: 10px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  #reset {
+    border: 1px solid #529aff;
+  }
+
+  #leave {
+    border: 1px solid #ff6262;
+  }
+
+  .controls button:hover {
+    background: #29384c;
+  }
+}

@@ -1,0 +1,38 @@
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { GAMES } from '../games/catalog';
+
+// Page frame from the GameDesign mockups: top bar with the main sections,
+// games list on the left, and the current page in the middle.
+export default function LoungeLayout() {
+  return (
+    <>
+      <header>
+        <h2>
+          <Link to="/">🎮 GAME LOUNGE</Link>
+        </h2>
+        <nav>
+          <NavLink to="/" end>
+            Home
+          </NavLink>
+          <NavLink to="/games">Games</NavLink>
+          <NavLink to="/chat">Chat</NavLink>
+          <NavLink to="/friends">Friends</NavLink>
+          <NavLink to="/profile">Profile</NavLink>
+        </nav>
+      </header>
+
+      <aside className="sidebar">
+        <h3>Games</h3>
+        {GAMES.map((game) => (
+          <NavLink key={game.path} to={game.path}>
+            {game.name}
+          </NavLink>
+        ))}
+      </aside>
+
+      <main>
+        <Outlet />
+      </main>
+    </>
+  );
+}

@@ -1,0 +1,195 @@
+/* Trivia Royale: styles from the GameDesign mockup, scoped to this page. */
+
+@keyframes flash {
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+.trivia {
+  h1 span,
+  .reward {
+    color: #efc078;
+  }
+
+  .game-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    margin-top: 35px;
+  }
+
+  /* Player cards */
+  .player {
+    background: #0c1420;
+    border-radius: 15px;
+    padding: 25px;
+    width: 130px;
+    flex-shrink: 0;
+  }
+
+  .avatar {
+    font-size: 45px;
+  }
+
+  .player-one {
+    border: 2px solid #529aff;
+    box-shadow: 0 0 20px #529aff33;
+  }
+
+  .player-two {
+    border: 2px solid #efc078;
+    box-shadow: 0 0 20px #efc07833;
+  }
+
+  #score1 {
+    color: #529aff;
+    font-size: 45px;
+  }
+
+  #score2 {
+    color: #efc078;
+    font-size: 45px;
+  }
+
+  /* Main trivia panel */
+  .trivia-panel {
+    width: 550px;
+    min-width: 0;
+    background: #0c1420;
+    border: 2px solid #b38b50;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 0 30px #b38b5033;
+  }
+
+  #progress {
+    color: #a5b3ca;
+  }
+
+  .timer {
+    width: 75px;
+    height: 75px;
+    border: 3px solid #efc078;
+    border-radius: 50%;
+    margin: 15px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #efc078;
+    font-size: 22px;
+  }
+
+  .timer-track {
+    height: 7px;
+    background: #263447;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  #timerBar {
+    width: 100%;
+    height: 100%;
+    background: #efc078;
+    transition: width 0.4s;
+  }
+
+  #category {
+    color: #79baff;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 13px;
+    margin-top: 25px;
+  }
+
+  #question {
+    min-height: 65px;
+    font-size: 25px;
+  }
+
+  /* Answer buttons */
+  #answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+
+  .answer {
+    background: linear-gradient(#263b55, #142235);
+    color: white;
+    border: 1px solid #52647d;
+    border-radius: 10px;
+    padding: 20px 10px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .answer:hover:not(:disabled) {
+    transform: translateY(-3px);
+    border-color: #efc078;
+    box-shadow: 0 0 15px #efc07844;
+  }
+
+  .answer.correct {
+    background: #205c39;
+    border-color: #61ce88;
+    animation: flash 0.5s;
+  }
+
+  .answer.wrong {
+    background: #632525;
+    border-color: #ff6262;
+    animation: flash 0.5s;
+  }
+
+  .answer:disabled {
+    cursor: default;
+  }
+
+  #status {
+    color: #efc078;
+    min-height: 25px;
+  }
+
+  /* Game buttons */
+  .controls {
+    margin-top: 30px;
+  }
+
+  .controls button,
+  #next {
+    background: #101a29;
+    color: white;
+    padding: 12px 25px;
+    margin: 5px;
+    border: 1px solid #529aff;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  #next {
+    border-color: #efc078;
+  }
+
+  #next:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  #leave {
+    border-color: #ff6262;
+  }
+
+  .controls button:hover {
+    background: #29384c;
+  }
+
+  @media (max-width: 1100px) {
+    .game-container {
+      flex-wrap: wrap;
+    }
+  }
+}
