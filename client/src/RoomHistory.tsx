@@ -2,34 +2,18 @@ import { useEffect, useState } from 'react';
 import { socket } from './socket';
 import type { ChatMessage } from '@group22/shared';
 
-type Message = {
-  id: string;
-  body: string;
-  sender: { username: string };
-};
+function mergeMessages(current: ChatMessage[] | null, incoming: ChatMessage[]): ChatMessage[] {
+  const byId = new Map((current ?? []).map((message) => [message.id, message]));
+  for (const message of incoming) byId.set(message.id, message);
+  return [...byId.values()].sort((left, right) => Number(left.id) - Number(right.id));
+}
 
 export default function RoomHistory({ roomId }: { roomId: string }) {
-  const [messages, setMessages] = useState<Message[] | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[] | null>(null);
   const [error, setError] = useState('');
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    fetch(`/api/rooms/${roomId}/messages`, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error('Could not load messages');
-        return response.json() as Promise<Message[]>;
-      })
-      .then(setMessages)
-      .catch(() => {
-        if (!controller.signal.aborted) setError('Could not load messages');
-      });
-
-    return () => controller.abort();
-  }, [roomId]);
 
   async function handleSend(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,6 +38,7 @@ export default function RoomHistory({ roomId }: { roomId: string }) {
         return;
       }
 
+      setMessages((current) => mergeMessages(current, [reply.data]));
       setDraft('');
     } catch {
       setSendError('No reply from the server. Check the room history before retrying.');
@@ -63,28 +48,49 @@ export default function RoomHistory({ roomId }: { roomId: string }) {
   }
 
   useEffect(() => {
+    let active = true;
+    let historyRequest: AbortController | undefined;
+
+    async function loadHistory() {
+      historyRequest?.abort();
+      const controller = new AbortController();
+      historyRequest = controller;
+
+      try {
+        const response = await fetch(`/api/rooms/${roomId}/messages`, { signal: controller.signal });
+        if (!response.ok) throw new Error('Could not load messages');
+        const history: ChatMessage[] = await response.json();
+        if (controller.signal.aborted) return;
+        setMessages((current) => mergeMessages(current, history));
+        setError('');
+      } catch {
+        if (!controller.signal.aborted) setError('Could not load messages');
+      }
+    }
+
     function onMessage(message: ChatMessage) {
       if (message.roomId !== roomId) return;
 
-      setMessages((current) => {
-        const messages = current ?? [];
-        if (messages.some((item) => item.id === message.id)) return messages;
-        return [...messages, message];
-      });
+      setMessages((current) => mergeMessages(current, [message]));
     }
 
     function joinRoom() {
       setSendError('');
       socket.emit('room:join', roomId, (reply) => {
-        if (!reply.ok) console.error(reply.error);
+        if (!active) return;
+        if (reply.ok) void loadHistory();
+        else console.error(reply.error);
       });
     }
 
     socket.on('chat:message', onMessage);
     socket.on('connect', joinRoom);
+    void loadHistory();
     if (socket.connected) joinRoom();
 
     return () => {
+      active = false;
+      historyRequest?.abort();
       socket.off('chat:message', onMessage);
       socket.off('connect', joinRoom);
       if (socket.connected) socket.emit('room:leave', roomId);
