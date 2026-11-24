@@ -1,0 +1,119 @@
+/* Tic Tac Toe: styles from the GameDesign mockup, scoped to this page. */
+
+.ttt {
+  .game-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+  }
+
+  /* Player cards */
+  .player {
+    background: #0c1420;
+    padding: 25px;
+    width: 150px;
+    border-radius: 15px;
+  }
+
+  .player1 {
+    border: 1px solid #4287ff;
+    box-shadow: 0 0 20px #163c75;
+  }
+
+  .player2 {
+    border: 1px solid #efc078;
+    box-shadow: 0 0 20px #594421;
+  }
+
+  .avatar {
+    width: 90px;
+    height: 90px;
+    line-height: 90px;
+    border-radius: 50%;
+    margin: auto;
+    font-size: 50px;
+    background: #182333;
+  }
+
+  .player1 .avatar {
+    color: #4287ff;
+    border: 2px solid #4287ff;
+  }
+
+  .player2 .avatar {
+    color: #efc078;
+    border: 2px solid #efc078;
+  }
+
+  /* Game board */
+  .game {
+    background: #0b111c;
+    border: 2px solid #b38b50;
+    border-radius: 20px;
+    padding: 25px;
+  }
+
+  #status {
+    color: #78b4ff;
+    margin-bottom: 25px;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 110px);
+    gap: 10px;
+  }
+
+  .cell {
+    width: 110px;
+    height: 110px;
+    background: #151e2b;
+    border: 1px solid #485365;
+    border-radius: 12px;
+    font-size: 80px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .cell:hover {
+    background: #263449;
+  }
+
+  .cell.x {
+    color: #529aff;
+    text-shadow: 0 0 20px #2475ff;
+  }
+
+  .cell.o {
+    color: #ffd28a;
+    text-shadow: 0 0 20px #e9a542;
+  }
+
+  /* Bottom buttons */
+  .controls {
+    margin-top: 30px;
+  }
+
+  .controls button {
+    background: #101a29;
+    color: white;
+    padding: 15px 40px;
+    margin: 10px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  #reset {
+    border: 1px solid #529aff;
+  }
+
+  #leave {
+    border: 1px solid #ff6262;
+  }
+
+  .controls button:hover {
+    background: #29384c;
+  }
+}
