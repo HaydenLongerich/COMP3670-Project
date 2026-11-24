@@ -1,0 +1,355 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: white;
+    background:
+        radial-gradient(circle at top, #1b1645, transparent 60%),
+        #080d1c;
+}
+
+header {
+    background: #090e1b;
+    border-bottom: 1px solid #293453;
+    padding: 15px 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #efc078;
+}
+
+nav a {
+    color: #c8d2e6;
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #20d9ff;
+}
+
+main {
+    text-align: center;
+    padding: 25px 20px 40px;
+}
+
+h1 {
+    font-size: 48px;
+    letter-spacing: 4px;
+    margin: 10px 0;
+    text-shadow: 0 0 16px #8455ff;
+}
+
+h1 span {
+    color: #ff55d8;
+    text-shadow: 0 0 15px #ff55d8;
+}
+
+.reward {
+    color: #efc078;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+#status {
+    display: inline-block;
+    background: #15142c;
+    border: 1px solid #ff55d8;
+    border-radius: 20px;
+    padding: 11px 30px;
+    color: #79baff;
+    font-weight: bold;
+    box-shadow: 0 0 12px #ff55d855;
+    margin-bottom: 25px;
+}
+
+/* Fleet panels */
+
+.game-area {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.fleet-panel {
+    background: #10172b;
+    border-radius: 15px;
+    padding: 20px;
+    width: max-content;
+    max-width: 100%;
+}
+
+.player-panel {
+    border: 2px solid #20d9ff;
+    box-shadow: 0 0 20px #20d9ff44;
+}
+
+.enemy-panel {
+    border: 2px solid #ff55d8;
+    box-shadow: 0 0 20px #ff55d844;
+}
+
+.panel-heading h2 {
+    font-size: 19px;
+    letter-spacing: 2px;
+    margin: 5px 0 10px;
+}
+
+.player-panel h2 {
+    color: #20d9ff;
+}
+
+.enemy-panel h2 {
+    color: #ff55d8;
+}
+
+.panel-heading p {
+    color: #a9b5cc;
+    font-size: 14px;
+}
+
+.panel-heading span {
+    color: white;
+    font-weight: bold;
+}
+
+/* Ocean boards */
+
+.board-frame {
+    padding: 10px;
+    background: #07182f;
+    border-radius: 10px;
+    margin-top: 18px;
+}
+
+.player-panel .board-frame {
+    border: 2px solid #20d9ff;
+    box-shadow: 0 0 12px #20d9ff55;
+}
+
+.enemy-panel .board-frame {
+    border: 2px solid #ff55d8;
+    box-shadow: 0 0 12px #ff55d855;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(10, 32px);
+    gap: 3px;
+}
+
+.cell {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(145deg, #164a72, #092c4c);
+    border: 1px solid #24648e;
+    border-radius: 4px;
+    color: white;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    user-select: none;
+}
+
+.cell:hover {
+    background: #256b96;
+    border-color: #73eaff;
+}
+
+.cell.ship {
+    background: linear-gradient(145deg, #c0ceda, #637589);
+    border: 1px solid #e0eaf3;
+    box-shadow: inset 0 0 6px #ffffff55;
+}
+
+.cell.hit {
+    background: radial-gradient(circle, #ff8585, #d32042 75%);
+    border-color: #ff5269;
+    box-shadow: 0 0 9px #ff365a88;
+    animation: hitEffect 0.35s ease-out;
+}
+
+.cell.miss {
+    background: radial-gradient(circle, #4cbaff, #15518a 75%);
+    border-color: #79d9ff;
+    color: #d7f6ff;
+    animation: missEffect 0.35s ease-out;
+}
+
+@keyframes hitEffect {
+    from {
+        transform: scale(1.2);
+        opacity: 0.5;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes missEffect {
+    from {
+        opacity: 0.4;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Ship and shot legend */
+
+.legend {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin-top: 25px;
+    color: #b9c6dd;
+    font-size: 14px;
+}
+
+.legend span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.legend i {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+}
+
+.legend-ship {
+    background: #a0b0bf;
+}
+
+.legend-hit {
+    background: #e02d4a;
+}
+
+.legend-miss {
+    background: #279fe1;
+}
+
+/* Control buttons */
+
+.controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.controls button {
+    background: #111b32;
+    color: white;
+    padding: 12px 18px;
+    font-size: 14px;
+    border: 2px solid #20d9ff;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 0 9px #20d9ff44;
+}
+
+#rotate,
+#random {
+    border-color: #aa65ff;
+    box-shadow: 0 0 9px #aa65ff44;
+}
+
+#start {
+    border-color: #61ce88;
+    box-shadow: 0 0 9px #61ce8844;
+}
+
+#leave {
+    border-color: #ff55d8;
+    box-shadow: 0 0 9px #ff55d844;
+}
+
+.controls button:hover:not(:disabled) {
+    background: #293957;
+    transform: translateY(-2px);
+}
+
+.controls button:disabled {
+    opacity: 0.35;
+    cursor: default;
+    box-shadow: none;
+}
+
+.instructions {
+    color: #9caac5;
+    font-size: 13px;
+    margin-top: 25px;
+}
+
+/* Smaller screens */
+
+@media (max-width: 800px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    nav a {
+        margin: 0;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+
+    .game-area {
+        gap: 20px;
+    }
+}
+
+@media (max-width: 420px) {
+    .fleet-panel {
+        padding: 10px;
+    }
+
+    .board {
+        grid-template-columns: repeat(10, 26px);
+        gap: 2px;
+    }
+
+    .cell {
+        width: 26px;
+        height: 26px;
+        font-size: 18px;
+    }
+
+    .board-frame {
+        padding: 6px;
+    }
+}

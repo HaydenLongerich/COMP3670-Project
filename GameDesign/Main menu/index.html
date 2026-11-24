@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Lounge</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h2>🎮 GAME LOUNGE</h2>
+
+        <nav>
+            <button id="homeNav" onclick="showPage('home')">Home</button>
+            <button id="profileNav" onclick="showPage('profile')">Profile</button>
+        </nav>
+    </header>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+            <h3>GAMES</h3>
+
+            <button onclick="selectGame('TicTacToe')">Tic Tac Toe</button>
+            <button onclick="selectGame('Connect4')">Connect 4</button>
+            <button onclick="selectGame('Hangmen')">Hangman</button>
+            <button onclick="selectGame('Battleship')">Battleship</button>
+            <button onclick="selectGame('TriviaRoyale')">Trivia Royale</button>
+
+            <div class="sidebar-bottom">
+                <button class="end-btn" onclick="requestEndSeries()">
+                    End Series
+                </button>
+            </div>
+        </aside>
+
+        <main>
+
+            <section id="home" class="page active-page">
+                <h1>GAME <span>LOUNGE</span></h1>
+                <p class="subtitle">
+                    Choose a game and challenge your opponent.
+                </p>
+
+                <div class="game-layout">
+
+                    <div class="game-panel">
+                        <p class="panel-label">GAME AREA</p>
+
+                        <div id="welcomeScreen">
+                            <h2 id="selectedGameName">Choose a Game</h2>
+
+                            <p id="gameDescription">
+                                Select a game from the left menu to begin.
+                            </p>
+
+                            <div id="gamePoints" class="points-label"></div>
+
+                            <button id="startGameButton"
+                                    onclick="startSelectedGame()"
+                                    disabled>
+                                Start Game
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="score-area">
+                        <div class="player-card player-one">
+                            <p>PLAYER 1</p>
+                            <h2 id="playerOneName">Player 1</h2>
+                            <div class="score" id="playerOneScore">0</div>
+                            <span>Series Points</span>
+                        </div>
+
+                        <div class="player-card player-two">
+                            <p>PLAYER 2</p>
+                            <h2>Player 2</h2>
+                            <div class="score" id="playerTwoScore">0</div>
+                            <span>Series Points</span>
+                        </div>
+
+                        <button class="next-btn" onclick="nextGame()">
+                            Next Game
+                        </button>
+                    </div>
+
+                </div>
+
+                <div class="bottom-info">
+                    <p id="seriesStatus">
+                        Select any game to start your series.
+                    </p>
+                </div>
+            </section>
+
+            <section id="profile" class="page">
+                <h1>YOUR <span>PROFILE</span></h1>
+                <p class="subtitle">
+                    Your scores, friends and game history.
+                </p>
+
+                <div class="profile-card">
+                    <div class="avatar">👤</div>
+                    <h2 id="profileName">Player 1</h2>
+
+                    <div class="name-edit">
+                        <input id="usernameInput"
+                               placeholder="Enter new username">
+                        <button onclick="changeUsername()">
+                            Save Name
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card cyan">
+                        <p>All-Time Score</p>
+                        <h2 id="totalScore">0</h2>
+                    </div>
+
+                    <div class="stat-card pink">
+                        <p>Total Wins</p>
+                        <h2 id="totalWins">0</h2>
+                    </div>
+
+                    <div class="stat-card purple">
+                        <p>Games Played</p>
+                        <h2 id="gamesPlayed">0</h2>
+                    </div>
+                </div>
+
+                <div class="profile-details">
+                    <div class="detail-card">
+                        <h2>Friends</h2>
+
+                        <div class="input-row">
+                            <input id="friendInput"
+                                   placeholder="Friend's username">
+                            <button onclick="addFriend()">
+                                Add
+                            </button>
+                        </div>
+
+                        <div id="friendsList">
+                            No friends added yet.
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <h2>Best Partners</h2>
+                        <div id="bestPartners">
+                            No partners yet.
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <h2>Game History</h2>
+                        <div id="gameHistory">
+                            No games played yet.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

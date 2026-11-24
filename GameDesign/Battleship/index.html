@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battleship - Game Lounge</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h2>🎮 GAME LOUNGE</h2>
+
+        <nav>
+            <a href="../MainMenu/index.html">Home</a>
+            <a href="../MainMenu/index.html#games">Games</a>
+            <a href="../MainMenu/index.html#chat">Chat</a>
+            <a href="../MainMenu/index.html#friends">Friends</a>
+            <a href="../MainMenu/index.html#profile">Profile</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1>BATTLE<span>SHIP</span></h1>
+        <p class="reward">Winner earns +3 series points</p>
+
+        <div id="status">Place Carrier - Length: 5</div>
+
+        <div class="game-area">
+
+            <div class="fleet-panel player-panel">
+                <div class="panel-heading">
+                    <h2>YOUR FLEET</h2>
+                    <p>Ships Remaining: <span id="playerShips">5</span></p>
+                </div>
+
+                <div class="board-frame">
+                    <div id="playerBoard" class="board"></div>
+                </div>
+            </div>
+
+            <div class="fleet-panel enemy-panel">
+                <div class="panel-heading">
+                    <h2>ENEMY FLEET</h2>
+                    <p>Ships Remaining: <span id="enemyShips">5</span></p>
+                </div>
+
+                <div class="board-frame">
+                    <div id="enemyBoard" class="board"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="legend">
+            <span><i class="legend-ship"></i> Ship</span>
+            <span><i class="legend-hit"></i> Hit</span>
+            <span><i class="legend-miss"></i> Miss</span>
+        </div>
+
+        <div class="controls">
+            <button id="rotate">Rotate Ship</button>
+            <button id="random">Random Placement</button>
+            <button id="start">Start Battle</button>
+            <button id="reset">Reset Game</button>
+            <button id="leave">Leave Game</button>
+        </div>
+
+        <p class="instructions">
+            Place your ships on the left board, then attack the enemy
+            board on the right.
+        </p>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
