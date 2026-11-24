@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import './Hangman.css';
 
 // Visual mockup only: the start of a round (sample word, nothing guessed). No game logic yet.

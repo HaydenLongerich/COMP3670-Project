@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { SOCKET_NOT_LOGGED_IN } from '@group22/shared';
 import { socket } from './socket';
 
@@ -15,7 +15,11 @@ async function fetchCurrentUser(): Promise<string | null> {
   return data.username;
 }
 
-export default function Login() {
+export default function Login({
+  children,
+}: {
+  children: (signedIn: boolean, loginPanel: ReactNode) => ReactNode;
+}) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
@@ -82,25 +86,33 @@ export default function Login() {
       alert(message);
       setLoggedInUsername(null);
     };
+    const onDisconnect = (reason: string) => {
+      if (reason === 'io server disconnect') setLoggedInUsername(null);
+    };
 
     socket.on('connect_error', onConnectError);
     socket.on('system:error', onServerError);
+    socket.on('disconnect', onDisconnect);
     return () => {
       socket.off('connect_error', onConnectError);
       socket.off('system:error', onServerError);
+      socket.off('disconnect', onDisconnect);
     };
   }, []);
 
   if (loggedInUsername !== null) {
-    return (
+    return children(
+      true,
       <>
         <h2>Welcome, {loggedInUsername}!</h2>
         <button type="button" onClick={handleLogout}>
           Log out
         </button>
-      </>
+      </>,
     );
   }
+
+
 
   async function handleLogout() {
     try {
@@ -118,7 +130,8 @@ export default function Login() {
     }
   }
 
-  return (
+  return children(
+    false,
     <form onSubmit={handleSubmit}>
       <h2>{mode === 'login' ? 'Log in' : 'Create account'}</h2>
 
@@ -151,6 +164,6 @@ export default function Login() {
       >
         {mode === 'login' ? 'Create account instead' : 'Log in instead'}
       </button>
-    </form>
+    </form>,
   );
 }

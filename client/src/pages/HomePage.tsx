@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { socket } from '../socket';
-import Login from '../login';
 
 // Home: log in / create account, plus the live-connection status check.
-export default function HomePage() {
+export default function HomePage({ loginPanel }: { loginPanel: ReactNode }) {
   const [connected, setConnected] = useState(socket.connected);
   const [transport, setTransport] = useState('-');
   const [rttMs, setRttMs] = useState<number | null>(null);
@@ -38,6 +37,7 @@ export default function HomePage() {
       clearInterval(timer);
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
+      socket.io.engine?.off('upgrade', onUpgrade);
     };
   }, []);
 
@@ -49,7 +49,7 @@ export default function HomePage() {
       <p className="muted">Chat with friends and play mini games together.</p>
 
       <div className="card home">
-        <Login />
+        {loginPanel}
 
         <table className="status-table">
           <tbody>

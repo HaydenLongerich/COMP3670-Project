@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import './TicTacToe.css';
 
 // Visual mockup only: an empty board at the start of a game. No game logic yet.
