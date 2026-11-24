@@ -14,6 +14,14 @@ export function createUser(username: string, passwordHash: string): PublicUser |
   }
 }
 
+export function userExists(userId: string): boolean {
+  const row = db
+    .prepare('SELECT 1 FROM users WHERE user_id = ?')
+    .get(Number(userId));
+
+  return row !== undefined;
+}
+
 /** Look up an account for login, including its password hash. */
 export function findUserForLogin(
   username: string,
