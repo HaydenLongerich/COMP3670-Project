@@ -85,12 +85,17 @@ export default function Login({ home }: { home: ReactNode }) {
       alert(message);
       setLoggedInUsername(null);
     };
+    const onDisconnect = (reason: string) => {
+      if (reason === 'io server disconnect') setLoggedInUsername(null);
+    };
 
     socket.on('connect_error', onConnectError);
     socket.on('system:error', onServerError);
+    socket.on('disconnect', onDisconnect);
     return () => {
       socket.off('connect_error', onConnectError);
       socket.off('system:error', onServerError);
+      socket.off('disconnect', onDisconnect);
     };
   }, []);
 

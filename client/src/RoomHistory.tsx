@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { socket } from './socket';
+import type { ChatMessage } from '@group22/shared';
 
 type Message = {
   id: string;
@@ -37,7 +38,8 @@ export default function RoomHistory({ roomId }: { roomId: string }) {
     if (body === '' || sending) return;
 
     if (!socket.connected) {
-      setSendError('Chat is disconnected. Try again once it reconnects.');
+      setSendError('Connecting to chat. Your draft is still here.');
+      socket.connect();
       return;
     }
 
@@ -52,7 +54,6 @@ export default function RoomHistory({ roomId }: { roomId: string }) {
         return;
       }
 
-      setMessages((current) => [...(current ?? []), reply.data]);
       setDraft('');
     } catch {
       setSendError('No reply from the server. Check the room history before retrying.');
@@ -60,6 +61,35 @@ export default function RoomHistory({ roomId }: { roomId: string }) {
       setSending(false);
     }
   }
+
+  useEffect(() => {
+    function onMessage(message: ChatMessage) {
+      if (message.roomId !== roomId) return;
+
+      setMessages((current) => {
+        const messages = current ?? [];
+        if (messages.some((item) => item.id === message.id)) return messages;
+        return [...messages, message];
+      });
+    }
+
+    function joinRoom() {
+      setSendError('');
+      socket.emit('room:join', roomId, (reply) => {
+        if (!reply.ok) console.error(reply.error);
+      });
+    }
+
+    socket.on('chat:message', onMessage);
+    socket.on('connect', joinRoom);
+    if (socket.connected) joinRoom();
+
+    return () => {
+      socket.off('chat:message', onMessage);
+      socket.off('connect', joinRoom);
+      if (socket.connected) socket.emit('room:leave', roomId);
+    };
+  }, [roomId]);
 
   if (error) return <p>{error}</p>;
   if (messages === null) return <p>Loading messages…</p>;

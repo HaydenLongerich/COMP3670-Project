@@ -83,6 +83,11 @@ export function createSocketServer(httpServer: HttpServer): IO {
       ack(Date.now());
     });
 
+    socket.on('room:leave', (roomId) => {
+      if (typeof roomId !== 'string') return;
+      void socket.leave(`chat:${roomId}`);
+    });
+
     socket.on('room:join', async (roomId, ack) => {
 
       if (typeof ack !== 'function') return;
@@ -127,7 +132,7 @@ export function createSocketServer(httpServer: HttpServer): IO {
       ack({ ok: true, data: message });
     });
 
-    
+
   });
 
   return io;
