@@ -8,7 +8,7 @@ import {
   type SocketData,
 } from '@group22/shared';
 import { config } from './config';
-import { getSessionUser } from './db';
+import { getSessionUser, isRoomMember, saveMessage } from './db';
 
 export type IO = Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>;
 export type AppSocket = Socket<
@@ -22,6 +22,7 @@ export type AppSocket = Socket<
 const sessionRoom = (sessionId: string) => `session:${sessionId}`;
 /** Socket.IO room every socket of one user joins (all their tabs/devices). Useful for invites. */
 export const userRoom = (userId: string) => `user:${userId}`;
+
 
 /** Read one cookie from a raw Cookie header ("a=1; sessionID=abc"). */
 function readCookie(header: string | undefined, name: string): string | undefined {
@@ -82,12 +83,51 @@ export function createSocketServer(httpServer: HttpServer): IO {
       ack(Date.now());
     });
 
-    // TODO: register chat / room / game handlers here, one file per feature,
-    // e.g. registerChatHandlers(io, socket). socket.data.user is who sent the event.
+    socket.on('room:join', async (roomId, ack) => {
+
+      if (typeof ack !== 'function') return;
+
+      if (typeof roomId !== 'string' || !isRoomMember(roomId, user.id)) {
+        ack({ ok: false, error: 'You are not a member of this room' });
+        return;
+      }
+
+      await socket.join(`chat:${roomId}`);
+      ack({ ok: true, data: undefined });
+    });
+
 
     socket.on('disconnect', (reason) => {
       console.log(`[socket] ${user.username} disconnected (${socket.id}, ${reason})`);
     });
+
+    socket.on('chat:send', (payload, ack) => {
+      if (typeof ack !== 'function') return;
+
+      if (!payload || typeof payload.roomId !== 'string' || typeof payload.body !== 'string') {
+        ack({ ok: false, error: 'A room ID and message are required' });
+        return;
+      }
+
+      const roomId = payload.roomId;
+      const body = payload.body.trim();
+
+      if (body === '') {
+        ack({ ok: false, error: 'Message cannot be empty' });
+        return;
+      }
+
+      if (!isRoomMember(roomId, user.id)) {
+        ack({ ok: false, error: 'You are not a member of this room' });
+        return;
+      }
+
+      const message = saveMessage(roomId, user.id, body);
+      io.to(`chat:${roomId}`).emit('chat:message', message);
+      ack({ ok: true, data: message });
+    });
+
+    
   });
 
   return io;
