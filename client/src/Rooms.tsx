@@ -9,6 +9,10 @@ type Room = {
 export default function Rooms() {
   const [rooms, setRooms] = useState<Room[] | null>(null);
   const [error, setError] = useState('');
+  const [roomName, setRoomName] = useState('');
+  const [memberInput, setMemberInput] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState('');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -34,9 +38,60 @@ export default function Rooms() {
     return () => controller.abort();
   }, []);
 
+  async function handleCreateRoom(event: React.SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const name = roomName.trim();
+    if (name === '' || creating || rooms === null) return;
+
+    const memberIds = memberInput.split(',').map((id) => id.trim()).filter(Boolean);
+    setCreating(true);
+    setCreateError('');
+
+    try {
+      const response = await fetch('/api/rooms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, memberIds }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setCreateError(data.message ?? 'Could not create the room');
+        return;
+      }
+
+      setRooms((current) => [...(current ?? []), { id: data.id, name }]);
+      setRoomName('');
+      setMemberInput('');
+    } catch {
+      setCreateError('Could not reach the server');
+    } finally {
+      setCreating(false);
+    }
+  }
+
   return (
     <section>
       <h2>Your rooms</h2>
+      <form onSubmit={handleCreateRoom}>
+        <label>
+          Room name
+          <input value={roomName} onChange={(event) => setRoomName(event.target.value)} />
+        </label>
+        <label>
+          Member IDs (optional, comma-separated)
+          <input
+            value={memberInput}
+            onChange={(event) => setMemberInput(event.target.value)}
+            placeholder="e.g. 2, 3"
+          />
+        </label>
+        <button type="submit" disabled={creating || rooms === null || roomName.trim() === ''}>
+          {creating ? 'Creating…' : 'Create room'}
+        </button>
+        {createError && <p role="alert">{createError}</p>}
+      </form>
       {error ? (
         <p>{error}</p>
       ) : rooms === null ? (
