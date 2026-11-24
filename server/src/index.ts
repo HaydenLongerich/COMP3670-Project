@@ -6,6 +6,7 @@ import { config } from './config';
 import { createSocketServer, disconnectSession } from './socket';
 import * as argon2 from 'argon2';
 import cookieParser from 'cookie-parser';
+import chatRouter from './routes/chat';
 import {
   createSession,
   createUser,
@@ -144,7 +145,7 @@ app.post('/api/login', async (req, res) => {
   res.json({ message: 'Login successful' });
 });
 
-// TODO: mount REST routers here, e.g. app.use('/api/auth', authRouter);
+app.use('/api/rooms', chatRouter);
 
 // In production the server also serves the built React app (one origin, no CORS).
 if (config.isProd) {

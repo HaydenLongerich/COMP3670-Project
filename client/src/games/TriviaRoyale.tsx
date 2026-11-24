@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import './TriviaRoyale.css';
 
 // Visual mockup only: the first question, before anyone answers. No game logic or timer yet.

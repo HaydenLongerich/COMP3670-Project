@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router';
 import { GAMES } from '../games/catalog';
 
 // Page frame from the GameDesign mockups: top bar with the main sections,
@@ -15,7 +15,7 @@ export default function LoungeLayout() {
             Home
           </NavLink>
           <NavLink to="/games">Games</NavLink>
-          <NavLink to="/chat">Chat</NavLink>
+          <NavLink to="/chats">Chat</NavLink>
           <NavLink to="/friends">Friends</NavLink>
           <NavLink to="/profile">Profile</NavLink>
         </nav>

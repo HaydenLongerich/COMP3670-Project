@@ -1,4 +1,7 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Link, Navigate, Outlet, Route, Routes, useParams } from 'react-router';
+import Login from './login';
+import RoomHistory from './RoomHistory';
+import Rooms from './Rooms';
 import LoungeLayout from './layout/LoungeLayout';
 import HomePage from './pages/HomePage';
 import GamesPage from './pages/GamesPage';
@@ -13,22 +16,42 @@ import TriviaRoyale from './games/TriviaRoyale';
 // The server sends index.html for any non-API path, so these URLs work on refresh too.
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<LoungeLayout />}>
-          <Route index element={<HomePage />} />
-          <Route path="games" element={<GamesPage />} />
-          <Route path="games/tic-tac-toe" element={<TicTacToe />} />
-          <Route path="games/connect-4" element={<Connect4 />} />
-          <Route path="games/hangman" element={<Hangman />} />
-          <Route path="games/battleship" element={<Battleship />} />
-          <Route path="games/trivia-royale" element={<TriviaRoyale />} />
-          <Route path="chat" element={<PlaceholderPage title="CHAT" accent="ROOMS" />} />
-          <Route path="friends" element={<PlaceholderPage title="YOUR" accent="FRIENDS" />} />
-          <Route path="profile" element={<PlaceholderPage title="YOUR" accent="PROFILE" />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <Login>
+      {(signedIn, loginPanel) => (
+        <Routes>
+          <Route element={<LoungeLayout />}>
+            <Route index element={<HomePage loginPanel={loginPanel} />} />
+            <Route path="games" element={<GamesPage />} />
+            <Route path="games/tic-tac-toe" element={<TicTacToe />} />
+            <Route path="games/connect-4" element={<Connect4 />} />
+            <Route path="games/hangman" element={<Hangman />} />
+            <Route path="games/battleship" element={<Battleship />} />
+            <Route path="games/trivia-royale" element={<TriviaRoyale />} />
+            <Route path="chat" element={<Navigate to="/chats" replace />} />
+            <Route element={signedIn ? <Outlet /> : <div className="card home">{loginPanel}</div>}>
+              <Route path="chats" element={<Rooms />} />
+              <Route path="chats/:roomId" element={<ChatPage />} />
+            </Route>
+            <Route path="friends" element={<PlaceholderPage title="YOUR" accent="FRIENDS" />} />
+            <Route path="profile" element={<PlaceholderPage title="YOUR" accent="PROFILE" />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      )}
+    </Login>
+  );
+}
+
+function ChatPage() {
+  const { roomId } = useParams();
+
+  if (!roomId) return <p>Room ID is missing.</p>;
+
+  return (
+    <section>
+      <Link to="/chats">Back to chats</Link>
+      <h2>Room #{roomId}</h2>
+      <RoomHistory key={roomId} roomId={roomId} />
+    </section>
   );
 }
