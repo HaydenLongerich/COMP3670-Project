@@ -1,9 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { SOCKET_NOT_LOGGED_IN } from '@group22/shared';
 import { socket } from './socket';
-import Rooms from './Rooms';
-import { Link, Route, Routes, useParams } from 'react-router';
-import RoomHistory from './RoomHistory';
 
 // Asks the server who is logged in (based on the session cookie).
 // Returns the username, or null if not logged in.
@@ -18,7 +15,11 @@ async function fetchCurrentUser(): Promise<string | null> {
   return data.username;
 }
 
-export default function Login({ home }: { home: ReactNode }) {
+export default function Login({
+  children,
+}: {
+  children: (signedIn: boolean, loginPanel: ReactNode) => ReactNode;
+}) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
@@ -100,23 +101,14 @@ export default function Login({ home }: { home: ReactNode }) {
   }, []);
 
   if (loggedInUsername !== null) {
-    return (
+    return children(
+      true,
       <>
-        <h1>Welcome, {loggedInUsername}!</h1>
+        <h2>Welcome, {loggedInUsername}!</h2>
         <button type="button" onClick={handleLogout}>
           Log out
         </button>
-        <nav>
-          <Link to="/">Home</Link>{' | '}
-          <Link to="/chats">Chats</Link>
-        </nav>
-
-        <Routes>
-          <Route path="/" element={home} />
-          <Route path="/chats" element={<Rooms />} />
-          <Route path="/chats/:roomId" element={<ChatPage />} />
-        </Routes>
-      </>
+      </>,
     );
   }
 
@@ -138,9 +130,10 @@ export default function Login({ home }: { home: ReactNode }) {
     }
   }
 
-  return (
+  return children(
+    false,
     <form onSubmit={handleSubmit}>
-      <h1>{mode === 'login' ? 'Log in' : 'Create account'}</h1>
+      <h2>{mode === 'login' ? 'Log in' : 'Create account'}</h2>
 
       <input
         type="text"
@@ -171,20 +164,6 @@ export default function Login({ home }: { home: ReactNode }) {
       >
         {mode === 'login' ? 'Create account instead' : 'Log in instead'}
       </button>
-    </form>
+    </form>,
   );
 }
-
-function ChatPage() {
-  const { roomId } = useParams();
-
-  if (!roomId) return <p>Room ID is missing.</p>;
-
-  return (
-    <section>
-      <Link to="/chats">Back to chats</Link>
-      <h2>Room #{roomId}</h2>
-      <RoomHistory key={roomId} roomId={roomId} />
-    </section>
-  );
-} 

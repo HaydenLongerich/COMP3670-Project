@@ -1,79 +1,57 @@
-import { useEffect, useState } from 'react';
-import { socket } from './socket';
+import { Link, Navigate, Outlet, Route, Routes, useParams } from 'react-router';
 import Login from './login';
+import RoomHistory from './RoomHistory';
+import Rooms from './Rooms';
+import LoungeLayout from './layout/LoungeLayout';
+import HomePage from './pages/HomePage';
+import GamesPage from './pages/GamesPage';
+import PlaceholderPage from './pages/PlaceholderPage';
+import TicTacToe from './games/TicTacToe';
+import Connect4 from './games/Connect4';
+import Hangman from './games/Hangman';
+import Battleship from './games/Battleship';
+import TriviaRoyale from './games/TriviaRoyale';
 
-// Placeholder home page: proves the client <-> server wiring works.
-// Replace with the router + real pages once auth and chat land.
-function Home() {
-  const [connected, setConnected] = useState(socket.connected);
-  const [transport, setTransport] = useState('-');
-  const [rttMs, setRttMs] = useState<number | null>(null);
-  const [health, setHealth] = useState('checking...');
-
-  useEffect(() => {
-    const onUpgrade = (t: { name: string }) => setTransport(t.name);
-    const onConnect = () => {
-      setConnected(true);
-      setTransport(socket.io.engine.transport.name);
-      socket.io.engine.on('upgrade', onUpgrade);
-    };
-    const onDisconnect = () => setConnected(false);
-
-    socket.on('connect', onConnect);
-    socket.on('disconnect', onDisconnect);
-    if (socket.connected) onConnect();
-
-    // Measure application-level round-trip time over the socket every 2s.
-    const timer = setInterval(() => {
-      if (!socket.connected) return;
-      const sent = Date.now();
-      socket.emit('system:ping', sent, () => setRttMs(Date.now() - sent));
-    }, 2000);
-
-    fetch('/api/health')
-      .then((r) => r.json())
-      .then((d: { ok: boolean }) => setHealth(d.ok ? 'ok' : 'error'))
-      .catch(() => setHealth('unreachable'));
-
-    return () => {
-      clearInterval(timer);
-      socket.off('connect', onConnect);
-      socket.off('disconnect', onDisconnect);
-    };
-  }, []);
-
+// Every page shares the Game Lounge frame (header + games sidebar).
+// The server sends index.html for any non-API path, so these URLs work on refresh too.
+export default function App() {
   return (
-    <>
-      <h1>Group 22: Mini Games and Chat</h1>
-      <p>Project skeleton is running.</p>
-      <table>
-        <tbody>
-          <tr>
-            <th>REST /api/health</th>
-            <td>{health}</td>
-          </tr>
-          <tr>
-            <th>Socket.IO</th>
-            <td>{connected ? 'connected' : 'disconnected (log in to connect)'}</td>
-          </tr>
-          <tr>
-            <th>Transport</th>
-            <td>{transport}</td>
-          </tr>
-          <tr>
-            <th>Round-trip time</th>
-            <td>{rttMs === null ? '-' : `${rttMs} ms`}</td>
-          </tr>
-        </tbody>
-      </table>
-    </>
+    <Login>
+      {(signedIn, loginPanel) => (
+        <Routes>
+          <Route element={<LoungeLayout />}>
+            <Route index element={<HomePage loginPanel={loginPanel} />} />
+            <Route path="games" element={<GamesPage />} />
+            <Route path="games/tic-tac-toe" element={<TicTacToe />} />
+            <Route path="games/connect-4" element={<Connect4 />} />
+            <Route path="games/hangman" element={<Hangman />} />
+            <Route path="games/battleship" element={<Battleship />} />
+            <Route path="games/trivia-royale" element={<TriviaRoyale />} />
+            <Route path="chat" element={<Navigate to="/chats" replace />} />
+            <Route element={signedIn ? <Outlet /> : <div className="card home">{loginPanel}</div>}>
+              <Route path="chats" element={<Rooms />} />
+              <Route path="chats/:roomId" element={<ChatPage />} />
+            </Route>
+            <Route path="friends" element={<PlaceholderPage title="YOUR" accent="FRIENDS" />} />
+            <Route path="profile" element={<PlaceholderPage title="YOUR" accent="PROFILE" />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      )}
+    </Login>
   );
 }
 
-export default function App() {
+function ChatPage() {
+  const { roomId } = useParams();
+
+  if (!roomId) return <p>Room ID is missing.</p>;
+
   return (
-    <main className="container">
-      <Login home={<Home />} />
-    </main>
+    <section>
+      <Link to="/chats">Back to chats</Link>
+      <h2>Room #{roomId}</h2>
+      <RoomHistory key={roomId} roomId={roomId} />
+    </section>
   );
 }
