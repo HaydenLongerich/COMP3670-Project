@@ -1,0 +1,402 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: white;
+    background: #080d1c;
+}
+
+/* Header */
+
+header {
+    height: 75px;
+    background: #090e1b;
+    border-bottom: 1px solid #293453;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 35px;
+}
+
+header h2 {
+    margin: 0;
+    color: #efc078;
+    font-size: 22px;
+}
+
+nav a {
+    color: #c8d2e6;
+    text-decoration: none;
+    margin-left: 22px;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #20d9ff;
+}
+
+/* Sidebar */
+
+.sidebar {
+    position: fixed;
+    top: 75px;
+    left: 0;
+    bottom: 0;
+    width: 220px;
+    background: #0a1020;
+    border-right: 1px solid #303459;
+    padding: 30px 20px;
+}
+
+.sidebar h3 {
+    color: #20d9ff;
+    font-size: 20px;
+    margin-bottom: 25px;
+}
+
+.sidebar a {
+    display: block;
+    color: #c8d2e6;
+    text-decoration: none;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 9px;
+    font-size: 15px;
+}
+
+.sidebar a:hover {
+    background: #1b2440;
+}
+
+.sidebar a.active {
+    background: #292044;
+    border: 2px solid #ff55d8;
+    box-shadow: 0 0 12px #ff55d855;
+    color: white;
+}
+
+/* Main page */
+
+main {
+    margin-left: 220px;
+    min-height: calc(100vh - 75px);
+    padding: 25px 25px 50px;
+    text-align: center;
+
+    background:
+        linear-gradient(135deg, transparent 85%, #49208a55 100%),
+        radial-gradient(circle at center, #1b1645, transparent 70%),
+        #080d1c;
+}
+
+h1 {
+    font-size: 48px;
+    letter-spacing: 4px;
+    margin: 0 0 10px;
+    color: #f0f4ff;
+    text-shadow: 0 0 16px #8455ff;
+}
+
+h1 span {
+    color: #ff55d8;
+    text-shadow: 0 0 15px #ff55d8;
+}
+
+.reward {
+    color: #efc078;
+    font-size: 15px;
+    margin-bottom: 35px;
+}
+
+/* Game layout */
+
+.game-area {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 30px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.drawing-panel,
+.word-panel {
+    background: #0c1529;
+    border-radius: 20px;
+    padding: 25px;
+}
+
+.drawing-panel {
+    width: 42%;
+    min-height: 470px;
+    border: 3px solid #20d9ff;
+    box-shadow:
+        0 0 12px #20d9ff,
+        0 0 25px #20d9ff44;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.word-panel {
+    width: 58%;
+    min-height: 470px;
+    border: 3px solid #ff55d8;
+    box-shadow:
+        0 0 12px #ff55d8,
+        0 0 25px #ff55d844;
+}
+
+.word-panel h2 {
+    font-size: 25px;
+    letter-spacing: 2px;
+    color: #ff79e1;
+    margin: 5px 0 20px;
+    text-shadow: 0 0 10px #ff55d866;
+}
+
+.category {
+    color: #b6c7e8;
+    font-size: 16px;
+    margin-bottom: 45px;
+}
+
+/* Gallows */
+
+#hangmanDrawing {
+    width: 90%;
+    max-height: 370px;
+}
+
+.gallows {
+    stroke: #20d9ff;
+    stroke-width: 10;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 5px #20d9ff);
+}
+
+.rope {
+    stroke: #9af0ff;
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.body-part {
+    fill: none;
+    stroke: #ff55d8;
+    stroke-width: 5;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 4px #ff55d8);
+    visibility: hidden;
+}
+
+.body-part.visible {
+    visibility: visible;
+}
+
+/* Hidden word */
+
+#wordDisplay {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 30px 0;
+}
+
+.letter-box {
+    width: 30px;
+    height: 42px;
+    border-bottom: 4px solid #20d9ff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 25px;
+    font-weight: bold;
+    color: #20d9ff;
+    text-shadow: 0 0 8px #20d9ff88;
+}
+
+.attempts {
+    color: #e1e7f5;
+    font-size: 16px;
+    margin: 30px 0;
+}
+
+.attempts span {
+    color: #ff55d8;
+    font-weight: bold;
+    font-size: 20px;
+}
+
+/* Keyboard */
+
+#keyboard {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 450px;
+    margin: auto;
+}
+
+.key {
+    width: 40px;
+    height: 42px;
+    background: #111b32;
+    color: white;
+    border: 1px solid #20d9ff;
+    border-radius: 7px;
+    font-size: 17px;
+    cursor: pointer;
+    box-shadow: 0 0 6px #20d9ff44;
+    transition: 0.2s;
+}
+
+.key:hover:not(:disabled) {
+    background: #1d3a5b;
+    box-shadow: 0 0 12px #20d9ff88;
+}
+
+.key.correct {
+    background: #17422f;
+    border-color: #61ce88;
+    color: #8affb4;
+}
+
+.key.wrong {
+    background: #48203e;
+    border-color: #ff55d8;
+    color: #ff8ae4;
+}
+
+.key:disabled {
+    cursor: default;
+    opacity: 0.7;
+}
+
+#status {
+    color: #efc078;
+    font-size: 17px;
+    font-weight: bold;
+    margin-top: 30px;
+    min-height: 22px;
+}
+
+/* Buttons */
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 45px;
+}
+
+.controls button {
+    min-width: 200px;
+    background: #111b32;
+    color: white;
+    padding: 13px 25px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#newGame {
+    border: 2px solid #20d9ff;
+    box-shadow: 0 0 12px #20d9ff88;
+}
+
+#leave {
+    border: 2px solid #ff55d8;
+    box-shadow: 0 0 12px #ff55d888;
+}
+
+.controls button:hover {
+    background: #293957;
+    transform: translateY(-2px);
+}
+
+/* Responsive */
+
+@media (max-width: 1050px) {
+    .sidebar {
+        width: 180px;
+    }
+
+    main {
+        margin-left: 180px;
+    }
+
+    .game-area {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .drawing-panel,
+    .word-panel {
+        width: 100%;
+        max-width: 600px;
+    }
+
+    .drawing-panel {
+        min-height: 350px;
+    }
+}
+
+@media (max-width: 650px) {
+    header {
+        height: auto;
+        padding: 15px;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    nav a {
+        margin: 0;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    main {
+        margin-left: 0;
+        padding: 25px 12px;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+
+    .drawing-panel,
+    .word-panel {
+        padding: 15px;
+    }
+
+    .key {
+        width: 34px;
+        height: 38px;
+        font-size: 14px;
+    }
+
+    .controls {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+}
