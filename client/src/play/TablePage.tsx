@@ -198,6 +198,7 @@ function GameArea({ table, onMove }: { table: TableView; onMove: (move: GameMove
         view: game.view,
         table,
         over: game.over,
+        winner: game.winner,
         send: (move) => onMove({ gameId: game.id, game: game.game, move } as GameMove),
       })}
     </section>

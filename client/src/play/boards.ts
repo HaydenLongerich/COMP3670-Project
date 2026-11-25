@@ -1,4 +1,5 @@
 import { createElement, type ComponentType, type ReactNode } from 'react';
+import Connect4Board from './games/Connect4Board';
 import type {
   GameMoveMap,
   GameViewMap,
@@ -14,11 +15,15 @@ export interface BoardProps<G extends PlayableGame> {
   table: TableView;
   /** The game has finished: show the final position, no more moves. */
   over: boolean;
+  /** Once over: who won (null = draw). */
+  winner: Seat | null;
   send: (move: GameMoveMap[G]) => void;
 }
 
 /** The live board for each game. Each game's step adds one line here. */
-export const BOARDS: { [G in PlayableGame]: ComponentType<BoardProps<G>> } = {};
+export const BOARDS: { [G in PlayableGame]: ComponentType<BoardProps<G>> } = {
+  connect4: Connect4Board,
+};
 
 export const isPlayable = (game: TableGame): boolean => game in BOARDS;
 
@@ -38,6 +43,7 @@ interface AnyBoardProps {
   view: unknown;
   table: TableView;
   over: boolean;
+  winner: Seat | null;
   send: (move: unknown) => void;
 }
 
