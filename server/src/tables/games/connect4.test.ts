@@ -79,7 +79,7 @@ test('bad moves are rejected before they reach the rules', () => {
 
 test('the view is a copy, so a player can never change the real board', () => {
   const state = newGame();
-  const view = connect4.view(state, 0 as Seat, ctx());
+  const view = connect4.view(state, 0 as Seat, { ...ctx(), over: false });
   view.grid[5][0] = 1;
   assert.equal(state.grid[5][0], null);
 });

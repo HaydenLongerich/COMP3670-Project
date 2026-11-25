@@ -12,6 +12,7 @@
 // Series rules come from Adam's game design doc: Tic Tac Toe 1 pt, Hangman 2, Connect 4 3,
 // Battleship 3, Trivia Royale 5. Both players must agree to start a game, replay one,
 // or end the series. Each game adds its own view + move types to the two maps below.
+import type { BattleshipMove, BattleshipView } from './games/battleship';
 import type { Connect4Move, Connect4View } from './games/connect4';
 import type { HangmanMove, HangmanView } from './games/hangman';
 import type { TicTacToeMove, TicTacToeView } from './games/tictactoe';
@@ -98,6 +99,7 @@ export interface SeriesResult {
 
 /** What each player may see of a game, keyed by game. Hidden information stays on the server. */
 export interface GameViewMap {
+  battleship: BattleshipView;
   connect4: Connect4View;
   hangman: HangmanView;
   tictactoe: TicTacToeView;
@@ -105,6 +107,7 @@ export interface GameViewMap {
 
 /** The moves each game accepts, keyed by game. */
 export interface GameMoveMap {
+  battleship: BattleshipMove;
   connect4: Connect4Move;
   hangman: HangmanMove;
   tictactoe: TicTacToeMove;
