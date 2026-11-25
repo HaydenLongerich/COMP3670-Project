@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangman - Game Lounge</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h2>🎮 GAME LOUNGE</h2>
+
+        <nav>
+            <a href="../MainMenu/index.html">Home</a>
+            <a href="../MainMenu/index.html#games">Games</a>
+            <a href="../MainMenu/index.html#chat">Chat</a>
+            <a href="../MainMenu/index.html#friends">Friends</a>
+            <a href="../MainMenu/index.html#profile">Profile</a>
+        </nav>
+    </header>
+
+    <aside class="sidebar">
+        <h3>Games</h3>
+        <a href="../TicTacToe/index.html">Tic Tac Toe</a>
+        <a href="../Connect4/index.html">Connect 4</a>
+        <a href="../Hangmen/index.html" class="active">Hangman</a>
+        <a href="../Battleship/index.html">Battleship</a>
+        <a href="../TriviaRoyale/index.html">Trivia Royale</a>
+    </aside>
+
+    <main>
+        <h1>HANG<span>MAN</span></h1>
+        <p class="reward">Winner earns +2 series points</p>
+
+        <div class="game-area">
+
+            <div class="drawing-panel">
+                <svg viewBox="0 0 250 320" id="hangmanDrawing">
+                    <line x1="30" y1="295" x2="210" y2="295" class="gallows"/>
+                    <line x1="75" y1="295" x2="75" y2="30" class="gallows"/>
+                    <line x1="75" y1="30" x2="190" y2="30" class="gallows"/>
+                    <line x1="75" y1="70" x2="115" y2="30" class="gallows"/>
+                    <line x1="190" y1="30" x2="190" y2="70" class="rope"/>
+
+                    <circle cx="190" cy="93" r="23" class="body-part"/>
+                    <line x1="190" y1="116" x2="190" y2="195" class="body-part"/>
+                    <line x1="190" y1="140" x2="155" y2="175" class="body-part"/>
+                    <line x1="190" y1="140" x2="225" y2="175" class="body-part"/>
+                    <line x1="190" y1="195" x2="160" y2="245" class="body-part"/>
+                    <line x1="190" y1="195" x2="220" y2="245" class="body-part"/>
+                </svg>
+            </div>
+
+            <div class="word-panel">
+                <h2>GUESS THE WORD</h2>
+
+                <p class="category">
+                    Category: <span id="category">Football</span>
+                </p>
+
+                <div id="wordDisplay"></div>
+
+                <p class="attempts">
+                    Attempts Remaining: <span id="attempts">6</span>
+                </p>
+
+                <div id="keyboard"></div>
+
+                <p id="status">Choose a letter</p>
+            </div>
+
+        </div>
+
+        <div class="controls">
+            <button id="newGame">⟳ &nbsp; New Word</button>
+            <button id="leave">↪ &nbsp; Leave Game</button>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

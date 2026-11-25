@@ -1,0 +1,314 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: white;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at top, #1b1645, transparent 55%),
+        #080d1c;
+}
+
+header {
+    background: #090e1b;
+    border-bottom: 1px solid #293453;
+    padding: 15px 35px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+header h2 {
+    margin: 0;
+    color: #efc078;
+    font-size: 20px;
+}
+
+nav a {
+    color: #c8d2e6;
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #20d9ff;
+}
+
+main {
+    padding: 30px 20px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 48px;
+    letter-spacing: 4px;
+    margin: 10px 0;
+    text-shadow: 0 0 16px #8455ff;
+}
+
+h1 span {
+    color: #ff55d8;
+    text-shadow: 0 0 15px #ff55d8;
+}
+
+.reward {
+    color: #efc078;
+    font-size: 14px;
+}
+
+.game-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    margin-top: 35px;
+}
+
+/* Player cards */
+
+.player-card {
+    width: 155px;
+    padding: 25px 15px;
+    background: #10172b;
+    border-radius: 12px;
+}
+
+.red-card {
+    border: 2px solid #f044b4;
+    box-shadow: 0 0 18px #f044b455;
+}
+
+.yellow-card {
+    border: 2px solid #20d9ff;
+    box-shadow: 0 0 18px #20d9ff55;
+}
+
+.player-card h3 {
+    margin-bottom: 10px;
+}
+
+.player-card p {
+    color: #a9b5cc;
+}
+
+.player-card h2 {
+    font-size: 36px;
+    margin: 10px;
+}
+
+.red-card h2 {
+    color: #ff65ca;
+}
+
+.yellow-card h2 {
+    color: #20d9ff;
+}
+
+.player-piece {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    margin: auto;
+}
+
+.red {
+    background: radial-gradient(circle at 30% 25%,
+        #ff8585, #e01836 70%);
+    box-shadow: 0 0 12px #ff365a;
+}
+
+.yellow {
+    background: radial-gradient(circle at 30% 25%,
+        #fff59a, #e9ad00 70%);
+    box-shadow: 0 0 12px #ffdc45;
+}
+
+/* Center section */
+
+.center-area {
+    width: 450px;
+    max-width: 100%;
+}
+
+#status {
+    display: inline-block;
+    padding: 10px 30px;
+    background: #15142c;
+    border: 1px solid #ff55d8;
+    border-radius: 20px;
+    color: #ffdd58;
+    font-weight: bold;
+    box-shadow: 0 0 12px #ff55d855;
+}
+
+.instructions {
+    color: #9caac5;
+    font-size: 13px;
+    margin: 15px 0;
+}
+
+/* Connect 4 board */
+
+.board-frame {
+    display: inline-block;
+    padding: 12px;
+    border: 3px solid #16d9ff;
+    border-radius: 14px;
+    background: #102e60;
+    box-shadow:
+        0 0 12px #16d9ff,
+        0 0 28px #16d9ff55;
+}
+
+#board {
+    display: grid;
+    grid-template-columns: repeat(7, 50px);
+    grid-template-rows: repeat(6, 50px);
+    gap: 7px;
+}
+
+.cell {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #081428;
+    border: 2px solid #174a86;
+    cursor: pointer;
+    position: relative;
+    transition: border-color 0.15s;
+}
+
+.cell:hover {
+    border-color: #73eaff;
+}
+
+.cell.red-piece {
+    background: radial-gradient(circle at 30% 25%,
+        #ff9b9b, #ed2446 65%, #9b0927);
+    border-color: #ff5269;
+    box-shadow: inset 0 0 7px #ffbbbb;
+}
+
+.cell.yellow-piece {
+    background: radial-gradient(circle at 30% 25%,
+        #fff6a1, #ffcc16 65%, #b67b00);
+    border-color: #ffdf56;
+    box-shadow: inset 0 0 7px #fff2b0;
+}
+
+/* Selected column */
+
+.cell.selected {
+    border-color: #d85cff;
+    box-shadow: 0 0 9px #d85cff;
+}
+
+.cell.preview-red {
+    background: #8b243e;
+}
+
+.cell.preview-yellow {
+    background: #88701c;
+}
+
+/* Piece dropping */
+
+.cell.drop {
+    animation: dropPiece 0.35s ease-out;
+}
+
+@keyframes dropPiece {
+    0% {
+        transform: translateY(-160px);
+        opacity: 0.3;
+    }
+
+    75% {
+        transform: translateY(5px);
+    }
+
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Winning pieces */
+
+.cell.winning {
+    animation: winningGlow 0.8s infinite alternate;
+}
+
+@keyframes winningGlow {
+    from {
+        box-shadow: 0 0 5px white;
+    }
+
+    to {
+        box-shadow: 0 0 22px #fff;
+    }
+}
+
+/* Buttons */
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.controls button {
+    background: #111b32;
+    color: white;
+    padding: 12px 25px;
+    font-size: 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#reset {
+    border: 2px solid #20d9ff;
+    box-shadow: 0 0 10px #20d9ff55;
+}
+
+#leave {
+    border: 2px solid #ff55d8;
+    box-shadow: 0 0 10px #ff55d855;
+}
+
+.controls button:hover {
+    background: #293957;
+}
+
+@media (max-width: 850px) {
+    .game-area {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .center-area {
+        order: -1;
+        width: 100%;
+    }
+
+    #board {
+        grid-template-columns: repeat(7, 38px);
+        grid-template-rows: repeat(6, 38px);
+        gap: 5px;
+    }
+
+    .cell {
+        width: 38px;
+        height: 38px;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+}
