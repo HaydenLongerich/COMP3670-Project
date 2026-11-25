@@ -9,6 +9,7 @@ import {
 } from '@group22/shared';
 import { config } from './config';
 import { getSessionUser, isRoomMember, saveMessage } from './db';
+import { createTableManager, registerTableHandlers } from './tables/handlers';
 
 export type IO = Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>;
 export type AppSocket = Socket<
@@ -39,6 +40,9 @@ export function createSocketServer(httpServer: HttpServer): IO {
   const io: IO = new Server(httpServer, {
     cors: config.isProd ? undefined : { origin: config.clientOrigin, credentials: true },
   });
+
+  // Local multiplayer tables (src/tables): one referee for the whole server.
+  const tables = createTableManager(io, userRoom);
 
   // Login check. The WebSocket handshake is an HTTP request, so the browser sends the same
   // sessionID cookie as for /api calls. Unknown or expired session = connection refused.
@@ -82,6 +86,8 @@ export function createSocketServer(httpServer: HttpServer): IO {
     socket.on('system:ping', (_clientSentAt, ack) => {
       ack(Date.now());
     });
+
+    registerTableHandlers(socket, tables);
 
     socket.on('room:leave', (roomId) => {
       if (typeof roomId !== 'string') return;
