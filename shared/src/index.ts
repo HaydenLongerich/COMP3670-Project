@@ -1,4 +1,5 @@
 export * from './events';
 export * from './games/connect4';
+export * from './games/tictactoe';
 export * from './models';
 export * from './tables';

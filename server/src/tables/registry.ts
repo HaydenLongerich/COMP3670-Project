@@ -1,6 +1,7 @@
 import type { GameMoveMap, GameViewMap, PlayableGame, TableGame } from '@group22/shared';
 import type { GameEngine } from './engine';
 import { connect4 } from './games/connect4';
+import { ticTacToe } from './games/tictactoe';
 
 type EngineFor<G extends PlayableGame> = GameEngine<unknown, GameMoveMap[G], GameViewMap[G]>;
 export type AnyEngine = GameEngine<unknown, unknown, unknown>;
@@ -8,6 +9,7 @@ export type AnyEngine = GameEngine<unknown, unknown, unknown>;
 /** Every game that is implemented. Each game's step adds one line here. */
 const ENGINES: { [G in PlayableGame]: EngineFor<G> } = {
   connect4,
+  tictactoe: ticTacToe,
 };
 
 /** The rules for a game, or undefined if that game isn't built yet. */

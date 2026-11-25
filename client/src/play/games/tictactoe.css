@@ -1,0 +1,35 @@
+/* Live Tic Tac Toe extras on top of Hayden's mockup styles (games/TicTacToe.css). */
+
+.play .ttt.live {
+  /* Undo the general .play button look for the squares. */
+  .cell {
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+  }
+
+  .cell:disabled {
+    opacity: 1;
+    cursor: default;
+  }
+
+  .cell:disabled:hover {
+    background: #151e2b;
+  }
+
+  .cell.win,
+  .cell.win:hover {
+    background: #1e3150;
+    border-color: #efc078;
+    box-shadow: 0 0 18px #efc07866;
+  }
+
+  .player.to-move {
+    transform: translateY(-4px);
+    transition: transform 0.2s;
+  }
+
+  #status.done {
+    color: #61ce88;
+  }
+}
