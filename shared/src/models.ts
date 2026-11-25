@@ -17,7 +17,8 @@ export interface ChatMessage {
   sentAt: string; // ISO timestamp
 }
 
-export type GameType = 'connect4' | 'chess';
+/** Games the site knows about: chess from the plan, plus the five from Adam's design doc. */
+export type GameType = 'connect4' | 'chess' | 'tictactoe' | 'hangman' | 'battleship' | 'trivia';
 
 export interface GameInvite {
   inviteId: string;

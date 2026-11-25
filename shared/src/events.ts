@@ -8,6 +8,15 @@ import type {
   PublicUser,
   RoomId,
 } from './models';
+import type {
+  ConnectionInfo,
+  GameMove,
+  Notice,
+  Proposal,
+  TableAck,
+  TableSummary,
+  TableView,
+} from './tables';
 
 /** Standard acknowledgement shape for client -> server requests. */
 export type Ack<T = undefined> = (
@@ -27,6 +36,28 @@ export interface ClientToServerEvents {
   'game:invite': (payload: { roomId: RoomId; gameType: GameType }, ack: Ack<GameInvite>) => void;
   'game:accept': (inviteId: string, ack: Ack) => void;
   'game:move': (payload: { matchId: string; move: unknown }, ack: Ack) => void;
+
+  // Local multiplayer tables (tables.ts). Separate from the chat-room game:* events above,
+  // so they can be joined up with rooms later. Replies carry HTTP-style status codes.
+  /** Start getting the list of tables (lobby:tables) whenever it changes. */
+  'lobby:watch': (ack: TableAck<TableSummary[]>) => void;
+  'lobby:unwatch': () => void;
+  /** Open a new table and sit in seat 0. */
+  'table:host': (ack: TableAck<TableView>) => void;
+  /** Take the free seat, or get your seat back after a refresh. */
+  'table:join': (code: string, ack: TableAck<TableView>) => void;
+  'table:leave': (ack: TableAck) => void;
+  /** Ask the other player to play a game, end the series, or start a new one. */
+  'table:propose': (proposal: Proposal, ack: TableAck) => void;
+  /** Accept or decline the other player's proposal. */
+  'table:respond': (accept: boolean, ack: TableAck) => void;
+  /** Withdraw your own proposal. */
+  'table:cancel': (ack: TableAck) => void;
+  'table:move': (move: GameMove, ack: TableAck) => void;
+  /** Give up the current game (the other player gets its points). */
+  'table:forfeit': (ack: TableAck) => void;
+  /** Your connection's 4-tuple and the server's LAN addresses. */
+  'net:info': (ack: (info: ConnectionInfo) => void) => void;
 }
 
 /** Events the server pushes to clients. */
@@ -36,6 +67,13 @@ export interface ServerToClientEvents {
 
   'game:invited': (invite: GameInvite) => void;
   'game:state': (state: GameStateMessage) => void;
+
+  /** The list of tables changed (sent to everyone watching the lobby). */
+  'lobby:tables': (tables: TableSummary[]) => void;
+  /** Your view of your table. Each player gets their own, so hidden info stays hidden. */
+  'table:state': (view: TableView) => void;
+  /** Short message for a toast, e.g. "Mimi said no to Battleship". */
+  'table:notice': (notice: Notice) => void;
 
   'system:error': (message: string) => void;
 }

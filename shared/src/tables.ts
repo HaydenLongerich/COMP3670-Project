@@ -1,0 +1,188 @@
+// Local multiplayer: two players at a "table" on the same server
+// (two windows on one laptop, or laptops/phones on the same Wi-Fi).
+//
+// This is a small application-layer protocol on top of Socket.IO (WebSocket over TCP),
+// built the way the lectures describe protocols:
+//   - Client-server (Lecture 2): the host's server is the referee; browsers are clients.
+//   - Request/reply with status codes (Lecture 2, HTTP): every request gets a reply like
+//     { status: 200 } or { status: 403, error: "Not your turn" }.
+//   - Sequence numbers (Lecture 4, TCP): every state message is numbered, so a client never
+//     shows an older state after a newer one.
+//
+// Series rules come from Adam's game design doc: Tic Tac Toe 1 pt, Hangman 2, Connect 4 3,
+// Battleship 3, Trivia Royale 5. Both players must agree to start a game, replay one,
+// or end the series. Each game adds its own view + move types to the two maps below.
+import type { GameType, PublicUser } from './models';
+
+export type TableGame = Extract<
+  GameType,
+  'tictactoe' | 'connect4' | 'hangman' | 'battleship' | 'trivia'
+>;
+
+export interface TableGameInfo {
+  name: string;
+  /** Series points the winner gets. */
+  points: number;
+  blurb: string;
+}
+
+/** Order the games appear in the game picker. */
+export const TABLE_GAME_ORDER: readonly TableGame[] = [
+  'tictactoe',
+  'connect4',
+  'hangman',
+  'battleship',
+  'trivia',
+];
+
+export const TABLE_GAMES: Record<TableGame, TableGameInfo> = {
+  tictactoe: { name: 'Tic Tac Toe', points: 1, blurb: 'Get three in a row.' },
+  connect4: { name: 'Connect 4', points: 3, blurb: 'Drop discs and connect four.' },
+  hangman: { name: 'Hangman', points: 2, blurb: 'Race to guess the same secret word.' },
+  battleship: { name: 'Battleship', points: 3, blurb: 'Hide your fleet and sink theirs.' },
+  trivia: { name: 'Trivia Royale', points: 5, blurb: '10 questions, 15 seconds each.' },
+};
+
+// ---- Replies: an HTTP-style status code plus data or an error (Lecture 2) ----------------
+
+export type ErrorStatus =
+  | 400 // Bad Request: the request doesn't make sense (bad move, unknown game)
+  | 403 // Forbidden: not allowed right now (not your turn, not your proposal)
+  | 404 // Not Found: no such table
+  | 409 // Conflict: clashes with the current state (seat taken, game already over)
+  | 500; // Internal Server Error
+
+export type TableReply<T = undefined> =
+  { ok: true; status: 200; data: T } | { ok: false; status: ErrorStatus; error: string };
+
+export type TableAck<T = undefined> = (reply: TableReply<T>) => void;
+
+// ---- Tables, series and proposals ---------------------------------------------------------
+
+/** Seat 0 hosted the table, seat 1 joined it. */
+export type Seat = 0 | 1;
+
+export interface TablePlayer {
+  seat: Seat;
+  user: PublicUser;
+  online: boolean;
+  /** Series points so far. */
+  points: number;
+}
+
+/** Something one player asks and the other has to accept. */
+export type Proposal =
+  | { kind: 'play'; game: TableGame } // start a game (or replay the last one)
+  | { kind: 'end' } // End Series
+  | { kind: 'restart' }; // new series after one ended
+
+export interface PendingProposal {
+  by: Seat;
+  proposal: Proposal;
+}
+
+export type ResultReason = 'win' | 'draw' | 'forfeit' | 'disconnect' | 'abandoned';
+
+/** One finished game in the series. */
+export interface SeriesResult {
+  game: TableGame;
+  /** null = nobody won (draw, or abandoned by End Series). */
+  winner: Seat | null;
+  /** Series points the winner got for it. */
+  points: number;
+  reason: ResultReason;
+}
+
+/** What each player may see of a game, keyed by game. Hidden information stays on the server. */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export interface GameViewMap {}
+
+/** The moves each game accepts, keyed by game. */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export interface GameMoveMap {}
+
+/** Games that are implemented so far (they have a view type). */
+export type PlayableGame = keyof GameViewMap & TableGame;
+
+export type CurrentGame = {
+  [G in PlayableGame]: {
+    game: G;
+    /** Goes up by one every time a game starts at this table. */
+    id: number;
+    view: GameViewMap[G];
+    over: boolean;
+    /** Only meaningful once `over` is true. null = draw / no winner. */
+    winner: Seat | null;
+    reason: ResultReason | null;
+  };
+}[PlayableGame];
+
+/**
+ * A move. `gameId` and `game` let the server reject a late move meant for a game
+ * that has already finished (409) instead of applying it to the next one.
+ */
+export type GameMove = {
+  [G in PlayableGame]: { gameId: number; game: G; move: GameMoveMap[G] };
+}[PlayableGame];
+
+export type TableStatus =
+  | 'waiting' // only one player at the table
+  | 'choosing' // both seated, no game running
+  | 'playing' // a game is running
+  | 'ended'; // series over, final scoreboard showing
+
+/** Everything one player sees of their table. Sent again after every change. */
+export interface TableView {
+  code: string;
+  /**
+   * Goes up by one with every change at this table. A client keeps the highest seq it has
+   * seen and ignores anything older, like TCP uses sequence numbers to keep data in order.
+   */
+  seq: number;
+  you: Seat;
+  /** Index = seat. null = empty seat. */
+  players: [TablePlayer | null, TablePlayer | null];
+  status: TableStatus;
+  proposal: PendingProposal | null;
+  history: SeriesResult[];
+  /** The running game, or the last finished one (so its final board stays visible). */
+  game: CurrentGame | null;
+}
+
+/** One row in the lobby's list of tables. */
+export interface TableSummary {
+  code: string;
+  players: PublicUser[];
+  status: TableStatus;
+  /** Game being played right now, if any. */
+  game: TableGame | null;
+}
+
+export interface Notice {
+  text: string;
+  tone: 'info' | 'good' | 'bad';
+}
+
+// ---- Connection details for the "your connection" panel ------------------------------------
+
+export interface Endpoint {
+  address: string;
+  port: number;
+}
+
+/**
+ * Your connection as the server sees it. A TCP connection is identified by the 4-tuple
+ * (client IP, client port, server IP, server port) (Lecture 4, demultiplexing).
+ */
+export interface ConnectionInfo {
+  client: Endpoint;
+  server: Endpoint;
+  /** True when the Vite dev server sits in between, forwarding your connection (npm run dev). */
+  viaProxy: boolean;
+  /** "websocket", or "polling" before the upgrade. */
+  transport: string;
+  /** This server's LAN IPv4 addresses (Lecture 5), e.g. 192.168.1.23. */
+  lanAddresses: string[];
+  /** The port the game server listens on. */
+  serverPort: number;
+}
