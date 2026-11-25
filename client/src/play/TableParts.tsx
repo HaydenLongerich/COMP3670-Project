@@ -1,0 +1,280 @@
+// The pieces of the table page: scoreboard, proposals, game picker, series log,
+// invite card and the final scoreboard.
+import { useState } from 'react';
+import {
+  TABLE_GAMES,
+  TABLE_GAME_ORDER,
+  type Proposal,
+  type Seat,
+  type SeriesResult,
+  type TableGame,
+  type TableView,
+} from '@group22/shared';
+import { isPlayable } from './boards';
+
+export const other = (seat: Seat): Seat => (seat === 0 ? 1 : 0);
+
+/** A seat's name, "Player 2" for an empty seat. */
+export function nameOf(table: TableView, seat: Seat): string {
+  return table.players[seat]?.user.username ?? `Player ${seat + 1}`;
+}
+
+/** Series points per seat, counted from the results (still right if a player has left). */
+export function seriesPoints(history: SeriesResult[]): [number, number] {
+  const points: [number, number] = [0, 0];
+  for (const result of history) if (result.winner !== null) points[result.winner] += result.points;
+  return points;
+}
+
+const pts = (n: number) => `+${n} ${n === 1 ? 'point' : 'points'}`;
+
+export function describeProposal(proposal: Proposal): string {
+  if (proposal.kind === 'play') {
+    const info = TABLE_GAMES[proposal.game];
+    return `play ${info.name} (${pts(info.points)})`;
+  }
+  return proposal.kind === 'end' ? 'end the series' : 'start a new series';
+}
+
+/** "You won Connect 4 (+3 points)", "Draw", "mimi won Battleship by forfeit"... */
+export function describeResult(table: TableView, result: SeriesResult): string {
+  const game = TABLE_GAMES[result.game].name;
+  if (result.reason === 'abandoned') return `${game} was stopped (series ended)`;
+  if (result.winner === null) return `${game}: draw`;
+  const who = result.winner === table.you ? 'You' : nameOf(table, result.winner);
+  const how =
+    result.reason === 'forfeit'
+      ? ' by forfeit'
+      : result.reason === 'disconnect'
+        ? ' (opponent disconnected)'
+        : '';
+  return `${who} won ${game}${how} (${pts(result.points)})`;
+}
+
+export function Scoreboard({ table }: { table: TableView }) {
+  const points = seriesPoints(table.history);
+  return (
+    <div className="scoreboard">
+      {([0, 1] as const).map((seat) => {
+        const player = table.players[seat];
+        return (
+          <div key={seat} className={`player seat${seat} ${player ? '' : 'empty'}`}>
+            <div className="avatar">{player ? player.user.username[0]?.toUpperCase() : '?'}</div>
+            <h2>
+              {player ? player.user.username : 'Empty seat'}
+              {seat === table.you && <span className="you"> (you)</span>}
+            </h2>
+            <p className={`presence ${player?.online ? 'online' : 'offline'}`}>
+              {player ? (player.online ? '● online' : '● offline') : 'waiting...'}
+            </p>
+            <div className="points">{points[seat]}</div>
+            <span className="muted">series points</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function InviteCard({ table }: { table: TableView }) {
+  const link = `${window.location.origin}/play/${table.code}`;
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard only works on https or localhost. The link is on screen to copy by hand.
+    }
+  }
+
+  return (
+    <div className="card invite">
+      <h2>Waiting for a second player</h2>
+      <p>Tell them this table code:</p>
+      <div className="code big">{table.code}</div>
+      <p className="muted">
+        They open <strong>Play</strong>, type the code and press Join. Or send them the link:
+      </p>
+      <p>
+        <code className="link">{link}</code>{' '}
+        <button type="button" onClick={copy}>
+          {copied ? 'Copied!' : 'Copy link'}
+        </button>
+      </p>
+      <p className="muted small">
+        Testing on one computer? Open a private (incognito) window, log in with a second account and
+        join from there.
+      </p>
+    </div>
+  );
+}
+
+export function ProposalBanner({
+  table,
+  busy,
+  onRespond,
+  onCancel,
+}: {
+  table: TableView;
+  busy: boolean;
+  onRespond: (accept: boolean) => void;
+  onCancel: () => void;
+}) {
+  const pending = table.proposal;
+  if (!pending) return null;
+
+  if (pending.by === table.you) {
+    return (
+      <div className="banner outgoing">
+        Waiting for {nameOf(table, other(table.you))} to answer:{' '}
+        {describeProposal(pending.proposal)}
+        <button type="button" disabled={busy} onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="banner incoming">
+      <strong>{nameOf(table, pending.by)}</strong> wants to {describeProposal(pending.proposal)}.
+      <span className="actions">
+        <button type="button" className="green" disabled={busy} onClick={() => onRespond(true)}>
+          Accept
+        </button>
+        <button type="button" className="red" disabled={busy} onClick={() => onRespond(false)}>
+          Decline
+        </button>
+      </span>
+    </div>
+  );
+}
+
+export function GamePicker({
+  table,
+  busy,
+  onPropose,
+}: {
+  table: TableView;
+  busy: boolean;
+  onPropose: (game: TableGame) => void;
+}) {
+  const lastGame = table.history.at(-1)?.game;
+  const waitingOnMe = !!table.proposal;
+  return (
+    <div className="picker">
+      <h2>{table.history.length === 0 ? 'Pick the first game' : 'Pick the next game'}</h2>
+      <div className="picks">
+        {TABLE_GAME_ORDER.map((game) => {
+          const info = TABLE_GAMES[game];
+          const ready = isPlayable(game);
+          return (
+            <div key={game} className={`pick ${ready ? '' : 'soon'}`}>
+              <h3>{info.name}</h3>
+              <p className="reward">{pts(info.points)}</p>
+              <p className="muted">{info.blurb}</p>
+              <button
+                type="button"
+                className="gold"
+                disabled={!ready || busy || waitingOnMe}
+                onClick={() => onPropose(game)}
+              >
+                {!ready ? 'Coming soon' : lastGame === game ? 'Play again' : 'Propose'}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+      <p className="muted small">The other player has to accept before a game starts.</p>
+    </div>
+  );
+}
+
+export function SeriesLog({ table }: { table: TableView }) {
+  if (table.history.length === 0) return null;
+  return (
+    <div className="series-log">
+      <h3>This series</h3>
+      <ol>
+        {table.history.map((result, i) => (
+          <li key={i}>{describeResult(table, result)}</li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/**
+ * The final scoreboard. When both players agreed to End Series it pops up in the middle
+ * of the screen (Adam's design). When the opponent left, it sits inline above the
+ * invite card instead, so a new opponent can join.
+ */
+export function FinalScoreboard({
+  table,
+  busy,
+  onRestart,
+  onLeave,
+  proposalBanner,
+}: {
+  table: TableView;
+  busy: boolean;
+  onRestart: () => void;
+  onLeave: () => void;
+  proposalBanner: React.ReactNode;
+}) {
+  const points = seriesPoints(table.history);
+  const me = table.you;
+  const them = other(me);
+  const opponentHere = table.players[them] !== null;
+  const headline =
+    points[me] === points[them]
+      ? "It's a tie!"
+      : points[me] > points[them]
+        ? 'You won the series!'
+        : `${opponentHere ? nameOf(table, them) : 'Your opponent'} won the series`;
+
+  const card = (
+    <div className="card final">
+      <h2>SERIES OVER</h2>
+      <p className="headline">{headline}</p>
+      <div className="final-scores">
+        <div>
+          <span className="name">You</span>
+          <span className="score seat-me">{points[me]}</span>
+        </div>
+        <span className="dash">-</span>
+        <div>
+          <span className="name">{opponentHere ? nameOf(table, them) : 'Opponent (left)'}</span>
+          <span className="score seat-them">{points[them]}</span>
+        </div>
+      </div>
+      <SeriesLog table={table} />
+      {proposalBanner}
+      <div className="controls">
+        {opponentHere && (
+          <button
+            type="button"
+            className="gold"
+            disabled={busy || !!table.proposal}
+            onClick={onRestart}
+          >
+            New series
+          </button>
+        )}
+        <button type="button" className="red" disabled={busy} onClick={onLeave}>
+          Leave table
+        </button>
+      </div>
+    </div>
+  );
+
+  if (!opponentHere) return card;
+  return (
+    <div className="overlay" role="dialog" aria-label="Final scoreboard">
+      {card}
+    </div>
+  );
+}

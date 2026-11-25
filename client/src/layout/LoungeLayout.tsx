@@ -15,6 +15,7 @@ export default function LoungeLayout() {
             Home
           </NavLink>
           <NavLink to="/games">Games</NavLink>
+          <NavLink to="/play">Play</NavLink>
           <NavLink to="/chats">Chat</NavLink>
           <NavLink to="/friends">Friends</NavLink>
           <NavLink to="/profile">Profile</NavLink>
