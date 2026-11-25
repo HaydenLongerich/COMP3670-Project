@@ -58,7 +58,7 @@ export function Scoreboard({ table }: { table: TableView }) {
       {([0, 1] as const).map((seat) => {
         const player = table.players[seat];
         return (
-          <div key={seat} className={`player seat${seat} ${player ? '' : 'empty'}`}>
+          <div key={seat} className={`seat-card seat${seat} ${player ? '' : 'empty'}`}>
             <div className="avatar">{player ? player.user.username[0]?.toUpperCase() : '?'}</div>
             <h2>
               {player ? player.user.username : 'Empty seat'}

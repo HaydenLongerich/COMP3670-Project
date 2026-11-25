@@ -12,6 +12,7 @@
 // Series rules come from Adam's game design doc: Tic Tac Toe 1 pt, Hangman 2, Connect 4 3,
 // Battleship 3, Trivia Royale 5. Both players must agree to start a game, replay one,
 // or end the series. Each game adds its own view + move types to the two maps below.
+import type { Connect4Move, Connect4View } from './games/connect4';
 import type { GameType, PublicUser } from './models';
 
 export type TableGame = Extract<
@@ -94,12 +95,14 @@ export interface SeriesResult {
 }
 
 /** What each player may see of a game, keyed by game. Hidden information stays on the server. */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface GameViewMap {}
+export interface GameViewMap {
+  connect4: Connect4View;
+}
 
 /** The moves each game accepts, keyed by game. */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface GameMoveMap {}
+export interface GameMoveMap {
+  connect4: Connect4Move;
+}
 
 /** Games that are implemented so far (they have a view type). */
 export type PlayableGame = keyof GameViewMap & TableGame;

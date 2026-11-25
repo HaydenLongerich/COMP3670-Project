@@ -163,7 +163,7 @@
     }
   }
 
-  /* Scoreboard: Adam's player cards */
+  /* Scoreboard: Adam's player cards (seat-card, so it can't clash with a game's .player) */
 
   .scoreboard {
     display: flex;
@@ -173,7 +173,7 @@
     flex-wrap: wrap;
   }
 
-  .player {
+  .seat-card {
     background: #0c1420;
     width: 190px;
     padding: 18px;
@@ -210,7 +210,7 @@
     }
   }
 
-  .player.seat0 {
+  .seat-card.seat0 {
     border: 1px solid #4287ff;
     box-shadow: 0 0 20px #163c75;
 
@@ -224,7 +224,7 @@
     }
   }
 
-  .player.seat1 {
+  .seat-card.seat1 {
     border: 1px solid #efc078;
     box-shadow: 0 0 20px #594421;
 
@@ -238,7 +238,7 @@
     }
   }
 
-  .player.empty {
+  .seat-card.empty {
     opacity: 0.55;
     box-shadow: none;
   }

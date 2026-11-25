@@ -1,0 +1,56 @@
+/* Live Connect 4 extras on top of Hayden's mockup styles (games/Connect4.css). */
+
+.play .c4.live {
+  /* The cells are buttons now: undo the general .play button look. */
+  .cell {
+    margin: 0;
+    padding: 0;
+    display: block;
+  }
+
+  .cell:disabled {
+    opacity: 1;
+    cursor: default;
+  }
+
+  .cell:disabled:hover {
+    border-color: #102e60;
+  }
+
+  /* Your turn: the whole column you're pointing at lights up. */
+  .cell.hover-col {
+    border-color: white;
+  }
+
+  .cell.last {
+    outline: 3px solid #ffffffaa;
+    outline-offset: 1px;
+  }
+
+  .cell.winner {
+    animation: c4-pulse 0.9s ease-in-out infinite alternate;
+  }
+
+  .player.to-move {
+    transform: translateY(-4px);
+    transition: transform 0.2s;
+  }
+
+  #status.red-turn {
+    color: #ff6262;
+  }
+
+  #status.yellow-turn {
+    color: gold;
+  }
+
+  #status.done {
+    color: #61ce88;
+  }
+}
+
+@keyframes c4-pulse {
+  to {
+    box-shadow: 0 0 22px white;
+  }
+}
