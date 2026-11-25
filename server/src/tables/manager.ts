@@ -1,0 +1,608 @@
+// Local multiplayer tables: seats, series points, proposals and timers.
+// The server is the referee (client-server, Lecture 2): every request is checked here, and
+// each player only gets their own view. No Socket.IO in this file (that's handlers.ts),
+// so it can be unit-tested with a fake clock.
+import {
+  TABLE_GAMES,
+  type CurrentGame,
+  type ErrorStatus,
+  type Notice,
+  type PendingProposal,
+  type Proposal,
+  type PublicUser,
+  type ResultReason,
+  type Seat,
+  type SeriesResult,
+  type TableGame,
+  type TablePlayer,
+  type TableStatus,
+  type TableSummary,
+  type TableView,
+  type UserId,
+} from '@group22/shared';
+import { newTableCode, normalizeTableCode } from './codes';
+import { isRecord, otherSeat, type EngineContext } from './engine';
+import { engineFor, type AnyEngine } from './registry';
+
+/** A request was refused. `status` follows HTTP (Lecture 2); the message is shown to the player. */
+export class TableError extends Error {
+  constructor(
+    readonly status: ErrorStatus,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export interface Clock {
+  now(): number;
+  setTimeout(fn: () => void, ms: number): unknown;
+  clearTimeout(handle: unknown): void;
+}
+
+export const realClock: Clock = {
+  now: () => Date.now(),
+  setTimeout: (fn, ms) => setTimeout(fn, ms),
+  clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+};
+
+/** How the manager reaches players. handlers.ts sends these over Socket.IO. */
+export interface TableOutbox {
+  /** A player's view of their table (to every tab they have open). */
+  state(userId: UserId, view: TableView): void;
+  notice(userId: UserId, notice: Notice): void;
+  /** The list of tables changed. */
+  lobby(tables: TableSummary[]): void;
+}
+
+export interface TableOptions {
+  clock?: Clock;
+  random?: () => number;
+  /** Which games exist. Tests pass fake games; the real server uses the registry. */
+  engines?: (game: TableGame) => AnyEngine | undefined;
+}
+
+/** A page refresh closes the socket and opens a new one; within this, nobody is told. */
+export const OFFLINE_GRACE_MS = 3_000;
+/** A player who drops out mid-game has this long to reconnect before losing that game. */
+export const DISCONNECT_FORFEIT_MS = 45_000;
+/** A table where everyone is offline is closed after this long. */
+export const EMPTY_TABLE_TTL_MS = 10 * 60_000;
+
+interface Player {
+  seat: Seat;
+  user: PublicUser;
+  points: number;
+  dropTimer: unknown;
+}
+
+interface Game {
+  game: TableGame;
+  id: number;
+  state: unknown;
+  over: boolean;
+  winner: Seat | null;
+  reason: ResultReason | null;
+  timer: unknown;
+}
+
+interface Table {
+  code: string;
+  /** Sequence number of the latest state sent out (Lecture 4). */
+  seq: number;
+  players: [Player | null, Player | null];
+  ended: boolean;
+  proposal: PendingProposal | null;
+  history: SeriesResult[];
+  game: Game | null;
+  gamesStarted: number;
+  cleanupTimer: unknown;
+}
+
+export class TableManager {
+  private readonly tables = new Map<string, Table>();
+  /** userId -> code of the table they sit at. A user sits at one table at a time. */
+  private readonly seatOf = new Map<UserId, string>();
+  /** userId -> how many sockets (tabs) they have open. 0 = offline. */
+  private readonly socketCount = new Map<UserId, number>();
+  /** userId -> timer that marks them offline unless they reconnect first (refresh). */
+  private readonly offlineTimers = new Map<UserId, unknown>();
+  private readonly clock: Clock;
+  private readonly random: () => number;
+  private readonly engines: (game: TableGame) => AnyEngine | undefined;
+  private lastLobby = '';
+
+  constructor(
+    private readonly out: TableOutbox,
+    options: TableOptions = {},
+  ) {
+    this.clock = options.clock ?? realClock;
+    this.random = options.random ?? Math.random;
+    this.engines = options.engines ?? engineFor;
+  }
+
+  // ---- connections -----------------------------------------------------------------------
+
+  /** A socket of this user connected (new tab, refresh, or back after a Wi-Fi drop). */
+  connected(user: PublicUser): void {
+    const count = (this.socketCount.get(user.id) ?? 0) + 1;
+    this.socketCount.set(user.id, count);
+
+    const pending = this.offlineTimers.get(user.id);
+    if (pending !== undefined) {
+      // Back within the grace period (a refresh): nobody was told they left.
+      this.clockClear(pending);
+      this.offlineTimers.delete(user.id);
+      return;
+    }
+    if (count > 1) return;
+
+    const found = this.find(user.id);
+    if (!found) return;
+    const { table, player } = found;
+    this.clockClear(player.dropTimer);
+    player.dropTimer = null;
+    this.cancelCleanup(table);
+    this.tellOther(table, player.seat, `${user.username} is back.`, 'good');
+    this.broadcast(table);
+  }
+
+  /** A socket of this user closed. When it was their last one, they go offline (after a grace). */
+  disconnected(user: PublicUser): void {
+    const count = (this.socketCount.get(user.id) ?? 1) - 1;
+    if (count > 0) {
+      this.socketCount.set(user.id, count);
+      return;
+    }
+    this.socketCount.delete(user.id);
+    const timer = this.clock.setTimeout(() => {
+      this.offlineTimers.delete(user.id);
+      this.wentOffline(user);
+    }, OFFLINE_GRACE_MS);
+    this.offlineTimers.set(user.id, timer);
+  }
+
+  private wentOffline(user: PublicUser): void {
+    const found = this.find(user.id);
+    if (!found) return;
+    const { table, player } = found;
+    const other = table.players[otherSeat(player.seat)];
+    if (other && this.isOnline(other.user.id)) {
+      if (this.isPlaying(table)) {
+        const gameId = table.game!.id;
+        player.dropTimer = this.clock.setTimeout(
+          () => this.dropTimeout(table, player, gameId),
+          DISCONNECT_FORFEIT_MS,
+        );
+        const secs = DISCONNECT_FORFEIT_MS / 1000;
+        this.tell(other, `${user.username} disconnected. Back within ${secs}s or you win.`, 'bad');
+      } else {
+        this.tell(other, `${user.username} went offline.`, 'info');
+      }
+    }
+    if (table.players.every((p) => !p || !this.isOnline(p.user.id))) this.scheduleCleanup(table);
+    this.broadcast(table);
+  }
+
+  // ---- requests --------------------------------------------------------------------------
+
+  /** Open a new table and sit in seat 0. */
+  host(user: PublicUser): TableView {
+    this.leaveForNewTable(user);
+    const table: Table = {
+      code: newTableCode((code) => this.tables.has(code)),
+      seq: 0,
+      players: [null, null],
+      ended: false,
+      proposal: null,
+      history: [],
+      game: null,
+      gamesStarted: 0,
+      cleanupTimer: null,
+    };
+    this.tables.set(table.code, table);
+    this.sit(table, 0, user);
+    this.broadcast(table);
+    return this.viewFor(table, 0);
+  }
+
+  /** Take the free seat, or get your own seat's view back (after a refresh). */
+  join(user: PublicUser, rawCode: unknown): TableView {
+    const code = normalizeTableCode(rawCode);
+    if (!code) throw new TableError(400, 'Table codes are 4 letters or numbers, like K7QD.');
+    const table = this.tables.get(code);
+    if (!table) throw new TableError(404, `Table ${code} doesn't exist. It may have closed.`);
+
+    const mine = table.players.find((p) => p?.user.id === user.id);
+    if (mine) return this.viewFor(table, mine.seat);
+
+    const free = table.players.indexOf(null);
+    if (free === -1) throw new TableError(409, `Table ${code} is full (2 players).`);
+    this.leaveForNewTable(user);
+
+    // A new opponent means a fresh series.
+    if (table.ended || table.history.length > 0) this.resetSeries(table);
+    const seat = free as Seat;
+    this.sit(table, seat, user);
+    this.tellOther(table, seat, `${user.username} sat down. Pick a game!`, 'good');
+    this.broadcast(table);
+    return this.viewFor(table, seat);
+  }
+
+  /** Get up from your table. A game in progress counts as a forfeit. */
+  leave(user: PublicUser): void {
+    const found = this.find(user.id);
+    if (!found) return;
+    const { table, player } = found;
+    this.seatOf.delete(user.id);
+
+    const other = table.players[otherSeat(player.seat)];
+    if (this.isPlaying(table) && other) this.finishGame(table, other.seat, 'forfeit');
+    this.clockClear(player.dropTimer);
+    table.players[player.seat] = null;
+    table.proposal = null;
+
+    if (!other) {
+      this.deleteTable(table);
+      return;
+    }
+    if (table.history.length > 0) table.ended = true; // show the final scoreboard
+    this.tell(other, `${user.username} left the table.`, 'info');
+    this.broadcast(table);
+  }
+
+  propose(user: PublicUser, raw: unknown): void {
+    const { table, player } = this.mustFind(user.id);
+    const proposal = parseProposal(raw);
+    if (!proposal) throw new TableError(400, 'Bad proposal.');
+    const other = table.players[otherSeat(player.seat)];
+    if (!other) throw new TableError(409, 'Wait for someone to sit down first.');
+
+    const status = this.status(table);
+    if (proposal.kind === 'play') {
+      if (status === 'playing') throw new TableError(409, 'Finish the current game first.');
+      if (status === 'ended')
+        throw new TableError(409, 'The series is over. Start a new one first.');
+      if (!this.engines(proposal.game)) {
+        throw new TableError(400, `${TABLE_GAMES[proposal.game].name} isn't ready yet.`);
+      }
+    } else if (proposal.kind === 'end') {
+      if (status === 'ended') throw new TableError(409, 'The series has already ended.');
+    } else if (status !== 'ended') {
+      throw new TableError(409, 'The series is still going.');
+    }
+
+    if (table.proposal && table.proposal.by !== player.seat) {
+      this.tell(other, `${user.username} suggested ${describe(proposal)} instead.`, 'info');
+    }
+    table.proposal = { by: player.seat, proposal };
+    this.broadcast(table);
+  }
+
+  respond(user: PublicUser, accept: unknown): void {
+    const { table, player } = this.mustFind(user.id);
+    const pending = table.proposal;
+    if (!pending) throw new TableError(409, 'There is nothing to answer.');
+    if (pending.by === player.seat) {
+      throw new TableError(403, 'Wait for the other player to answer.');
+    }
+
+    table.proposal = null;
+    const proposer = table.players[pending.by];
+    if (accept !== true) {
+      if (proposer) {
+        this.tell(proposer, `${user.username} said no to ${describe(pending.proposal)}.`, 'bad');
+      }
+      this.broadcast(table);
+      return;
+    }
+
+    const proposal = pending.proposal;
+    if (proposal.kind === 'play') this.startGame(table, proposal.game);
+    else if (proposal.kind === 'end') this.endSeries(table);
+    else this.resetSeries(table);
+    this.broadcast(table);
+  }
+
+  cancel(user: PublicUser): void {
+    const { table, player } = this.mustFind(user.id);
+    if (table.proposal?.by !== player.seat) {
+      throw new TableError(409, 'You have nothing to cancel.');
+    }
+    table.proposal = null;
+    this.broadcast(table);
+  }
+
+  move(user: PublicUser, raw: unknown): void {
+    const { table, player } = this.mustFind(user.id);
+    const game = table.game;
+    if (!game || game.over || table.ended) throw new TableError(409, 'No game is running.');
+    if (!isRecord(raw)) throw new TableError(400, 'Bad move.');
+    if (raw.gameId !== game.id || raw.game !== game.game) {
+      throw new TableError(409, 'That move was for a game that has already ended.');
+    }
+
+    const engine = this.engineOf(game);
+    const move = engine.parseMove(raw.move);
+    if (move === null) throw new TableError(400, 'Invalid move.');
+    const refused = engine.move(game.state, player.seat, move, this.ctx());
+    if (refused) throw new TableError(refused.status, refused.error);
+    this.afterGameChange(table);
+  }
+
+  forfeit(user: PublicUser): void {
+    const { table, player } = this.mustFind(user.id);
+    if (!this.isPlaying(table)) throw new TableError(409, 'No game is running.');
+    const points = TABLE_GAMES[table.game!.game].points;
+    this.finishGame(table, otherSeat(player.seat), 'forfeit');
+    this.tellOther(table, player.seat, `${user.username} gave up. You win! (+${points})`, 'good');
+    this.broadcast(table);
+  }
+
+  /** Tables for the lobby list: joinable ones first. Tables where nobody is online are hidden. */
+  summaries(): TableSummary[] {
+    const rank: Record<TableStatus, number> = { waiting: 0, choosing: 1, playing: 2, ended: 3 };
+    return [...this.tables.values()]
+      .filter((table) => table.players.some((p) => p && this.isOnline(p.user.id)))
+      .map((table) => ({
+        code: table.code,
+        players: table.players.filter((p) => p !== null).map((p) => p.user),
+        status: this.status(table),
+        game: this.isPlaying(table) ? table.game!.game : null,
+      }))
+      .sort((a, b) => rank[a.status] - rank[b.status] || a.code.localeCompare(b.code));
+  }
+
+  /** Code of the table a user sits at (for tests and the lobby). */
+  tableCodeOf(userId: UserId): string | null {
+    return this.seatOf.get(userId) ?? null;
+  }
+
+  // ---- internals -------------------------------------------------------------------------
+
+  private sit(table: Table, seat: Seat, user: PublicUser) {
+    table.players[seat] = { seat, user, points: 0, dropTimer: null };
+    this.seatOf.set(user.id, table.code);
+    this.cancelCleanup(table);
+  }
+
+  /** Before hosting or joining: get up from your current table, unless you're mid-game there. */
+  private leaveForNewTable(user: PublicUser) {
+    const found = this.find(user.id);
+    if (!found) return;
+    if (this.isPlaying(found.table)) {
+      throw new TableError(409, `Finish or leave your game at table ${found.table.code} first.`);
+    }
+    this.leave(user);
+  }
+
+  private dropTimeout(table: Table, player: Player, gameId: number) {
+    player.dropTimer = null;
+    if (table.players[player.seat] !== player || this.isOnline(player.user.id)) return;
+    if (!this.isPlaying(table) || table.game!.id !== gameId) return;
+    const points = TABLE_GAMES[table.game!.game].points;
+    this.finishGame(table, otherSeat(player.seat), 'disconnect');
+    const name = player.user.username;
+    this.tellOther(table, player.seat, `${name} didn't come back. You win! (+${points})`, 'good');
+    this.broadcast(table);
+  }
+
+  private startGame(table: Table, game: TableGame) {
+    const engine = this.engines(game);
+    if (!engine) throw new TableError(400, `${TABLE_GAMES[game].name} isn't ready yet.`);
+    table.gamesStarted += 1;
+    table.game = {
+      game,
+      id: table.gamesStarted,
+      state: engine.create(this.ctx()),
+      over: false,
+      winner: null,
+      reason: null,
+      timer: null,
+    };
+    this.scheduleDeadline(table);
+  }
+
+  private afterGameChange(table: Table) {
+    const game = table.game!;
+    const outcome = this.engineOf(game).outcome(game.state);
+    if (outcome) this.finishGame(table, outcome.winner, outcome.winner === null ? 'draw' : 'win');
+    else this.scheduleDeadline(table);
+    this.broadcast(table);
+  }
+
+  private finishGame(table: Table, winner: Seat | null, reason: ResultReason) {
+    const game = table.game!;
+    game.over = true;
+    game.winner = winner;
+    game.reason = reason;
+    this.clockClear(game.timer);
+    game.timer = null;
+
+    const winnerPlayer = winner === null ? null : table.players[winner];
+    const points = winnerPlayer && reason !== 'abandoned' ? TABLE_GAMES[game.game].points : 0;
+    if (winnerPlayer) winnerPlayer.points += points;
+    table.history.push({ game: game.game, winner, points, reason });
+
+    for (const player of table.players) {
+      if (!player) continue;
+      this.clockClear(player.dropTimer);
+      player.dropTimer = null;
+    }
+  }
+
+  private endSeries(table: Table) {
+    if (this.isPlaying(table)) this.finishGame(table, null, 'abandoned');
+    table.ended = true;
+    table.proposal = null;
+  }
+
+  private resetSeries(table: Table) {
+    if (table.game) this.clockClear(table.game.timer);
+    table.game = null;
+    table.history = [];
+    table.ended = false;
+    table.proposal = null;
+    for (const player of table.players) if (player) player.points = 0;
+  }
+
+  /** Timed games (Trivia): wake up when the engine says the state changes on its own. */
+  private scheduleDeadline(table: Table) {
+    const game = table.game;
+    if (!game) return;
+    this.clockClear(game.timer);
+    game.timer = null;
+    if (game.over) return;
+
+    const engine = this.engineOf(game);
+    const deadline = engine.nextDeadline?.(game.state) ?? null;
+    if (deadline === null) return;
+    game.timer = this.clock.setTimeout(
+      () => {
+        if (table.game !== game || game.over || !this.tables.has(table.code)) return;
+        game.timer = null;
+        engine.onDeadline?.(game.state, this.ctx());
+        this.afterGameChange(table);
+      },
+      Math.max(0, deadline - this.clock.now()),
+    );
+  }
+
+  private scheduleCleanup(table: Table) {
+    this.cancelCleanup(table);
+    table.cleanupTimer = this.clock.setTimeout(() => {
+      if (table.players.every((p) => !p || !this.isOnline(p.user.id))) this.deleteTable(table);
+    }, EMPTY_TABLE_TTL_MS);
+  }
+
+  private cancelCleanup(table: Table) {
+    this.clockClear(table.cleanupTimer);
+    table.cleanupTimer = null;
+  }
+
+  private deleteTable(table: Table) {
+    if (table.game) this.clockClear(table.game.timer);
+    this.cancelCleanup(table);
+    for (const player of table.players) {
+      if (!player) continue;
+      this.clockClear(player.dropTimer);
+      if (this.seatOf.get(player.user.id) === table.code) this.seatOf.delete(player.user.id);
+    }
+    this.tables.delete(table.code);
+    this.publishLobby();
+  }
+
+  private status(table: Table): TableStatus {
+    if (table.ended) return 'ended';
+    if (table.players.includes(null)) return 'waiting';
+    return this.isPlaying(table) ? 'playing' : 'choosing';
+  }
+
+  private isPlaying(table: Table): boolean {
+    return !!table.game && !table.game.over && !table.ended;
+  }
+
+  private isOnline(userId: UserId): boolean {
+    return (this.socketCount.get(userId) ?? 0) > 0 || this.offlineTimers.has(userId);
+  }
+
+  private viewFor(table: Table, seat: Seat): TableView {
+    const game = table.game;
+    return {
+      code: table.code,
+      seq: table.seq,
+      you: seat,
+      players: [this.publicPlayer(table.players[0]), this.publicPlayer(table.players[1])],
+      status: this.status(table),
+      proposal: table.proposal,
+      history: table.history,
+      game: game
+        ? ({
+            game: game.game,
+            id: game.id,
+            view: this.engineOf(game).view(game.state, seat, this.ctx()),
+            over: game.over,
+            winner: game.winner,
+            reason: game.reason,
+          } as CurrentGame)
+        : null,
+    };
+  }
+
+  private publicPlayer(player: Player | null): TablePlayer | null {
+    if (!player) return null;
+    return {
+      seat: player.seat,
+      user: player.user,
+      online: this.isOnline(player.user.id),
+      points: player.points,
+    };
+  }
+
+  /** Something changed: number it, and send each seated player their own view. */
+  private broadcast(table: Table) {
+    table.seq += 1;
+    for (const player of table.players) {
+      if (player) this.out.state(player.user.id, this.viewFor(table, player.seat));
+    }
+    this.publishLobby();
+  }
+
+  /** Tell lobby watchers, but only when the list actually changed. */
+  private publishLobby() {
+    const tables = this.summaries();
+    const json = JSON.stringify(tables);
+    if (json === this.lastLobby) return;
+    this.lastLobby = json;
+    this.out.lobby(tables);
+  }
+
+  private tell(player: Player | null, text: string, tone: Notice['tone']) {
+    if (player) this.out.notice(player.user.id, { text, tone });
+  }
+
+  private tellOther(table: Table, seat: Seat, text: string, tone: Notice['tone']) {
+    this.tell(table.players[otherSeat(seat)], text, tone);
+  }
+
+  private find(userId: UserId): { table: Table; player: Player } | null {
+    const code = this.seatOf.get(userId);
+    const table = code === undefined ? undefined : this.tables.get(code);
+    const player = table?.players.find((p) => p?.user.id === userId);
+    return table && player ? { table, player } : null;
+  }
+
+  private mustFind(userId: UserId): { table: Table; player: Player } {
+    const found = this.find(userId);
+    if (!found) throw new TableError(404, "You're not at a table.");
+    return found;
+  }
+
+  private engineOf(game: Game): AnyEngine {
+    const engine = this.engines(game.game);
+    if (!engine) throw new Error(`No engine for ${game.game}`);
+    return engine;
+  }
+
+  private ctx(): EngineContext {
+    return { now: this.clock.now(), random: this.random };
+  }
+
+  private clockClear(handle: unknown) {
+    if (handle !== null && handle !== undefined) this.clock.clearTimeout(handle);
+  }
+}
+
+function parseProposal(raw: unknown): Proposal | null {
+  if (!isRecord(raw)) return null;
+  if (raw.kind === 'end' || raw.kind === 'restart') return { kind: raw.kind };
+  if (raw.kind === 'play' && typeof raw.game === 'string' && Object.hasOwn(TABLE_GAMES, raw.game)) {
+    return { kind: 'play', game: raw.game as TableGame };
+  }
+  return null;
+}
+
+function describe(proposal: Proposal): string {
+  if (proposal.kind === 'play') return TABLE_GAMES[proposal.game].name;
+  return proposal.kind === 'end' ? 'ending the series' : 'a new series';
+}

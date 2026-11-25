@@ -7,9 +7,10 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
+    // xfwd adds X-Forwarded-For, so the game server can tell it's behind this proxy.
     proxy: {
-      '/api': 'http://localhost:3001',
-      '/socket.io': { target: 'http://localhost:3001', ws: true },
+      '/api': { target: 'http://localhost:3001', xfwd: true },
+      '/socket.io': { target: 'http://localhost:3001', ws: true, xfwd: true },
     },
   },
 });
