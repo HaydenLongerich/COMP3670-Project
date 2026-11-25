@@ -1,5 +1,6 @@
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import Connect4Board from './games/Connect4Board';
+import HangmanBoard from './games/HangmanBoard';
 import TicTacToeBoard from './games/TicTacToeBoard';
 import type {
   GameMoveMap,
@@ -24,6 +25,7 @@ export interface BoardProps<G extends PlayableGame> {
 /** The live board for each game. Each game's step adds one line here. */
 export const BOARDS: { [G in PlayableGame]: ComponentType<BoardProps<G>> } = {
   connect4: Connect4Board,
+  hangman: HangmanBoard,
   tictactoe: TicTacToeBoard,
 };
 
