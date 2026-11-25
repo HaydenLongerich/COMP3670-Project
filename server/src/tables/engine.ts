@@ -6,6 +6,11 @@ export interface EngineContext {
   random: () => number;
 }
 
+/** For view(): over is true once the game has ended, however it ended (even a forfeit). */
+export interface ViewContext extends EngineContext {
+  over: boolean;
+}
+
 /** Why a move was refused. The status codes follow HTTP (Lecture 2). */
 export interface MoveError {
   status: 400 | 403 | 409;
@@ -30,8 +35,8 @@ export interface GameEngine<S, M, V> {
   parseMove(raw: unknown): M | null;
   /** Apply a move, or say why it was refused. */
   move(state: S, seat: Seat, move: M, ctx: EngineContext): MoveError | null;
-  /** What `seat` is allowed to see. */
-  view(state: S, seat: Seat, ctx: EngineContext): V;
+  /** What `seat` is allowed to see. Hidden things (ships, the word) can be shown once over. */
+  view(state: S, seat: Seat, ctx: ViewContext): V;
   /** null while the game is running; otherwise the winner (null = draw). */
   outcome(state: S): { winner: Seat | null } | null;
   /** Timed games only: when the state next changes on its own (ms timestamp). */

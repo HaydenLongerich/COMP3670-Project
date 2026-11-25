@@ -520,7 +520,7 @@ export class TableManager {
         ? ({
             game: game.game,
             id: game.id,
-            view: this.engineOf(game).view(game.state, seat, this.ctx()),
+            view: this.engineOf(game).view(game.state, seat, { ...this.ctx(), over: game.over }),
             over: game.over,
             winner: game.winner,
             reason: game.reason,

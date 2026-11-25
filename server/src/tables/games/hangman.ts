@@ -112,7 +112,7 @@ export const hangman: GameEngine<HangmanState, HangmanMove, HangmanView> = {
     return null;
   },
 
-  view(state, seat) {
+  view(state, seat, ctx) {
     const me = state.players[seat];
     const them = otherSeat(seat);
     return {
@@ -127,7 +127,8 @@ export const hangman: GameEngine<HangmanState, HangmanMove, HangmanView> = {
         mistakes: state.players[them].mistakes,
         status: statusOf(state, them),
       },
-      answer: isOver(state) ? state.word : null,
+      // Shown at the end, however the game ended (a forfeit too).
+      answer: isOver(state) || ctx.over ? state.word : null,
     };
   },
 
