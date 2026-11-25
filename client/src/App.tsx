@@ -6,6 +6,7 @@ import LoungeLayout from './layout/LoungeLayout';
 import HomePage from './pages/HomePage';
 import GamesPage from './pages/GamesPage';
 import PlaceholderPage from './pages/PlaceholderPage';
+import ProfilePage from './pages/ProfilePage';
 import TicTacToe from './games/TicTacToe';
 import Connect4 from './games/Connect4';
 import Hangman from './games/Hangman';
@@ -33,7 +34,7 @@ export default function App() {
               <Route path="chats/:roomId" element={<ChatPage />} />
             </Route>
             <Route path="friends" element={<PlaceholderPage title="YOUR" accent="FRIENDS" />} />
-            <Route path="profile" element={<PlaceholderPage title="YOUR" accent="PROFILE" />} />
+            <Route path="profile" element={<ProfilePage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

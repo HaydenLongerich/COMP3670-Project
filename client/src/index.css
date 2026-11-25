@@ -1,25 +1,35 @@
-/* Game Lounge: shared page chrome from the GameDesign mockups (header, nav, sidebar).
+/* Game Lounge, neon arcade design (Adam's GameDesign "Main menu").
+   Shared page frame: header, nav, sidebar, page titles, plus Home / Profile / Games styles.
    Each game's own styles live next to it in src/games/, scoped to that page. */
+
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
-  background: linear-gradient(135deg, #080d16, #192a40);
-  color: white;
   min-height: 100vh;
+  background: #080d1c;
+  color: white;
+  font-family: Arial, sans-serif;
 }
 
+/* Header */
+
 header {
-  background: #090f19;
+  height: 75px;
+  background: #090e1b;
+  border-bottom: 1px solid #293453;
+  padding: 0 35px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 30px;
-  border-bottom: 1px solid #343e50;
 }
 
 header h2 {
   color: #efc078;
+  font-size: 22px;
+  margin: 0;
 }
 
 header h2 a {
@@ -27,103 +37,333 @@ header h2 a {
   text-decoration: none;
 }
 
+nav {
+  display: flex;
+  gap: 15px;
+}
+
 nav a {
-  color: white;
+  background: #111b32;
+  border: 1px solid #364d69;
+  color: #c8d2e6;
+  padding: 10px 25px;
+  border-radius: 8px;
+  font-size: 14px;
   text-decoration: none;
-  margin: 15px;
 }
 
 nav a:hover,
 nav a.active {
-  color: gold;
+  border-color: #20d9ff;
+  color: #20d9ff;
 }
+
+/* Sidebar */
 
 .sidebar {
-  width: 180px;
-  height: 100vh;
   position: fixed;
-  background: #0b111c;
-  padding: 20px;
+  top: 75px;
+  left: 0;
+  bottom: 0;
+  width: 220px;
+  background: #0a1020;
+  border-right: 1px solid #303459;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
 }
 
-.sidebar a {
+.sidebar h3 {
+  color: #20d9ff;
+  font-size: 19px;
+  margin: 0 0 25px;
+}
+
+.sidebar > a,
+.sidebar-bottom button {
   display: block;
-  margin: 1em 0;
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
   padding: 15px;
-  color: #a5b3ca;
+  margin-bottom: 10px;
+  color: #c8d2e6;
+  text-align: left;
+  font-size: 15px;
   text-decoration: none;
+  cursor: pointer;
+  transition: 0.2s;
 }
 
-.sidebar a:hover,
-.sidebar a.active {
-  background: #252c38;
-  color: gold;
-  border-radius: 8px;
+.sidebar > a:hover {
+  background: #1b2440;
+  color: white;
 }
+
+.sidebar > a.active {
+  background: #292044;
+  border-color: #ff55d8;
+  color: white;
+  box-shadow: 0 0 12px #ff55d855;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+}
+
+.sidebar-bottom .end-btn {
+  text-align: center;
+  border: 2px solid #ff55d8;
+  color: #ff8ae4;
+}
+
+.sidebar-bottom .end-btn:hover {
+  background: #48203e;
+}
+
+/* Main */
 
 main {
   margin-left: 220px;
-  padding: 30px;
+  padding: 35px;
+  min-height: calc(100vh - 75px);
   text-align: center;
+  background: radial-gradient(circle at center, #1b1645, transparent 75%), #080d1c;
 }
 
 h1 {
-  font-family: Georgia, serif;
-  font-size: 55px;
-  letter-spacing: 5px;
-  margin-bottom: 10px;
+  text-align: center;
+  font-size: 45px;
+  letter-spacing: 3px;
+  margin: 0 0 10px;
+  text-shadow: 0 0 14px #8455ff;
 }
 
 h1 span {
-  color: #efc078;
+  color: #ff55d8;
+  text-shadow: 0 0 14px #ff55d8;
 }
 
-/* Shared card look (Home, Games list, placeholder pages) */
+.subtitle,
+.muted {
+  color: #a9b5cc;
+}
+
+.subtitle {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+/* Plain inputs and buttons (login form, chat). :where() keeps these weaker than
+   any game page's own styles. */
+
+:where(main) input {
+  background: #111b32;
+  color: white;
+  border: 1px solid #364d69;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 15px;
+}
+
+:where(main) button {
+  background: #111b32;
+  color: white;
+  border: 2px solid #20d9ff;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+:where(main) button:hover:not(:disabled) {
+  background: #293957;
+}
+
+:where(main) a {
+  color: #20d9ff;
+}
+
+/* Card look (Home account box, Games list, placeholder pages) */
 
 .card {
-  background: #0c1420;
-  border: 2px solid #b38b50;
-  border-radius: 15px;
+  background: #0c1529;
+  border: 2px solid #20d9ff;
+  border-radius: 18px;
+  box-shadow: 0 0 15px #20d9ff33;
   padding: 25px;
 }
 
-.muted {
-  color: #a5b3ca;
+/* Home: series lobby (game panel + player score cards) */
+
+.game-layout {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 25px;
+  max-width: 1100px;
+  margin: auto;
 }
 
-/* Home page: login form and connection status */
+.game-panel {
+  flex: 1;
+  min-height: 480px;
+  background: #0c1529;
+  border: 2px solid #20d9ff;
+  border-radius: 20px;
+  box-shadow: 0 0 20px #20d9ff44;
+  padding: 35px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.panel-label {
+  color: #20d9ff;
+  font-size: 14px;
+  letter-spacing: 3px;
+  font-weight: bold;
+  margin-bottom: 30px;
+}
+
+.game-panel h2 {
+  font-size: 32px;
+  margin-bottom: 20px;
+}
+
+.game-description {
+  color: #a9b5cc;
+  font-size: 16px;
+  max-width: 400px;
+  line-height: 1.6;
+}
+
+.game-picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 5px;
+}
+
+:where(main) .game-picker button {
+  border: 1px solid #364d69;
+  color: #c8d2e6;
+  padding: 10px 16px;
+  font-size: 14px;
+}
+
+:where(main) .game-picker button.selected {
+  background: #292044;
+  border-color: #ff55d8;
+  color: white;
+  box-shadow: 0 0 12px #ff55d855;
+}
+
+.points-label {
+  color: #efc078;
+  font-weight: bold;
+  margin: 25px 0;
+  min-height: 1.2em;
+}
+
+:where(main) .start-game {
+  border-radius: 10px;
+  padding: 13px 35px;
+  font-size: 16px;
+  box-shadow: 0 0 12px #20d9ff55;
+}
+
+.start-game:disabled {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+}
+
+.score-area {
+  width: 230px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.lobby .player-card {
+  flex: 1;
+  background: #0c1529;
+  border-radius: 18px;
+  padding: 25px 15px;
+  text-align: center;
+}
+
+.lobby .player-one {
+  border: 2px solid #20d9ff;
+  box-shadow: 0 0 15px #20d9ff44;
+}
+
+.lobby .player-two {
+  border: 2px solid #ff55d8;
+  box-shadow: 0 0 15px #ff55d844;
+}
+
+.lobby .player-card p {
+  color: #a9b5cc;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.lobby .player-card h2 {
+  font-size: 20px;
+}
+
+.lobby .player-card .score {
+  font-size: 55px;
+  font-weight: bold;
+  margin: 15px 0;
+}
+
+.lobby .player-one .score {
+  color: #20d9ff;
+}
+
+.lobby .player-two .score {
+  color: #ff55d8;
+}
+
+.lobby .player-card span {
+  color: #a9b5cc;
+  font-size: 13px;
+}
+
+:where(main) .next-btn {
+  border-color: #aa65ff;
+  border-radius: 10px;
+  padding: 13px;
+}
+
+.bottom-info {
+  text-align: center;
+  margin-top: 30px;
+  color: #efc078;
+}
+
+/* Home: account box (login form + connection status) */
 
 .home {
   max-width: 520px;
-  margin: 30px auto 0;
+  margin: 35px auto 0;
 }
 
 .home input {
   display: block;
   width: 100%;
-  box-sizing: border-box;
   margin: 10px 0;
-  padding: 12px;
-  background: #151e2b;
-  color: white;
-  border: 1px solid #485365;
-  border-radius: 8px;
-  font-size: 16px;
 }
 
 .home button {
-  background: #101a29;
-  color: white;
-  border: 1px solid #529aff;
-  padding: 12px 25px;
   margin: 8px 5px;
-  border-radius: 8px;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.home button:hover {
-  background: #29384c;
 }
 
 .status-table {
@@ -133,9 +373,105 @@ h1 span {
 }
 
 .status-table th {
-  color: #a5b3ca;
+  color: #a9b5cc;
   font-weight: normal;
   padding: 4px 25px 4px 0;
+}
+
+/* Profile */
+
+.profile-card {
+  max-width: 750px;
+  margin: 0 auto 25px;
+  text-align: center;
+  padding: 30px;
+  background: #0c1529;
+  border: 2px solid #ff55d8;
+  border-radius: 18px;
+  box-shadow: 0 0 15px #ff55d833;
+}
+
+.profile-card .avatar {
+  font-size: 50px;
+}
+
+.profile-card h2 {
+  font-size: 25px;
+}
+
+.name-edit,
+.input-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.name-edit input,
+.input-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.stats-grid {
+  max-width: 900px;
+  margin: 0 auto 30px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.stat-card {
+  background: #0c1529;
+  padding: 25px;
+  border-radius: 15px;
+  text-align: center;
+}
+
+.stat-card.cyan {
+  border: 2px solid #20d9ff;
+}
+
+.stat-card.pink {
+  border: 2px solid #ff55d8;
+}
+
+.stat-card.purple {
+  border: 2px solid #aa65ff;
+}
+
+.stat-card p {
+  color: #a9b5cc;
+}
+
+.stat-card h2 {
+  font-size: 35px;
+  color: #efc078;
+}
+
+.profile-details {
+  max-width: 900px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  text-align: left;
+}
+
+.detail-card {
+  background: #0c1529;
+  border: 1px solid #364d69;
+  border-radius: 15px;
+  padding: 25px;
+}
+
+.detail-card h2 {
+  color: #20d9ff;
+  font-size: 20px;
+  margin-top: 0;
+}
+
+.detail-card:last-child {
+  grid-column: span 2;
 }
 
 /* Games list */
@@ -155,9 +491,14 @@ h1 span {
   transition: 0.2s;
 }
 
+:where(main) a.game-card {
+  color: white;
+}
+
 .game-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 0 20px #b38b5055;
+  border-color: #ff55d8;
+  box-shadow: 0 0 20px #ff55d855;
 }
 
 .game-card .icon {
@@ -165,6 +506,91 @@ h1 span {
 }
 
 .game-card h2 {
-  color: #efc078;
+  color: #20d9ff;
   margin: 10px 0 5px;
+}
+
+.game-card .points {
+  color: #efc078;
+}
+
+/* Smaller screens (from the design) */
+
+@media (max-width: 1000px) {
+  .game-layout {
+    flex-direction: column;
+  }
+
+  .score-area {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .lobby .player-card {
+    min-width: 180px;
+  }
+}
+
+@media (max-width: 700px) {
+  header {
+    height: auto;
+    padding: 15px;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  nav a {
+    padding: 8px 14px;
+  }
+
+  .sidebar {
+    position: static;
+    width: 100%;
+    padding: 15px;
+  }
+
+  .sidebar > a {
+    display: inline-block;
+    width: auto;
+    padding: 10px;
+  }
+
+  .sidebar-bottom {
+    margin-top: 10px;
+  }
+
+  main {
+    margin-left: 0;
+    padding: 20px 12px;
+  }
+
+  h1 {
+    font-size: 32px;
+  }
+
+  .game-panel {
+    min-height: 350px;
+    padding: 20px;
+  }
+
+  .stats-grid,
+  .profile-details {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-card:last-child {
+    grid-column: auto;
+  }
+
+  .name-edit,
+  .input-row {
+    flex-direction: column;
+  }
 }

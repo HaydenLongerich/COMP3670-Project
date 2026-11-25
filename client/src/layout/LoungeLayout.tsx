@@ -28,6 +28,13 @@ export default function LoungeLayout() {
             {game.name}
           </NavLink>
         ))}
+
+        <div className="sidebar-bottom">
+          {/* Visual only for now: series logic isn't built yet. */}
+          <button type="button" className="end-btn">
+            End Series
+          </button>
+        </div>
       </aside>
 
       <main>

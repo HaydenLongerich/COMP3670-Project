@@ -1,8 +1,9 @@
 import { useNavigate } from 'react-router';
 import './Hangman.css';
 
-// Visual mockup only: the start of a round (sample word, nothing guessed). No game logic yet.
-const SAMPLE = { word: 'CANADA', category: 'Countries' };
+// Visual mockup only (neon design): the start of a round (sample word, nothing guessed).
+// No game logic yet.
+const SAMPLE = { word: 'LIVERPOOL', category: 'Football' };
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
 export default function Hangman() {
@@ -15,60 +16,60 @@ export default function Hangman() {
       </h1>
       <p className="reward">Winner earns +2 series points</p>
 
-      <div className="game-container">
-        <div className="drawing">
-          <svg viewBox="0 0 250 280">
-            {/* Wooden stand */}
-            <g stroke="#ad8050" strokeWidth="10" strokeLinecap="round">
-              <line x1="20" y1="260" x2="180" y2="260" />
-              <line x1="60" y1="260" x2="60" y2="20" />
-              <line x1="60" y1="20" x2="180" y2="20" />
-              <line x1="60" y1="70" x2="110" y2="20" />
-            </g>
+      <div className="game-area">
+        <div className="drawing-panel">
+          <svg viewBox="0 0 250 320" id="hangmanDrawing">
+            <line x1="30" y1="295" x2="210" y2="295" className="gallows" />
+            <line x1="75" y1="295" x2="75" y2="30" className="gallows" />
+            <line x1="75" y1="30" x2="190" y2="30" className="gallows" />
+            <line x1="75" y1="70" x2="115" y2="30" className="gallows" />
+            <line x1="190" y1="30" x2="190" y2="70" className="rope" />
 
-            <line x1="180" y1="20" x2="180" y2="60" stroke="#d7bc89" strokeWidth="4" />
-
-            {/* Character: parts become visible with each wrong guess */}
-            <g stroke="#efc078" strokeWidth="5" strokeLinecap="round" fill="none">
-              <circle className="part" cx="180" cy="85" r="25" />
-              <line className="part" x1="180" y1="110" x2="180" y2="180" />
-              <line className="part" x1="180" y1="125" x2="145" y2="155" />
-              <line className="part" x1="180" y1="125" x2="215" y2="155" />
-              <line className="part" x1="180" y1="180" x2="145" y2="225" />
-              <line className="part" x1="180" y1="180" x2="215" y2="225" />
-            </g>
+            {/* Body parts become visible with each wrong guess */}
+            <circle cx="190" cy="93" r="23" className="body-part" />
+            <line x1="190" y1="116" x2="190" y2="195" className="body-part" />
+            <line x1="190" y1="140" x2="155" y2="175" className="body-part" />
+            <line x1="190" y1="140" x2="225" y2="175" className="body-part" />
+            <line x1="190" y1="195" x2="160" y2="245" className="body-part" />
+            <line x1="190" y1="195" x2="220" y2="245" className="body-part" />
           </svg>
         </div>
 
-        <div className="game">
-          <h2>Guess the Word</h2>
+        <div className="word-panel">
+          <h2>GUESS THE WORD</h2>
 
-          <p id="category">Category: {SAMPLE.category}</p>
+          <p className="category">
+            Category: <span id="category">{SAMPLE.category}</span>
+          </p>
 
-          <h2 id="word">{'_ '.repeat(SAMPLE.word.length).trim()}</h2>
+          <div id="wordDisplay">
+            {Array.from(SAMPLE.word, (_, i) => (
+              <div key={i} className="letter-box" />
+            ))}
+          </div>
 
-          <p>
+          <p className="attempts">
             Attempts Remaining: <span id="attempts">6</span>
           </p>
 
           <div id="keyboard">
             {LETTERS.map((letter) => (
-              <button key={letter} type="button" className="letter">
+              <button key={letter} type="button" className="key">
                 {letter}
               </button>
             ))}
           </div>
 
-          <h3 id="status">Choose a letter</h3>
+          <p id="status">Choose a letter</p>
         </div>
       </div>
 
       <div className="controls">
-        <button type="button" id="reset">
-          Play Again
+        <button type="button" id="newGame">
+          ⟳ &nbsp; New Word
         </button>
         <button type="button" id="leave" onClick={() => navigate('/games')}>
-          Leave Game
+          ↪ &nbsp; Leave Game
         </button>
       </div>
     </div>
