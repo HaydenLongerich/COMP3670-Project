@@ -1,0 +1,102 @@
+/* Live Hangman extras on top of Hayden's mockup styles (games/Hangman.css). */
+
+.play .hangman.live {
+  .game-container {
+    flex-wrap: wrap;
+  }
+
+  .drawing {
+    width: 240px;
+    align-self: center;
+  }
+
+  /* Undo the general .play button look for the letter keys. */
+  .letter {
+    margin: 0;
+    padding: 0;
+  }
+
+  #word span {
+    display: inline-block;
+    min-width: 0.8em;
+  }
+
+  #word .missed {
+    color: #ff6262;
+  }
+
+  #status.done {
+    color: #61ce88;
+  }
+
+  /* The race: one lane per player, in their seat colour (blue seat 1, gold seat 2). */
+  .race {
+    max-width: 760px;
+    margin: 0 auto 25px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .lane {
+    display: grid;
+    grid-template-columns: 110px 1fr 260px;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+  }
+
+  .lane .who {
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lane .track {
+    height: 12px;
+    background: #263447;
+    border-radius: 10px;
+    overflow: hidden;
+
+    div {
+      height: 100%;
+      transition: width 0.3s;
+    }
+  }
+
+  .lane .count {
+    color: #a5b3ca;
+    font-size: 14px;
+  }
+
+  .lane.seat0 {
+    .who {
+      color: #529aff;
+    }
+    .track div {
+      background: #529aff;
+    }
+  }
+
+  .lane.seat1 {
+    .who {
+      color: #efc078;
+    }
+    .track div {
+      background: #efc078;
+    }
+  }
+
+  .lane.out .count {
+    color: #ff6262;
+  }
+
+  .lane.solved .count {
+    color: #61ce88;
+  }
+
+  .race .small {
+    margin: 4px 0 0;
+    font-size: 13px;
+  }
+}

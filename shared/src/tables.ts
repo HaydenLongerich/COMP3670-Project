@@ -13,6 +13,7 @@
 // Battleship 3, Trivia Royale 5. Both players must agree to start a game, replay one,
 // or end the series. Each game adds its own view + move types to the two maps below.
 import type { Connect4Move, Connect4View } from './games/connect4';
+import type { HangmanMove, HangmanView } from './games/hangman';
 import type { TicTacToeMove, TicTacToeView } from './games/tictactoe';
 import type { GameType, PublicUser } from './models';
 
@@ -98,12 +99,14 @@ export interface SeriesResult {
 /** What each player may see of a game, keyed by game. Hidden information stays on the server. */
 export interface GameViewMap {
   connect4: Connect4View;
+  hangman: HangmanView;
   tictactoe: TicTacToeView;
 }
 
 /** The moves each game accepts, keyed by game. */
 export interface GameMoveMap {
   connect4: Connect4Move;
+  hangman: HangmanMove;
   tictactoe: TicTacToeMove;
 }
 
