@@ -3,13 +3,15 @@ import './Battleship.css';
 
 const SIZE = 10;
 
-// Visual mockup only: both 10x10 boards before ships are placed. No game logic yet.
+// Visual mockup only (neon design): both 10x10 boards before ships are placed. No game logic yet.
 function OceanBoard({ id }: { id: string }) {
   return (
-    <div id={id} className="board">
-      {Array.from({ length: SIZE * SIZE }, (_, i) => (
-        <div key={i} className="cell" />
-      ))}
+    <div className="board-frame">
+      <div id={id} className="board">
+        {Array.from({ length: SIZE * SIZE }, (_, i) => (
+          <div key={i} className="cell" />
+        ))}
+      </div>
     </div>
   );
 }
@@ -24,30 +26,40 @@ export default function Battleship() {
       </h1>
       <p className="reward">Winner earns +3 series points</p>
 
-      <h3 id="status">Place your ships</h3>
+      <div id="status">Place Carrier - Length: 5</div>
 
-      <div className="game-container">
-        <div className="panel">
-          <h2>Your Fleet</h2>
-          <p>
-            Ships remaining: <span id="playerShips">5</span>
-          </p>
+      <div className="game-area">
+        <div className="fleet-panel player-panel">
+          <div className="panel-heading">
+            <h2>YOUR FLEET</h2>
+            <p>
+              Ships Remaining: <span id="playerShips">5</span>
+            </p>
+          </div>
           <OceanBoard id="playerBoard" />
         </div>
 
-        <div className="panel">
-          <h2>Enemy Fleet</h2>
-          <p>
-            Ships remaining: <span id="enemyShips">5</span>
-          </p>
+        <div className="fleet-panel enemy-panel">
+          <div className="panel-heading">
+            <h2>ENEMY FLEET</h2>
+            <p>
+              Ships Remaining: <span id="enemyShips">5</span>
+            </p>
+          </div>
           <OceanBoard id="enemyBoard" />
         </div>
       </div>
 
       <div className="legend">
-        <span className="ship-label">■ Ship</span>
-        <span className="hit-label">✕ Hit</span>
-        <span className="miss-label">● Miss</span>
+        <span>
+          <i className="legend-ship"></i> Ship
+        </span>
+        <span>
+          <i className="legend-hit"></i> Hit
+        </span>
+        <span>
+          <i className="legend-miss"></i> Miss
+        </span>
       </div>
 
       <div className="controls">
@@ -67,6 +79,10 @@ export default function Battleship() {
           Leave Game
         </button>
       </div>
+
+      <p className="instructions">
+        Place your ships on the left board, then attack the enemy board on the right.
+      </p>
     </div>
   );
 }

@@ -1,11 +1,17 @@
 import { useNavigate } from 'react-router';
 import './TriviaRoyale.css';
 
-// Visual mockup only: the first question, before anyone answers. No game logic or timer yet.
+// Visual mockup only (neon design): the first question, before anyone answers.
+// No game logic or timer yet.
 const SAMPLE = {
-  category: 'Geography',
-  question: 'What is the capital of Canada?',
-  answers: ['Toronto', 'Ottawa', 'Vancouver', 'Montreal'],
+  category: 'TECHNOLOGY',
+  question: 'What does CPU stand for?',
+  answers: [
+    'Central Processing Unit',
+    'Computer Power Unit',
+    'Central Program Utility',
+    'Control Processing User',
+  ],
 };
 
 export default function TriviaRoyale() {
@@ -18,57 +24,65 @@ export default function TriviaRoyale() {
       </h1>
       <p className="reward">Winner earns +5 series points</p>
 
-      <div className="game-container">
-        <div className="player player-one">
+      <div className="game-area">
+        <div className="player-card player-one">
           <div className="avatar">👤</div>
           <h2>Player 1</h2>
           <p>Score</p>
-          <h2 id="score1">0</h2>
+          <div className="score" id="playerScore">
+            0
+          </div>
         </div>
 
-        <div className="trivia-panel">
-          <p id="progress">Question 1 of 10</p>
+        <div className="quiz-panel">
+          <p className="question-count" id="questionCount">
+            Question 1 of 10
+          </p>
 
-          <div className="timer">
-            <h2 id="time">15</h2>
+          <div className="timer" id="timer">
+            15
           </div>
 
-          <div className="timer-track">
-            <div id="timerBar"></div>
+          <div className="timer-bar">
+            <div id="timerProgress"></div>
           </div>
 
-          <h3 id="category">{SAMPLE.category}</h3>
+          <p className="category" id="category">
+            {SAMPLE.category}
+          </p>
 
-          <h2 id="question">{SAMPLE.question}</h2>
+          <h2 id="questionText">{SAMPLE.question}</h2>
 
           <div id="answers">
             {SAMPLE.answers.map((answer) => (
-              <button key={answer} type="button" className="answer">
+              <button key={answer} type="button" className="answer-button">
                 {answer}
               </button>
             ))}
           </div>
 
-          <h3 id="status"></h3>
+          <p id="status">Choose your answer</p>
 
-          <button type="button" id="next" disabled>
+          <button type="button" id="nextButton" disabled>
             Next Question
           </button>
         </div>
 
-        <div className="player player-two">
+        <div className="player-card player-two">
           <div className="avatar">👤</div>
           <h2>Player 2</h2>
           <p>Score</p>
-          <h2 id="score2">0</h2>
+          <div className="score" id="computerScore">
+            0
+          </div>
         </div>
       </div>
 
-      <div className="controls">
-        <button type="button" id="reset">
-          Play Again
+      <div className="bottom-controls">
+        <button type="button" id="restartButton">
+          Restart Quiz
         </button>
-        <button type="button" id="leave" onClick={() => navigate('/games')}>
+        <button type="button" id="leaveButton" onClick={() => navigate('/games')}>
           Leave Game
         </button>
       </div>
