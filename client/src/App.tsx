@@ -11,6 +11,8 @@ import Connect4 from './games/Connect4';
 import Hangman from './games/Hangman';
 import Battleship from './games/Battleship';
 import TriviaRoyale from './games/TriviaRoyale';
+import LobbyPage from './play/LobbyPage';
+import TablePage from './play/TablePage';
 
 // Every page shares the Game Lounge frame (header + games sidebar).
 // The server sends index.html for any non-API path, so these URLs work on refresh too.
@@ -31,6 +33,8 @@ export default function App() {
             <Route element={signedIn ? <Outlet /> : <div className="card home">{loginPanel}</div>}>
               <Route path="chats" element={<Rooms />} />
               <Route path="chats/:roomId" element={<ChatPage />} />
+              <Route path="play" element={<LobbyPage />} />
+              <Route path="play/:code" element={<TablePage />} />
             </Route>
             <Route path="friends" element={<PlaceholderPage title="YOUR" accent="FRIENDS" />} />
             <Route path="profile" element={<PlaceholderPage title="YOUR" accent="PROFILE" />} />
