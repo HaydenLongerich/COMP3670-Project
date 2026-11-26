@@ -7,6 +7,7 @@ export interface RoomSummary {
   id: RoomId;
   type: 'dm' | 'group';
   name: string | null;
+  latestMessage: ChatMessage | null;
 }
 
 /**
@@ -53,9 +54,9 @@ export function listRoomsForUser(userId: UserId): RoomSummary[] {
        WHERE m.user_id = ?
        ORDER BY r.type, r.name`,
     )
-    .all(Number(userId)) as { room_id: number; type: 'dm' | 'group'; name: string | null }[];
+    .all(Number(userId)) as { room_id: number; type: 'dm' | 'group'; name: string | null}[];
 
-  return rows.map((r) => ({ id: toId(r.room_id), type: r.type, name: r.name }));
+  return rows.map((r) => ({ id: toId(r.room_id), type: r.type, name: r.name, latestMessage: getRecentMessages(toId(r.room_id), 1)[0] ?? null }));
 }
 
 /** Save a chat message and return it as a ChatMessage, ready to broadcast. */
