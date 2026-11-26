@@ -50,9 +50,11 @@ function ChatPage() {
 
   return (
     <section>
-      <Link to="/chats">Back to chats</Link>
-      <h2>Room #{roomId}</h2>
-      <RoomHistory key={roomId} roomId={roomId} />
+      <div className="chat-room-heading">
+        <Link to="/chats" className="chat-back"> ← Back to chats  </Link>
+        <h2>Room #{roomId}</h2>
+        <RoomHistory key={roomId} roomId={roomId} />
+      </div>
     </section>
   );
 }
