@@ -3,6 +3,7 @@ import BattleshipBoard from './games/BattleshipBoard';
 import Connect4Board from './games/Connect4Board';
 import HangmanBoard from './games/HangmanBoard';
 import TicTacToeBoard from './games/TicTacToeBoard';
+import TriviaBoard from './games/TriviaBoard';
 import type {
   GameMoveMap,
   GameViewMap,
@@ -29,6 +30,7 @@ export const BOARDS: { [G in PlayableGame]: ComponentType<BoardProps<G>> } = {
   connect4: Connect4Board,
   hangman: HangmanBoard,
   tictactoe: TicTacToeBoard,
+  trivia: TriviaBoard,
 };
 
 export const isPlayable = (game: TableGame): boolean => game in BOARDS;
