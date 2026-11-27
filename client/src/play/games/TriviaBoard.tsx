@@ -43,13 +43,13 @@ type Tone = 'gold' | 'good' | 'bad';
 function PlayerCard(props: { seat: Seat; label: string; score: number; note: [string, Tone] }) {
   const [note, tone] = props.note;
   return (
-    <div className={`player ${props.seat === 0 ? 'player-one' : 'player-two'}`}>
+    <div className={`player-card ${props.seat === 0 ? 'player-one' : 'player-two'}`}>
       <div className="avatar">👤</div>
       <h2 className="name" title={props.label}>
         {props.label}
       </h2>
       <p>Score</p>
-      <h2 id={props.seat === 0 ? 'score1' : 'score2'}>{props.score}</h2>
+      <div className="score">{props.score}</div>
       <p className={`note ${tone}`}>{note}</p>
     </div>
   );
@@ -138,25 +138,27 @@ export default function TriviaBoard({ view, table, over, winner, send }: BoardPr
 
   return (
     <div className="trivia live">
-      <div className="game-container">
+      <div className="game-area">
         {card(0)}
 
-        <div className="trivia-panel">
-          <p id="progress">
+        <div className="quiz-panel">
+          <p className="question-count" id="questionCount">
             {done ? 'Quiz Completed' : `Question ${view.number} of ${view.total}`}
           </p>
 
-          <div className={`timer ${timerTone}`}>
-            <h2 id="time">{timer}</h2>
+          <div className={`timer ${timerTone}`} id="timer">
+            {timer}
           </div>
 
-          <div className="timer-track">
-            <div id="timerBar" style={{ width: `${bar}%` }}></div>
+          <div className="timer-bar">
+            <div id="timerProgress" style={{ width: `${bar}%` }}></div>
           </div>
 
-          <h3 id="category">{done ? 'FINAL RESULTS' : view.category}</h3>
+          <p className="category" id="category">
+            {done ? 'FINAL RESULTS' : view.category}
+          </p>
 
-          <h2 id="question">{done ? result() : view.question}</h2>
+          <h2 id="questionText">{done ? result() : view.question}</h2>
 
           {done ? (
             <div id="answers">
@@ -175,12 +177,12 @@ export default function TriviaBoard({ view, table, over, winner, send }: BoardPr
             />
           )}
 
-          <h3 id="status" className={status[1]}>
+          <p id="status" className={status[1]}>
             {status[0]}
-          </h3>
+          </p>
 
           {(asking || revealing) && (
-            <div id="next" className={revealing ? 'counting' : 'idle'} aria-live="polite">
+            <div id="nextButton" className={revealing ? 'counting' : 'idle'} aria-live="polite">
               {revealing
                 ? `${view.number === view.total ? 'Show Results' : 'Next Question'} in ${seconds}`
                 : 'Next Question'}
@@ -227,7 +229,7 @@ function Answers(props: {
           <button
             key={i}
             type="button"
-            className={`answer ${look}`}
+            className={`answer-button ${look}`}
             disabled={locked}
             onClick={() => onChoose(i)}
           >

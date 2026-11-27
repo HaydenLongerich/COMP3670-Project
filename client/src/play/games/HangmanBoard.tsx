@@ -7,33 +7,29 @@ import './hangman.css';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
-/** The gallows from the mockup. One body part shows per wrong guess. */
+/** The gallows from the neon mockup. One body part shows per wrong guess. */
 function Drawing({ mistakes }: { mistakes: number }) {
   const parts = [
-    <circle key="head" cx="180" cy="85" r="25" />,
-    <line key="body" x1="180" y1="110" x2="180" y2="180" />,
-    <line key="arm1" x1="180" y1="125" x2="145" y2="155" />,
-    <line key="arm2" x1="180" y1="125" x2="215" y2="155" />,
-    <line key="leg1" x1="180" y1="180" x2="145" y2="225" />,
-    <line key="leg2" x1="180" y1="180" x2="215" y2="225" />,
+    <circle key="head" cx="190" cy="93" r="23" />,
+    <line key="body" x1="190" y1="116" x2="190" y2="195" />,
+    <line key="arm1" x1="190" y1="140" x2="155" y2="175" />,
+    <line key="arm2" x1="190" y1="140" x2="225" y2="175" />,
+    <line key="leg1" x1="190" y1="195" x2="160" y2="245" />,
+    <line key="leg2" x1="190" y1="195" x2="220" y2="245" />,
   ];
   return (
-    <div className="drawing">
-      <svg viewBox="0 0 250 280">
-        <g stroke="#ad8050" strokeWidth="10" strokeLinecap="round">
-          <line x1="20" y1="260" x2="180" y2="260" />
-          <line x1="60" y1="260" x2="60" y2="20" />
-          <line x1="60" y1="20" x2="180" y2="20" />
-          <line x1="60" y1="70" x2="110" y2="20" />
-        </g>
-        <line x1="180" y1="20" x2="180" y2="60" stroke="#d7bc89" strokeWidth="4" />
-        <g stroke="#efc078" strokeWidth="5" strokeLinecap="round" fill="none">
-          {parts.map((part, i) => (
-            <g key={i} className={`part ${i < mistakes ? 'visible' : ''}`}>
-              {part}
-            </g>
-          ))}
-        </g>
+    <div className="drawing-panel">
+      <svg viewBox="0 0 250 320" id="hangmanDrawing" aria-label={`${mistakes} wrong guesses`}>
+        <line x1="30" y1="295" x2="210" y2="295" className="gallows" />
+        <line x1="75" y1="295" x2="75" y2="30" className="gallows" />
+        <line x1="75" y1="30" x2="190" y2="30" className="gallows" />
+        <line x1="75" y1="70" x2="115" y2="30" className="gallows" />
+        <line x1="190" y1="30" x2="190" y2="70" className="rope" />
+        {parts.map((part, i) => (
+          <g key={i} className={`body-part ${i < mistakes ? 'visible' : ''}`}>
+            {part}
+          </g>
+        ))}
       </svg>
     </div>
   );
@@ -106,24 +102,30 @@ export default function HangmanBoard({ view, table, over, winner, send }: BoardP
         <p className="muted small">You see how far {name(them)} has got, never their letters.</p>
       </div>
 
-      <div className="game-container">
+      <div className="game-area">
         <Drawing mistakes={view.mistakes} />
 
-        <div className="game">
-          <p id="category">Category: {view.category}</p>
-          <h2 id="word">
+        <div className="word-panel">
+          <h2>GUESS THE WORD</h2>
+          <p className="category">
+            Category: <span id="category">{view.category}</span>
+          </p>
+          <div id="wordDisplay">
             {view.word.map((letter, i) => {
               // Once it's over, letters you never found are shown in red.
-              const shown = letter ?? (view.answer ? view.answer[i] : '_');
+              const shown = letter ?? (view.answer ? view.answer[i] : '');
               return (
-                <span key={i} className={letter === null && view.answer ? 'missed' : ''}>
+                <div
+                  key={i}
+                  className={`letter-box ${letter === null && view.answer ? 'missed' : ''}`}
+                >
                   {shown}
-                </span>
+                </div>
               );
             })}
-          </h2>
-          <p>
-            Attempts remaining: <span id="attempts">{HANGMAN_LIVES - view.mistakes}</span>
+          </div>
+          <p className="attempts">
+            Attempts Remaining: <span id="attempts">{HANGMAN_LIVES - view.mistakes}</span>
           </p>
 
           <div id="keyboard">
@@ -134,7 +136,7 @@ export default function HangmanBoard({ view, table, over, winner, send }: BoardP
                 <button
                   key={letter}
                   type="button"
-                  className={`letter ${tried ? (right ? 'correct' : 'wrong') : ''}`}
+                  className={`key ${tried ? (right ? 'correct' : 'wrong') : ''}`}
                   disabled={!canGuess || tried}
                   onClick={() => send({ letter })}
                 >
@@ -144,9 +146,9 @@ export default function HangmanBoard({ view, table, over, winner, send }: BoardP
             })}
           </div>
 
-          <h3 id="status" className={over ? 'done' : ''}>
+          <p id="status" className={over ? 'done' : ''}>
             {status}
-          </h3>
+          </p>
         </div>
       </div>
     </div>
