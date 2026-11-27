@@ -224,6 +224,16 @@ test('declining clears the proposal and tells the proposer', () => {
   assert.match(inbox.lastNotice(ayush) ?? '', /mimi said no to Connect 4/);
 });
 
+test('an answer that is not yes or no is 400, and the proposal keeps waiting', () => {
+  const { tables, inbox } = seated();
+  tables.propose(ayush, { kind: 'play', game: 'connect4' });
+  for (const answer of ['yes', 1, null, undefined, {}])
+    rejects(() => tables.respond(mimi, answer), 400);
+  assert.equal(inbox.last(ayush).proposal?.by, 0);
+  tables.respond(mimi, true);
+  assert.equal(inbox.last(ayush).status, 'playing');
+});
+
 test("games that aren't built yet, and nonsense proposals, are refused with 400", () => {
   const { tables } = seated();
   rejects(() => tables.propose(ayush, { kind: 'play', game: 'hangman' }), 400);

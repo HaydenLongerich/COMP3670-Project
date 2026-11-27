@@ -214,7 +214,10 @@ export class TableManager {
     const code = normalizeTableCode(rawCode);
     if (!code) throw new TableError(400, 'Table codes are 4 letters or numbers, like K7QD.');
     const table = this.tables.get(code);
-    if (!table) throw new TableError(404, `Table ${code} doesn't exist. It may have closed.`);
+    if (!table) {
+      const why = 'It may have closed, or the server restarted.';
+      throw new TableError(404, `Table ${code} doesn't exist. ${why}`);
+    }
 
     const mine = table.players.find((p) => p?.user.id === user.id);
     if (mine) return this.viewFor(table, mine.seat);
@@ -284,6 +287,7 @@ export class TableManager {
 
   respond(user: PublicUser, accept: unknown): void {
     const { table, player } = this.mustFind(user.id);
+    if (typeof accept !== 'boolean') throw new TableError(400, 'Answer yes or no.');
     const pending = table.proposal;
     if (!pending) throw new TableError(409, 'There is nothing to answer.');
     if (pending.by === player.seat) {
