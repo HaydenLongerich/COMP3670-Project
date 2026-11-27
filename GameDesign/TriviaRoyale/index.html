@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia Royale - Game Lounge</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h2>🎮 GAME LOUNGE</h2>
+
+        <nav>
+            <a href="../MainMenu/index.html">Home</a>
+            <a href="../MainMenu/index.html#games" class="active-nav">Games</a>
+            <a href="../MainMenu/index.html#chat">Chat</a>
+            <a href="../MainMenu/index.html#friends">Friends</a>
+            <a href="../MainMenu/index.html#profile">Profile</a>
+        </nav>
+    </header>
+
+    <aside class="sidebar">
+        <h3>Games</h3>
+        <a href="../TicTacToe/index.html">Tic Tac Toe</a>
+        <a href="../Connect4/index.html">Connect 4</a>
+        <a href="../Hangmen/index.html">Hangman</a>
+        <a href="../Battleship/index.html">Battleship</a>
+        <a href="../TriviaRoyale/index.html" class="active">Trivia Royale</a>
+    </aside>
+
+    <main>
+        <h1>TRIVIA <span>ROYALE</span></h1>
+        <p class="reward">Winner earns +5 series points</p>
+
+        <div class="game-area">
+
+            <div class="player-card player-one">
+                <div class="avatar">👤</div>
+                <h2>Player 1</h2>
+                <p>Score</p>
+                <div class="score" id="playerScore">0</div>
+            </div>
+
+            <div class="quiz-panel">
+                <p class="question-count" id="questionCount">
+                    Question 1 of 10
+                </p>
+
+                <div class="timer" id="timer">15</div>
+
+                <div class="timer-bar">
+                    <div id="timerProgress"></div>
+                </div>
+
+                <p class="category" id="category">TECHNOLOGY</p>
+
+                <h2 id="questionText">Loading question...</h2>
+
+                <div id="answers"></div>
+
+                <p id="status">Choose your answer</p>
+
+                <button id="nextButton" disabled>
+                    Next Question
+                </button>
+            </div>
+
+            <div class="player-card player-two">
+                <div class="avatar">👤</div>
+                <h2>Player 2</h2>
+                <p>Score</p>
+                <div class="score" id="computerScore">0</div>
+            </div>
+
+        </div>
+
+        <div class="bottom-controls">
+            <button id="restartButton">Restart Quiz</button>
+            <button id="leaveButton">Leave Game</button>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: white;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at top, #1b1645, transparent 55%),
+        #080d1c;
+}
+
+header {
+    background: #090e1b;
+    border-bottom: 1px solid #293453;
+    padding: 15px 35px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+header h2 {
+    margin: 0;
+    color: #efc078;
+    font-size: 20px;
+}
+
+nav a {
+    color: #c8d2e6;
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #20d9ff;
+}
+
+main {
+    padding: 30px 20px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 48px;
+    letter-spacing: 4px;
+    margin: 10px 0;
+    text-shadow: 0 0 16px #8455ff;
+}
+
+h1 span {
+    color: #ff55d8;
+    text-shadow: 0 0 15px #ff55d8;
+}
+
+.reward {
+    color: #efc078;
+    font-size: 14px;
+}
+
+.game-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    margin-top: 35px;
+}
+
+/* Player cards */
+
+.player-card {
+    width: 155px;
+    padding: 25px 15px;
+    background: #10172b;
+    border-radius: 12px;
+}
+
+.x-card {
+    border: 2px solid #f044b4;
+    box-shadow: 0 0 18px #f044b455;
+}
+
+.o-card {
+    border: 2px solid #20d9ff;
+    box-shadow: 0 0 18px #20d9ff55;
+}
+
+.player-card h3 {
+    margin-bottom: 10px;
+}
+
+.player-card p {
+    color: #a9b5cc;
+}
+
+.player-card h2 {
+    font-size: 36px;
+    margin: 10px;
+}
+
+.x-card h2 {
+    color: #ff65ca;
+}
+
+.o-card h2 {
+    color: #20d9ff;
+}
+
+.player-symbol {
+    font-size: 50px;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+.x-symbol {
+    color: #20d9ff;
+    text-shadow: 0 0 15px #20d9ff;
+}
+
+.o-symbol {
+    color: #ff55d8;
+    text-shadow: 0 0 15px #ff55d8;
+}
+
+/* Center section */
+
+.center-area {
+    width: 450px;
+    max-width: 100%;
+}
+
+#status {
+    display: inline-block;
+    padding: 10px 30px;
+    background: #15142c;
+    border: 1px solid #ff55d8;
+    border-radius: 20px;
+    color: #ffdd58;
+    font-weight: bold;
+    box-shadow: 0 0 12px #ff55d855;
+}
+
+.instructions {
+    color: #9caac5;
+    font-size: 13px;
+    margin: 15px 0;
+}
+
+/* Tic Tac Toe board */
+
+.board-frame {
+    display: inline-block;
+    padding: 14px;
+    border: 3px solid #16d9ff;
+    border-radius: 14px;
+    background: #102044;
+    box-shadow:
+        0 0 12px #16d9ff,
+        0 0 28px #16d9ff55;
+}
+
+#board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    grid-template-rows: repeat(3, 100px);
+    gap: 10px;
+}
+
+.cell {
+    width: 100px;
+    height: 100px;
+    background: #081428;
+    border: 2px solid #174a86;
+    border-radius: 10px;
+    color: white;
+    font-size: 65px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.cell:hover:not(:disabled) {
+    border-color: #73eaff;
+    box-shadow: 0 0 12px #20d9ff66;
+    background: #122445;
+}
+
+.cell.x {
+    color: #20d9ff;
+    text-shadow: 0 0 15px #20d9ff;
+}
+
+.cell.o {
+    color: #ff55d8;
+    text-shadow: 0 0 15px #ff55d8;
+}
+
+.cell:disabled {
+    cursor: default;
+}
+
+/* Piece animation */
+
+.cell.pop {
+    animation: popIn 0.2s ease-out;
+}
+
+@keyframes popIn {
+    from {
+        transform: scale(0.75);
+        opacity: 0.3;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Winning squares */
+
+.cell.winning {
+    border-color: #ffdd58;
+    animation: winningGlow 0.8s infinite alternate;
+}
+
+@keyframes winningGlow {
+    from {
+        box-shadow: 0 0 6px #ffdd58;
+    }
+
+    to {
+        box-shadow: 0 0 22px #ffdd58;
+    }
+}
+
+/* Buttons */
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.controls button {
+    background: #111b32;
+    color: white;
+    padding: 12px 25px;
+    font-size: 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#reset {
+    border: 2px solid #20d9ff;
+    box-shadow: 0 0 10px #20d9ff55;
+}
+
+#leave {
+    border: 2px solid #ff55d8;
+    box-shadow: 0 0 10px #ff55d855;
+}
+
+.controls button:hover {
+    background: #293957;
+}
+
+@media (max-width: 850px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    nav a {
+        margin: 0;
+    }
+
+    .game-area {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .center-area {
+        order: -1;
+        width: 100%;
+    }
+
+    #board {
+        grid-template-columns: repeat(3, 80px);
+        grid-template-rows: repeat(3, 80px);
+        gap: 8px;
+    }
+
+    .cell {
+        width: 80px;
+        height: 80px;
+        font-size: 50px;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+}

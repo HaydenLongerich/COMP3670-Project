@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { socket } from './socket';
 import type { ChatMessage } from '@group22/shared';
 
@@ -14,6 +14,16 @@ export default function RoomHistory({ roomId }: { roomId: string }) {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
+  const historyRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const history = historyRef.current;
+
+    if (history) {
+      history.scrollTop = history.scrollHeight;
+    }
+  }, [messages]);
 
   async function handleSend(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -27,6 +37,7 @@ export default function RoomHistory({ roomId }: { roomId: string }) {
       return;
     }
 
+    inputRef.current?.focus();
     setSending(true);
     setSendError('');
 
@@ -100,30 +111,32 @@ export default function RoomHistory({ roomId }: { roomId: string }) {
   if (error) return <p>{error}</p>;
   if (messages === null) return <p>Loading messages…</p>;
   return (
-    <>
-      {messages.length === 0 ? (
-        <p>No messages yet.</p>
-      ) : (
-        <ul>
-          {messages.map((message) => (
-            <li key={message.id}>
-              <strong>{message.sender.username}</strong> {message.body}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <form onSubmit={handleSend}>
+    <section className="chat-panel" aria-label="Room chat">
+      <div className="chat-history" ref={historyRef}>
+        {messages.length === 0 ? (
+          <p>No messages yet.</p>
+        ) : (
+          <ul>
+            {messages.map((message) => (
+              <li key={message.id}>
+                <strong>{message.sender.username}</strong> {message.body}
+                <time className="chat-timestamp" dateTime={message.sentAt}>{new Date(message.sentAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</time>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <form onSubmit={handleSend} className="chat-composer">
         <label>
           Message
-          <input value={draft} onChange={(event) => setDraft(event.target.value)} disabled={sending} />
+          <input value={draft} onChange={(event) => setDraft(event.target.value)} readOnly={sending} ref={inputRef} />
         </label>
         <button type="submit" disabled={sending || draft.trim() === ''}>
           {sending ? 'Sending…' : 'Send'}
         </button>
         {sendError && <p role="alert">{sendError}</p>}
       </form>
-    </>
+    </section>
   );
 
 }
