@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import type { ChatMessage } from '@group22/shared';
 
 type Room = {
   id: string;
   name: string | null;
+  latestMessage: ChatMessage | null;
 };
 
 export default function Rooms() {
@@ -61,7 +63,7 @@ export default function Rooms() {
         return;
       }
 
-      setRooms((current) => [...(current ?? []), { id: data.id, name }]);
+      setRooms((current) => [...(current ?? []), { id: data.id, name, latestMessage: null }]);
       setRoomName('');
       setMemberInput('');
     } catch {
@@ -72,15 +74,15 @@ export default function Rooms() {
   }
 
   return (
-    <section>
+    <section className="chat-inbox">
       <h2>Your rooms</h2>
-      <form onSubmit={handleCreateRoom}>
+      <form onSubmit={handleCreateRoom} className="chat-create-room">
         <label>
           Room name
           <input value={roomName} onChange={(event) => setRoomName(event.target.value)} />
         </label>
         <label>
-          Member IDs (optional, comma-separated)
+          Member IDs (optional)
           <input
             value={memberInput}
             onChange={(event) => setMemberInput(event.target.value)}
@@ -99,14 +101,27 @@ export default function Rooms() {
       ) : rooms.length === 0 ? (
         <p>You haven’t joined a room yet.</p>
       ) : (
-        <ul>
-          {rooms.map((room) => (
-            <li key={room.id}>
-              <Link to={`/chats/${room.id}`}>
-                {room.name ?? 'Unnamed room'} (#{room.id})
-              </Link>
-            </li>
-          ))}
+        <ul className="chat-room-list">
+          {[...rooms]
+            .sort((a, b) => {
+              const aTime = a.latestMessage ? Date.parse(a.latestMessage.sentAt) : 0;
+              const bTime = b.latestMessage ? Date.parse(b.latestMessage.sentAt) : 0;
+
+              return bTime - aTime;
+            })
+            .map((room) => (
+              <li key={room.id}>
+                <Link className="chat-room-row" to={`/chats/${room.id}`}>
+                  <strong>{room.name ?? 'Unnamed room'}</strong>
+                  <span className="chat-room-preview">
+                    {room.latestMessage
+                      ? `${room.latestMessage.sender.username}: ${room.latestMessage.body}`
+                      : 'No messages yet'}
+                  </span>
+                </Link>
+              </li>
+            ))
+          }
         </ul>
       )}
     </section>

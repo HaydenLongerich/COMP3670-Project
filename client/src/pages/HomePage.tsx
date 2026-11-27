@@ -1,8 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router';
 import { socket } from '../socket';
+import { GAMES, pointsLabel, type GameInfo } from '../games/catalog';
 
-// Home: log in / create account, plus the live-connection status check.
+// Home: the series lobby from the neon "Main menu" design (pick a game, see its
+// points, start it), plus the login box and live-connection status underneath.
+// The series scores and Next Game are visual only for now.
 export default function HomePage({ loginPanel }: { loginPanel: ReactNode }) {
+  const navigate = useNavigate();
+  const [selected, setSelected] = useState<GameInfo | null>(null);
   const [connected, setConnected] = useState(socket.connected);
   const [transport, setTransport] = useState('-');
   const [rttMs, setRttMs] = useState<number | null>(null);
@@ -46,7 +52,67 @@ export default function HomePage({ loginPanel }: { loginPanel: ReactNode }) {
       <h1>
         GAME <span>LOUNGE</span>
       </h1>
-      <p className="muted">Chat with friends and play mini games together.</p>
+      <p className="subtitle">Choose a game and challenge your opponent.</p>
+
+      <div className="game-layout lobby">
+        <div className="game-panel">
+          <p className="panel-label">GAME AREA</p>
+
+          <h2>{selected ? selected.name : 'Choose a Game'}</h2>
+
+          <p className="game-description">
+            {selected ? selected.description : 'Pick a game below to begin.'}
+          </p>
+
+          <div className="game-picker">
+            {GAMES.map((game) => (
+              <button
+                key={game.path}
+                type="button"
+                className={selected?.path === game.path ? 'selected' : undefined}
+                onClick={() => setSelected(game)}
+              >
+                {game.name}
+              </button>
+            ))}
+          </div>
+
+          <div className="points-label">{selected && pointsLabel(selected.points)}</div>
+
+          <button
+            type="button"
+            className="start-game"
+            disabled={!selected}
+            onClick={() => selected && navigate(selected.path)}
+          >
+            Start Game
+          </button>
+        </div>
+
+        <div className="score-area">
+          <div className="player-card player-one">
+            <p>PLAYER 1</p>
+            <h2>Player 1</h2>
+            <div className="score">0</div>
+            <span>Series Points</span>
+          </div>
+
+          <div className="player-card player-two">
+            <p>PLAYER 2</p>
+            <h2>Player 2</h2>
+            <div className="score">0</div>
+            <span>Series Points</span>
+          </div>
+
+          <button type="button" className="next-btn">
+            Next Game
+          </button>
+        </div>
+      </div>
+
+      <div className="bottom-info">
+        <p>Select any game to start your series.</p>
+      </div>
 
       <div className="card home">
         {loginPanel}

@@ -6,6 +6,7 @@ import LoungeLayout from './layout/LoungeLayout';
 import HomePage from './pages/HomePage';
 import GamesPage from './pages/GamesPage';
 import PlaceholderPage from './pages/PlaceholderPage';
+import ProfilePage from './pages/ProfilePage';
 import TicTacToe from './games/TicTacToe';
 import Connect4 from './games/Connect4';
 import Hangman from './games/Hangman';
@@ -37,7 +38,7 @@ export default function App() {
               <Route path="play/:code" element={<TablePage />} />
             </Route>
             <Route path="friends" element={<PlaceholderPage title="YOUR" accent="FRIENDS" />} />
-            <Route path="profile" element={<PlaceholderPage title="YOUR" accent="PROFILE" />} />
+            <Route path="profile" element={<ProfilePage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
@@ -53,9 +54,11 @@ function ChatPage() {
 
   return (
     <section>
-      <Link to="/chats">Back to chats</Link>
-      <h2>Room #{roomId}</h2>
-      <RoomHistory key={roomId} roomId={roomId} />
+      <div className="chat-room-heading">
+        <Link to="/chats" className="chat-back"> ← Back to chats  </Link>
+        <h2>Room #{roomId}</h2>
+        <RoomHistory key={roomId} roomId={roomId} />
+      </div>
     </section>
   );
 }
