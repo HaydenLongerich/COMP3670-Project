@@ -311,11 +311,11 @@
     opacity: 0.6;
   }
 
-  .game-area {
+  .table-game {
     margin: 25px auto;
   }
 
-  .game-area.over {
+  .table-game.over {
     opacity: 0.9;
   }
 

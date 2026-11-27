@@ -1,28 +1,18 @@
 /* Live Hangman extras on top of Hayden's mockup styles (games/Hangman.css). */
 
 .play .hangman.live {
-  .game-container {
-    flex-wrap: wrap;
-  }
-
-  .drawing {
-    width: 240px;
-    align-self: center;
-  }
+  container-type: inline-size;
 
   /* Undo the general .play button look for the letter keys. */
-  .letter {
+  .key {
     margin: 0;
     padding: 0;
   }
 
-  #word span {
-    display: inline-block;
-    min-width: 0.8em;
-  }
-
-  #word .missed {
+  .letter-box.missed {
     color: #ff6262;
+    border-bottom-color: #ff6262;
+    text-shadow: none;
   }
 
   #status.done {
@@ -98,5 +88,31 @@
   .race .small {
     margin: 4px 0 0;
     font-size: 13px;
+  }
+}
+
+/* Narrow (phones): name and count on one line, the progress bar under them. */
+@container (max-width: 560px) {
+  .play .hangman.live {
+    .lane {
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        'who count'
+        'track track';
+      row-gap: 4px;
+    }
+
+    .lane .who {
+      grid-area: who;
+    }
+
+    .lane .count {
+      grid-area: count;
+      font-size: 13px;
+    }
+
+    .lane .track {
+      grid-area: track;
+    }
   }
 }

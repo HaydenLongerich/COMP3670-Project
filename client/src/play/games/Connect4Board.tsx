@@ -29,13 +29,22 @@ export default function Connect4Board({ view, table, over, winner, send }: Board
     tone = `${color(them)}-turn`;
   }
 
-  // Red on the left, yellow on the right, like the mockup.
+  // Where your disc would land in the column you're pointing at: the lowest empty row.
+  const landing = (c: number) => {
+    for (let r = view.grid.length - 1; r >= 0; r--) if (view.grid[r][c] === null) return r;
+    return -1;
+  };
+  const previewRow = yourTurn && hoverCol !== null ? landing(hoverCol) : -1;
+
+  // Red on the left (pink card), yellow on the right (blue card), like the mockup.
   const redSeat = view.red;
   const yellowSeat: Seat = redSeat === 0 ? 1 : 0;
   const card = (seat: Seat) => (
-    <div className={`player ${color(seat)}-player ${!over && view.turn === seat ? 'to-move' : ''}`}>
-      <div className={`piece ${color(seat)}`}></div>
-      <h2>{name(seat)}</h2>
+    <div
+      className={`player-card ${color(seat)}-card ${!over && view.turn === seat ? 'to-move' : ''}`}
+    >
+      <div className={`player-piece ${color(seat)}`}></div>
+      <h3 title={name(seat)}>{name(seat)}</h3>
       <p>
         {color(seat) === 'red' ? 'Red' : 'Yellow'}
         {seat === you ? ' (you)' : ''}
@@ -45,36 +54,41 @@ export default function Connect4Board({ view, table, over, winner, send }: Board
 
   return (
     <div className="c4 live">
-      <div className="game-container">
+      <div className="game-area">
         {card(redSeat)}
 
-        <div className="game">
-          <h3 id="status" className={tone}>
+        <div className="center-area">
+          <div id="status" className={tone}>
             {status}
-          </h3>
-          <div id="board" onMouseLeave={() => setHoverCol(null)}>
-            {view.grid.map((row, r) =>
-              row.map((cell, c) => {
-                const classes = [
-                  'cell',
-                  cell === null ? '' : color(cell),
-                  onWinLine(r, c) ? 'winner' : '',
-                  view.last?.row === r && view.last.col === c ? 'last' : '',
-                  yourTurn && hoverCol === c ? 'hover-col' : '',
-                ];
-                return (
-                  <button
-                    key={`${r}-${c}`}
-                    type="button"
-                    className={classes.join(' ')}
-                    aria-label={`Drop in column ${c + 1}`}
-                    disabled={!yourTurn}
-                    onMouseEnter={() => setHoverCol(c)}
-                    onClick={() => send({ column: c })}
-                  />
-                );
-              }),
-            )}
+          </div>
+          <p className="instructions">Connect four pieces in a row to win!</p>
+          <div className="board-frame">
+            <div id="board" onMouseLeave={() => setHoverCol(null)}>
+              {view.grid.map((row, r) =>
+                row.map((cell, c) => {
+                  const last = view.last?.row === r && view.last.col === c;
+                  const classes = [
+                    'cell',
+                    cell === null ? '' : `${color(cell)}-piece`,
+                    onWinLine(r, c) ? 'winning' : '',
+                    last ? 'last drop' : '',
+                    yourTurn && hoverCol === c ? 'selected' : '',
+                    r === previewRow && c === hoverCol ? `preview-${color(you)}` : '',
+                  ];
+                  return (
+                    <button
+                      key={`${r}-${c}`}
+                      type="button"
+                      className={classes.join(' ')}
+                      aria-label={`Drop in column ${c + 1}`}
+                      disabled={!yourTurn}
+                      onMouseEnter={() => setHoverCol(c)}
+                      onClick={() => send({ column: c })}
+                    />
+                  );
+                }),
+              )}
+            </div>
           </div>
         </div>
 

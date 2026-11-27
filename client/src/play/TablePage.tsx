@@ -188,7 +188,7 @@ function GameArea({ table, onMove }: { table: TableView; onMove: (move: GameMove
   if (!game || !isPlayable(game.game)) return null;
   const info = TABLE_GAMES[game.game];
   return (
-    <section className={`game-area ${game.over ? 'over' : ''}`}>
+    <section className={`table-game ${game.over ? 'over' : ''}`}>
       <h2>
         {info.name}
         {game.over ? ' · final position' : ` · winner gets +${info.points}`}

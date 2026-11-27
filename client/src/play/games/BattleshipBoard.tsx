@@ -57,25 +57,27 @@ function Sea({ id, label, squares, canClick, onClick, onHover }: SeaProps) {
           <span key={name}>{name}</span>
         ))}
       </div>
-      <div id={id} className="board" onMouseLeave={() => onHover?.(null)}>
-        {Array.from({ length: BATTLESHIP_SIZE * BATTLESHIP_SIZE }, (_, i) => {
-          const row = Math.floor(i / BATTLESHIP_SIZE);
-          const col = i % BATTLESHIP_SIZE;
-          const square = squares.get(keyOf(row, col));
-          return (
-            <button
-              key={i}
-              type="button"
-              className={['cell', ...(square?.classes ?? [])].join(' ')}
-              aria-label={`${label} ${squareName(row, col)}`}
-              disabled={!canClick(row, col)}
-              onClick={() => onClick(row, col)}
-              onMouseEnter={() => onHover?.([row, col])}
-            >
-              {square?.mark ?? ''}
-            </button>
-          );
-        })}
+      <div className="board-frame">
+        <div id={id} className="board" onMouseLeave={() => onHover?.(null)}>
+          {Array.from({ length: BATTLESHIP_SIZE * BATTLESHIP_SIZE }, (_, i) => {
+            const row = Math.floor(i / BATTLESHIP_SIZE);
+            const col = i % BATTLESHIP_SIZE;
+            const square = squares.get(keyOf(row, col));
+            return (
+              <button
+                key={i}
+                type="button"
+                className={['cell', ...(square?.classes ?? [])].join(' ')}
+                aria-label={`${label} ${squareName(row, col)}`}
+                disabled={!canClick(row, col)}
+                onClick={() => onClick(row, col)}
+                onMouseEnter={() => onHover?.([row, col])}
+              >
+                {square?.mark ?? ''}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -204,19 +206,24 @@ export default function BattleshipBoard({
     turnLine = myTurn ? 'Your Turn - Select a target' : `${name(them)} is aiming...`;
   }
 
+  const yourBoardActive = !over && view.phase === 'battle' && !myTurn;
+  const theirBoardWaiting = view.phase === 'placing' && !over;
+
   return (
     <div className="battleship live">
-      <h3 id="status" className={tone}>
+      <div id="status" className={tone}>
         {status}
-      </h3>
+      </div>
       <p className={`turn ${myTurn || placing ? 'you' : ''}`}>{turnLine}</p>
 
-      <div className="game-container">
-        <div className={`panel ${!over && view.phase === 'battle' && !myTurn ? 'active' : ''}`}>
-          <h2>Your Fleet</h2>
-          <p>
-            Ships remaining: <span id="playerShips">{view.mine.shipsLeft}</span>
-          </p>
+      <div className="game-area">
+        <div className={`fleet-panel player-panel ${yourBoardActive ? 'active' : ''}`}>
+          <div className="panel-heading">
+            <h2>YOUR FLEET</h2>
+            <p>
+              Ships Remaining: <span id="playerShips">{view.mine.shipsLeft}</span>
+            </p>
+          </div>
           <Sea
             id="playerBoard"
             label="Your sea"
@@ -228,22 +235,24 @@ export default function BattleshipBoard({
         </div>
 
         <div
-          className={`panel ${myTurn ? 'active' : ''} ${view.phase === 'placing' && !over ? 'waiting' : ''}`}
+          className={`fleet-panel enemy-panel ${myTurn ? 'active' : ''} ${theirBoardWaiting ? 'waiting' : ''}`}
         >
-          <h2>Enemy Fleet</h2>
-          <p>
-            {view.phase === 'placing' && !over ? (
-              view.theirs.ready ? (
-                <>{name(them)} is ready</>
+          <div className="panel-heading">
+            <h2>ENEMY FLEET</h2>
+            <p>
+              {theirBoardWaiting ? (
+                view.theirs.ready ? (
+                  <>{name(them)} is ready</>
+                ) : (
+                  <>{name(them)} is placing their ships...</>
+                )
               ) : (
-                <>{name(them)} is placing their ships...</>
-              )
-            ) : (
-              <>
-                Ships remaining: <span id="enemyShips">{view.theirs.shipsLeft}</span>
-              </>
-            )}
-          </p>
+                <>
+                  Ships Remaining: <span id="enemyShips">{view.theirs.shipsLeft}</span>
+                </>
+              )}
+            </p>
+          </div>
           <Sea
             id="enemyBoard"
             label="Enemy sea"
@@ -255,46 +264,57 @@ export default function BattleshipBoard({
       </div>
 
       <div className="legend">
-        <span className="ship-label">■ Ship</span>
-        <span className="hit-label">✕ Hit</span>
-        <span className="miss-label">● Miss</span>
+        <span>
+          <i className="legend-ship"></i> Ship
+        </span>
+        <span>
+          <i className="legend-hit"></i> Hit
+        </span>
+        <span>
+          <i className="legend-miss"></i> Miss
+        </span>
       </div>
 
       {placing && (
-        <div className="controls">
-          <button type="button" id="rotate" onClick={() => setHorizontal((h) => !h)}>
-            Rotate Ship
-          </button>
-          <button
-            type="button"
-            id="random"
-            onClick={() => {
-              setPlaced(randomFleet());
-              setNote(null);
-            }}
-          >
-            Random Placement
-          </button>
-          <button
-            type="button"
-            id="clear"
-            disabled={placed.length === 0}
-            onClick={() => {
-              setPlaced([]);
-              setNote(null);
-            }}
-          >
-            Clear Ships
-          </button>
-          <button
-            type="button"
-            id="start"
-            disabled={nextShip !== null}
-            onClick={() => send({ type: 'place', ships: placed })}
-          >
-            Start Battle
-          </button>
-        </div>
+        <>
+          <div className="controls">
+            <button type="button" id="rotate" onClick={() => setHorizontal((h) => !h)}>
+              Rotate Ship
+            </button>
+            <button
+              type="button"
+              id="random"
+              onClick={() => {
+                setPlaced(randomFleet());
+                setNote(null);
+              }}
+            >
+              Random Placement
+            </button>
+            <button
+              type="button"
+              id="clear"
+              disabled={placed.length === 0}
+              onClick={() => {
+                setPlaced([]);
+                setNote(null);
+              }}
+            >
+              Clear Ships
+            </button>
+            <button
+              type="button"
+              id="start"
+              disabled={nextShip !== null}
+              onClick={() => send({ type: 'place', ships: placed })}
+            >
+              Start Battle
+            </button>
+          </div>
+          <p className="instructions">
+            Place your ships on the left board, then attack the enemy board on the right.
+          </p>
+        </>
       )}
     </div>
   );

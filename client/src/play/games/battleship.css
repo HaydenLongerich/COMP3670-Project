@@ -2,8 +2,7 @@
 
 .play .battleship.live {
   #status {
-    margin: 10px 0 4px;
-    min-height: 1.3em;
+    margin-bottom: 8px;
   }
 
   #status.miss {
@@ -26,56 +25,54 @@
   }
 
   .turn.you {
-    color: #efc078;
+    color: #ffdd58;
     font-weight: bold;
   }
 
-  .panel {
+  .fleet-panel {
     transition:
       border-color 0.3s,
       box-shadow 0.3s;
   }
 
   /* The board that is being fired at right now. */
-  .panel.active {
-    border-color: #efc078;
-    box-shadow: 0 0 22px #efc07855;
+  .fleet-panel.active {
+    border-color: #ffdd58;
+    box-shadow: 0 0 24px #ffdd5866;
   }
 
-  .panel.waiting .board {
+  .fleet-panel.waiting .board {
     opacity: 0.5;
   }
 
-  .panel h2 {
-    margin: 0 0 6px;
-  }
-
-  .panel p {
-    margin: 0 0 12px;
-  }
-
-  /* Coordinates: A-J down the side, 1-10 across the top (like "C7" in the messages). */
+  /* Coordinates: A-J down the side, 1-10 across the top (like "C7" in the messages). The
+     labels sit outside the board frame, so they are padded by its padding + border (12px). */
   .sea {
     display: grid;
     grid-template-columns: 16px auto;
     grid-template-rows: 16px auto;
     gap: 4px;
+    margin-top: 14px;
+  }
+
+  .sea .board-frame {
+    margin-top: 0;
   }
 
   .sea .cols {
     grid-column: 2;
     display: grid;
-    grid-template-columns: repeat(10, 34px);
+    grid-template-columns: repeat(10, 32px);
     gap: 3px;
-    padding: 0 10px;
+    padding: 0 12px;
   }
 
   .sea .rows {
     grid-row: 2;
     display: grid;
-    grid-template-rows: repeat(10, 34px);
+    grid-template-rows: repeat(10, 32px);
     gap: 3px;
-    padding: 10px 0;
+    padding: 12px 0;
   }
 
   .sea .cols span,
@@ -87,18 +84,20 @@
     font-size: 12px;
   }
 
-  /* Undo the general .play button look for the squares. */
+  /* Undo the general .play button look for the squares and the buttons. */
   .cell {
     margin: 0;
     padding: 0;
     font-size: 18px;
     line-height: 1;
-    color: white;
+  }
+
+  .controls button {
+    margin: 0;
   }
 
   .cell:hover:not(:disabled) {
-    background: #286b92;
-    border-color: #efc078;
+    border-color: #ffdd58;
   }
 
   .cell:disabled {
@@ -131,7 +130,24 @@
 
   /* The latest shot. */
   .cell.last {
-    outline: 2px solid #efc078;
+    outline: 2px solid #ffdd58;
     outline-offset: 1px;
+  }
+}
+
+/* Hayden's mockup shrinks the squares to 26px on very small screens; keep the labels lined up. */
+@media (max-width: 420px) {
+  .play .battleship.live {
+    .sea .cols {
+      grid-template-columns: repeat(10, 26px);
+      gap: 2px;
+      padding: 0 8px;
+    }
+
+    .sea .rows {
+      grid-template-rows: repeat(10, 26px);
+      gap: 2px;
+      padding: 8px 0;
+    }
   }
 }
