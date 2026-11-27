@@ -1,7 +1,5 @@
-import { useEffect, useState } from 'react';
-import type { ConnectionInfo } from '@group22/shared';
-import { socket } from '../socket';
 import { useRequestLog } from './api';
+import { useConnectionInfo } from './connection';
 import { useRtt } from './rtt';
 
 const ms = (value: number | null) => (value === null ? '-' : `${value.toFixed(1)} ms`);
@@ -10,27 +8,7 @@ const ms = (value: number | null) => (value === null ? '-' : `${value.toFixed(1)
 export default function ConnectionPanel() {
   const rtt = useRtt();
   const requests = useRequestLog();
-  const [info, setInfo] = useState<ConnectionInfo | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    const load = () => {
-      if (!socket.connected) return;
-      socket.emit('net:info', (next) => {
-        if (active) setInfo(next);
-      });
-    };
-    // Ask again now and then: after the polling -> WebSocket upgrade, or a reconnect,
-    // the connection (and so the 4-tuple) is a new one.
-    const timer = setInterval(load, 5000);
-    socket.on('connect', load);
-    load();
-    return () => {
-      active = false;
-      clearInterval(timer);
-      socket.off('connect', load);
-    };
-  }, []);
+  const info = useConnectionInfo();
 
   return (
     <section className="card net">
