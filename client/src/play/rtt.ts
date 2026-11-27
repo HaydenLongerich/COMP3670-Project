@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { socket } from '../socket';
 
-// Round-trip time, estimated the way TCP does it (Lecture 4):
+// Round-trip time, estimated the way TCP does it (Lect4 slides 33-34):
 //   EstimatedRTT = (1 - α) · EstimatedRTT + α · SampleRTT      α = 0.125
 //   DevRTT       = (1 - β) · DevRTT + β · |SampleRTT - EstimatedRTT|   β = 0.25
 //   TimeoutInterval = EstimatedRTT + 4 · DevRTT

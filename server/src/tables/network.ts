@@ -9,7 +9,7 @@ const isPrivate = (ip: string) =>
 
 /**
  * This machine's LAN IPv4 addresses, home-network ones (192.168.x.x, 10.x.x.x,
- * 172.16-31.x.x) first (Lecture 5). Another device on the same Wi-Fi reaches the
+ * 172.16-31.x.x) first (Lect5 slide 33). Another device on the same Wi-Fi reaches the
  * server at one of these; "localhost" only ever means "this same computer".
  */
 export function lanAddresses(): string[] {
@@ -37,7 +37,7 @@ function tcpConnection(socket: AppSocket): TcpSocket {
 /**
  * Both ends of this player's connection as the server sees it: the 4-tuple
  * (client IP, client port, server IP, server port) that TCP uses to tell connections
- * apart (Lecture 4, demultiplexing).
+ * apart (TCP demux, Lect4 slides 17-18).
  */
 export function connectionInfo(socket: AppSocket): ConnectionInfo {
   const tcp = tcpConnection(socket);

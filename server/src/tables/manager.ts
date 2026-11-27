@@ -1,5 +1,5 @@
 // Local multiplayer tables: seats, series points, proposals and timers.
-// The server is the referee (client-server, Lecture 2): every request is checked here, and
+// The server is the referee (client-server, Lect2 slide 4): every request is checked here, and
 // each player only gets their own view. No Socket.IO in this file (that's handlers.ts),
 // so it can be unit-tested with a fake clock.
 import {
@@ -24,7 +24,10 @@ import { newTableCode, normalizeTableCode } from './codes';
 import { isRecord, otherSeat, type EngineContext } from './engine';
 import { engineFor, type AnyEngine } from './registry';
 
-/** A request was refused. `status` follows HTTP (Lecture 2); the message is shown to the player. */
+/**
+ * A request was refused. `status` follows HTTP (Lect2 slide 23); the message is shown to the
+ * player.
+ */
 export class TableError extends Error {
   constructor(
     readonly status: ErrorStatus,
@@ -88,7 +91,7 @@ interface Game {
 
 interface Table {
   code: string;
-  /** Sequence number of the latest state sent out (Lecture 4). */
+  /** Sequence number of the latest state sent out (Lect4 slides 29-30). */
   seq: number;
   players: [Player | null, Player | null];
   ended: boolean;

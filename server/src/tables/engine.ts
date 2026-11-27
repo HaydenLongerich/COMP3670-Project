@@ -11,7 +11,7 @@ export interface ViewContext extends EngineContext {
   over: boolean;
 }
 
-/** Why a move was refused. The status codes follow HTTP (Lecture 2). */
+/** Why a move was refused. The status codes follow HTTP (Lect2 slide 23). */
 export interface MoveError {
   status: 400 | 403 | 409;
   error: string;
