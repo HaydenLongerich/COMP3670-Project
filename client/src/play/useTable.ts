@@ -34,8 +34,15 @@ export function useTable(code: string) {
     const join = async () => {
       const reply = await api.join(code);
       if (!active) return;
-      if (reply.ok) accept(reply.data);
-      else setError({ status: reply.status, message: reply.error });
+      if (reply.ok) {
+        accept(reply.data);
+        return;
+      }
+      // The table is gone (it closed, or the server restarted and lost it) or the seat is.
+      // Stop showing the old state as if the game were still on.
+      newestSeq = -1;
+      setView(null);
+      setError({ status: reply.status, message: reply.error });
     };
 
     const onConnect = () => {
