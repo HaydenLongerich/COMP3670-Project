@@ -10,6 +10,7 @@ import {
   type TableGame,
   type TableView,
 } from '@group22/shared';
+import { onThisComputer, useConnectionInfo } from './connection';
 import { isPlayable } from './boards';
 
 export const other = (seat: Seat): Seat => (seat === 0 ? 1 : 0);
@@ -77,7 +78,18 @@ export function Scoreboard({ table }: { table: TableView }) {
 }
 
 export function InviteCard({ table }: { table: TableView }) {
-  const link = `${window.location.origin}/play/${table.code}`;
+  const info = useConnectionInfo();
+  const here = `${window.location.origin}/play/${table.code}`;
+  // "localhost" only ever means this computer (Lect5 slides 22-23). In LAN mode (npm run lan)
+  // the page comes straight from the game server, so a phone or laptop on the same Wi-Fi can
+  // open the same port at this computer's LAN address instead. In npm run dev the page comes
+  // from Vite, which only listens on this computer, so there's no link for other devices.
+  const local = onThisComputer();
+  const lanLinks =
+    local && info && !info.viaProxy
+      ? info.lanAddresses.map((ip) => `http://${ip}:${info.serverPort}/play/${table.code}`)
+      : [];
+  const link = lanLinks[0] ?? here;
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -104,9 +116,27 @@ export function InviteCard({ table }: { table: TableView }) {
           {copied ? 'Copied!' : 'Copy link'}
         </button>
       </p>
+      {lanLinks.length > 0 && (
+        <p className="muted small">
+          That link works on phones and laptops on the same Wi-Fi as this computer.
+          {lanLinks.length > 1 && <> It might also be: {lanLinks.slice(1).join(', ')}.</>}
+        </p>
+      )}
+      {local && info?.viaProxy && (
+        <p className="muted small">
+          This link only works on this computer. To play with a phone or another laptop on your
+          Wi-Fi, stop <code>npm run dev</code> and run <code>npm run lan</code> instead.
+        </p>
+      )}
       <p className="muted small">
-        Testing on one computer? Open a private (incognito) window, log in with a second account and
-        join from there.
+        Testing on one computer? Open a private (incognito) window
+        {lanLinks.length > 0 && (
+          <>
+            {' '}
+            at <code>{here}</code>
+          </>
+        )}
+        , log in with a second account and join from there.
       </p>
     </div>
   );
