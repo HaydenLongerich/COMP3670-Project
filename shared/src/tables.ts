@@ -16,6 +16,7 @@ import type { BattleshipMove, BattleshipView } from './games/battleship';
 import type { Connect4Move, Connect4View } from './games/connect4';
 import type { HangmanMove, HangmanView } from './games/hangman';
 import type { TicTacToeMove, TicTacToeView } from './games/tictactoe';
+import type { TriviaMove, TriviaView } from './games/trivia';
 import type { GameType, PublicUser } from './models';
 
 export type TableGame = Extract<
@@ -103,6 +104,7 @@ export interface GameViewMap {
   connect4: Connect4View;
   hangman: HangmanView;
   tictactoe: TicTacToeView;
+  trivia: TriviaView;
 }
 
 /** The moves each game accepts, keyed by game. */
@@ -111,6 +113,7 @@ export interface GameMoveMap {
   connect4: Connect4Move;
   hangman: HangmanMove;
   tictactoe: TicTacToeMove;
+  trivia: TriviaMove;
 }
 
 /** Games that are implemented so far (they have a view type). */

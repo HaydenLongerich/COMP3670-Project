@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   TABLE_GAMES,
+  TRIVIA_ANSWER_MS,
+  TRIVIA_REVEAL_MS,
   type Notice,
   type PublicUser,
   type Seat,
@@ -22,7 +24,8 @@ import {
   type Clock,
   type TableOutbox,
 } from './manager';
-import type { AnyEngine } from './registry';
+import { pickQuestions } from './games/trivia';
+import { engineFor, type AnyEngine } from './registry';
 
 class FakeClock implements Clock {
   time = 1_000_000;
@@ -363,4 +366,46 @@ test('a table where everyone has been offline for 10 minutes is closed', () => {
   tables.disconnected(mimi);
   clock.advance(OFFLINE_GRACE_MS + EMPTY_TABLE_TTL_MS);
   rejects(() => tables.join(drew, code), 404);
+});
+
+test('a real Trivia game: the server clock runs it, no answer leaks early, the winner gets +5', () => {
+  const clock = new FakeClock();
+  const inbox = new Inbox();
+  const tables = new TableManager(inbox, { clock, random: () => 0.1, engines: engineFor });
+  tables.connected(ayush);
+  tables.connected(mimi);
+  tables.join(mimi, tables.host(ayush).code);
+  tables.propose(ayush, { kind: 'play', game: 'trivia' });
+  tables.respond(mimi, true);
+
+  const triviaOf = (user: PublicUser) => {
+    const game = inbox.last(user).game;
+    if (game?.game !== 'trivia') throw new Error('no trivia game');
+    return game;
+  };
+  const gameId = triviaOf(ayush).id;
+  // Same random numbers as the server, so the test knows the questions (the browsers don't).
+  for (const question of pickQuestions(() => 0.1)) {
+    assert.equal(triviaOf(mimi).view.question, question.question);
+    tables.move(ayush, { gameId, game: 'trivia', move: { choice: question.correct } });
+    assert.equal(triviaOf(mimi).view.theyAnswered, true);
+    clock.advance(TRIVIA_ANSWER_MS); // mimi lets the time run out
+    assert.equal(triviaOf(mimi).view.phase, 'reveal');
+    clock.advance(TRIVIA_REVEAL_MS); // the next question starts by itself
+  }
+
+  const end = inbox.last(ayush);
+  assert.equal(end.status, 'choosing');
+  assert.deepEqual(end.history.at(-1), { game: 'trivia', winner: 0, points: 5, reason: 'win' });
+  assert.equal(end.players[0]?.points, 5);
+  assert.deepEqual(triviaOf(mimi).view.scores, [10, 0]);
+
+  // No message sent while a question was open carried its answer or the other player's pick.
+  for (const user of [ayush, mimi]) {
+    for (const sent of inbox.states.get(user.id) ?? []) {
+      if (sent.game?.game === 'trivia' && sent.game.view.phase === 'question') {
+        assert.equal(sent.game.view.reveal, null);
+      }
+    }
+  }
 });

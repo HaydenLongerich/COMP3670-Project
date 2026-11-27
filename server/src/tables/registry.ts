@@ -4,6 +4,7 @@ import { battleship } from './games/battleship';
 import { connect4 } from './games/connect4';
 import { hangman } from './games/hangman';
 import { ticTacToe } from './games/tictactoe';
+import { trivia } from './games/trivia';
 
 type EngineFor<G extends PlayableGame> = GameEngine<unknown, GameMoveMap[G], GameViewMap[G]>;
 export type AnyEngine = GameEngine<unknown, unknown, unknown>;
@@ -14,6 +15,7 @@ const ENGINES: { [G in PlayableGame]: EngineFor<G> } = {
   connect4,
   hangman,
   tictactoe: ticTacToe,
+  trivia,
 };
 
 /** The rules for a game, or undefined if that game isn't built yet. */

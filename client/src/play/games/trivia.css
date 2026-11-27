@@ -1,0 +1,172 @@
+/* Live Trivia Royale extras on top of Hayden's mockup styles (games/TriviaRoyale.css). */
+
+.play .trivia.live {
+  container-type: inline-size;
+
+  /* Player cards on both sides of the quiz, like the mockup (see the narrow layout below). */
+  .game-container {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 550px) 1fr;
+    grid-template-areas: 'one panel two';
+    margin-top: 0;
+  }
+
+  .player-one {
+    grid-area: one;
+    justify-self: end;
+  }
+
+  .player-two {
+    grid-area: two;
+    justify-self: start;
+  }
+
+  .trivia-panel {
+    grid-area: panel;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* The general .play h2 is gold; the question and names stay white like the mockup. */
+  #question,
+  .player .name {
+    color: inherit;
+  }
+
+  .player .name {
+    font-size: 18px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .player .note {
+    min-height: 1.2em;
+    margin: 6px 0 0;
+    font-size: 14px;
+  }
+
+  .note.gold,
+  #status.gold {
+    color: #efc078;
+  }
+
+  .note.good,
+  #status.good,
+  .timer.good {
+    color: #61ce88;
+    border-color: #61ce88;
+  }
+
+  .note.bad,
+  #status.bad,
+  .timer.bad {
+    color: #ff6262;
+    border-color: #ff6262;
+  }
+
+  #time {
+    margin: 0;
+    color: inherit;
+  }
+
+  /* Undo the general .play button look for the answers. */
+  .answer {
+    display: block;
+    width: 100%;
+    margin: 0;
+  }
+
+  .answer:hover:not(:disabled) {
+    background: linear-gradient(#263b55, #142235);
+  }
+
+  .answer:disabled {
+    opacity: 1;
+  }
+
+  /* Your answer, locked in until the reveal. The others fade a little. */
+  .answer.picked {
+    border-color: #efc078;
+    box-shadow: 0 0 15px #efc07866;
+  }
+
+  #answers.locked .answer:not(.picked) {
+    opacity: 0.55;
+  }
+
+  /* At the reveal: who picked which answer, in their seat colour (blue seat 1, gold seat 2). */
+  .tags {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .tag {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    background: #0c1420;
+  }
+
+  .tag.seat0 {
+    color: #529aff;
+    border: 1px solid #529aff;
+  }
+
+  .tag.seat1 {
+    color: #efc078;
+    border: 1px solid #efc078;
+  }
+
+  .quiz-result {
+    grid-column: 1 / -1;
+    font-size: 18px;
+    color: #a5b3ca;
+  }
+
+  /* Adam's Next button: here the server moves both players on, so it only counts down. */
+  #next {
+    display: inline-block;
+    cursor: default;
+  }
+
+  #next.idle {
+    opacity: 0.3;
+  }
+}
+
+/* Not enough room for three columns (cards + quiz need about 980px): cards side by side on top. */
+@container (max-width: 980px) {
+  .play .trivia.live {
+    .game-container {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        'one two'
+        'panel panel';
+      gap: 15px;
+    }
+
+    .player {
+      width: 100%;
+      max-width: 220px;
+      box-sizing: border-box;
+      padding: 12px 15px;
+    }
+
+    .avatar {
+      display: none;
+    }
+
+    #score1,
+    #score2 {
+      font-size: 32px;
+      margin: 4px 0;
+    }
+  }
+}
