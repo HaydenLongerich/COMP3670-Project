@@ -13,7 +13,7 @@ export interface TableError {
  * Sit at table `code` and keep its state up to date.
  * - Joins (or rejoins) on load and again after every reconnect.
  * - Keeps only the newest state: a view whose seq is lower than one already shown is
- *   ignored, like TCP using sequence numbers to keep data in order (Lecture 4).
+ *   ignored, like TCP using sequence numbers to keep data in order (Lect4 slides 29-30).
  */
 export function useTable(code: string) {
   const [view, setView] = useState<TableView | null>(null);

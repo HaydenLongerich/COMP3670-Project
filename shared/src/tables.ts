@@ -3,11 +3,11 @@
 //
 // This is a small application-layer protocol on top of Socket.IO (WebSocket over TCP),
 // built the way the lectures describe protocols:
-//   - Client-server (Lecture 2): the host's server is the referee; browsers are clients.
-//   - Request/reply with status codes (Lecture 2, HTTP): every request gets a reply like
+//   - Client-server (Lect2 slide 4): the host's server is the referee; browsers are clients.
+//   - Request/reply with status codes (HTTP, Lect2 slide 23): every request gets a reply like
 //     { status: 200 } or { status: 403, error: "Not your turn" }.
-//   - Sequence numbers (Lecture 4, TCP): every state message is numbered, so a client never
-//     shows an older state after a newer one.
+//   - Sequence numbers (TCP, Lect4 slides 29-30): every state message is numbered, so a
+//     client never shows an older state after a newer one.
 //
 // Series rules come from Adam's game design doc: Tic Tac Toe 1 pt, Hangman 2, Connect 4 3,
 // Battleship 3, Trivia Royale 5. Both players must agree to start a game, replay one,
@@ -48,7 +48,9 @@ export const TABLE_GAMES: Record<TableGame, TableGameInfo> = {
   trivia: { name: 'Trivia Royale', points: 5, blurb: '10 questions, 15 seconds each.' },
 };
 
-// ---- Replies: an HTTP-style status code plus data or an error (Lecture 2) ----------------
+// ---- Replies: an HTTP-style status code plus data or an error (Lect2 slide 23) -----------
+// The slide shows a few sample codes (200, 301, 400, 404, 505); 403, 409 and 500 are
+// standard HTTP codes too.
 
 export type ErrorStatus =
   | 400 // Bad Request: the request doesn't make sense (bad move, unknown game)
@@ -187,7 +189,7 @@ export interface Endpoint {
 
 /**
  * Your connection as the server sees it. A TCP connection is identified by the 4-tuple
- * (client IP, client port, server IP, server port) (Lecture 4, demultiplexing).
+ * (client IP, client port, server IP, server port) (TCP demux, Lect4 slides 17-18).
  */
 export interface ConnectionInfo {
   client: Endpoint;
@@ -196,7 +198,7 @@ export interface ConnectionInfo {
   viaProxy: boolean;
   /** "websocket", or "polling" before the upgrade. */
   transport: string;
-  /** This server's LAN IPv4 addresses (Lecture 5), e.g. 192.168.1.23. */
+  /** This server's LAN IPv4 addresses (Lect5 slides 22-23), e.g. 192.168.1.23. */
   lanAddresses: string[];
   /** The port the game server listens on. */
   serverPort: number;

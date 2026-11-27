@@ -1,6 +1,6 @@
 // Socket.IO glue for local multiplayer tables (see manager.ts for the rules).
 //
-// Same shape as the TCP server in Lecture 3: the server listens on one port, every player
+// Same shape as the TCP server in Lect3 slides 35-38: the server listens on one port, every player
 // gets their own connection socket (io.on('connection') in socket.ts), and each request
 // read from that socket gets a reply. Here every reply carries an HTTP-style status code.
 import type { TableAck, TableReply } from '@group22/shared';

@@ -22,7 +22,7 @@ const listeners = new Set<() => void>();
 
 async function call<T>(event: string, send: () => Promise<TableReply<T>>): Promise<TableReply<T>> {
   const started = performance.now();
-  // No reply within TCP's TimeoutInterval (Lecture 4)? Say so, but keep waiting:
+  // No reply within TCP's TimeoutInterval (Lect4 slide 34)? Say so, but keep waiting:
   // Socket.IO runs over TCP, so the request isn't lost, just slow.
   const slow = setTimeout(
     () => toast(`Still waiting for the server to answer ${event}...`, 'bad'),
