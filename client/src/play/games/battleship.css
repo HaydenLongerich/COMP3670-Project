@@ -6,26 +6,26 @@
   }
 
   #status.miss {
-    color: #a5d1e6;
+    color: #1c8ec4;
   }
 
   #status.hit,
   #status.lose {
-    color: #fa8183;
+    color: #d8090c;
   }
 
   #status.win {
-    color: #9dbea1;
+    color: #1cc430;
   }
 
   .turn {
-    color: #c2adba;
+    color: #816175;
     margin: 0 0 20px;
     min-height: 1.2em;
   }
 
   .turn.you {
-    color: #fadf7e;
+    color: #a78406;
     font-weight: bold;
   }
 
@@ -39,8 +39,8 @@
   .fleet-panel.active {
     border-color: #fadf7e;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .fleet-panel.waiting .board {
@@ -82,7 +82,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #917486;
+    color: #c5b2be;
     font-size: 12px;
   }
 
@@ -110,17 +110,17 @@
 
   /* Where the ship you're placing would go: green if it fits, red if not. */
   .cell.preview {
-    background: #36603b;
+    background: #d2f0d6;
     border-color: #9dbea1;
   }
 
   .cell.preview.bad {
-    background: #5c3232;
+    background: #f1d4d4;
     border-color: #fa8183;
   }
 
   .cell.sunk {
-    background: linear-gradient(#583030, #2e1919);
+    background: linear-gradient(#f1d6d6, #f8eaea);
     border-color: #fa8183;
     animation: none;
   }

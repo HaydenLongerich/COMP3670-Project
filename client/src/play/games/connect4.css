@@ -31,24 +31,24 @@
 
   /* Not your turn: empty holes don't light up (discs keep their own border). */
   .cell:disabled:hover:not(.red-piece, .yellow-piece) {
-    border-color: #61345c;
+    border-color: #f0d2ed;
   }
 
   /* The disc that was just dropped. */
   .cell.last {
-    outline: 3px solid #ffffffaa;
+    outline: 3px solid #3b2235aa;
     outline-offset: 1px;
   }
 
   #status.red-turn {
-    color: #fa8587;
+    color: #d8090c;
   }
 
   #status.yellow-turn {
-    color: #fadf7e;
+    color: #a78406;
   }
 
   #status.done {
-    color: #9dbea1;
+    color: #1cc430;
   }
 }

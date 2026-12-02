@@ -95,9 +95,9 @@ export default function FriendsPage() {
   }
 
   return (
-    <div className="play friends-page">
+    <div className="page play friends-page">
       <h1>
-        YOUR <span>FRIENDS</span>
+        Your <span>friends</span>
       </h1>
       <p className="muted">
         Add friends by their username. Once they accept, you can see when they're online and what

@@ -1,7 +1,40 @@
-/* Game Lounge: layout from Adam's GameDesign "Main menu", in a muted graphite palette
-   (iris, blush, sand, sage, coral, lilac, mist) that matches the page backgrounds.
-   Shared page frame: header, nav, sidebar, page titles, plus Home / Profile / Games styles.
-   Each game's own styles live next to it in src/games/, scoped to that page. */
+/* Game Lounge, light edition.
+   Bright white pages, lots of air, a pastel sunset "sky" hero, big serif headlines, two-tone
+   section titles and soft rounded cards. Palette: Bright Peony #FF69EB, Pink Carnation #FF86C8,
+   Cotton Candy #FFA3A5, Light Caramel #FFBF81, Mustard #FFDC5E. The palette is used as-is for
+   fills, tints and glows; the "-ink" shades are deeper versions for text on white.
+   Each game's board styles live in src/games/ and src/play/games/. */
+
+:root {
+  --peony: #ff69eb;
+  --carnation: #ff86c8;
+  --cotton-candy: #ffa3a5;
+  --caramel: #ffbf81;
+  --mustard: #ffdc5e;
+  --peony-ink: #c4129f;
+  --carnation-ink: #c2337f;
+  --caramel-ink: #a75807;
+  --mustard-ink: #8a6a00;
+  --sunset: linear-gradient(
+    90deg,
+    var(--peony),
+    var(--carnation),
+    var(--cotton-candy),
+    var(--caramel),
+    var(--mustard)
+  );
+
+  --bg: #ffffff;
+  --bg-soft: #fbf8fa;
+  --line: #efe7ec;
+  --line-strong: #e2d5de;
+  --ink: #1f1720;
+  --ink-2: #5e5160;
+  --ink-3: #9a8c99;
+  --shadow: 0 1px 2px #5a3a5012, 0 12px 32px #5a3a5014;
+  --radius: 20px;
+  --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+}
 
 * {
   box-sizing: border-box;
@@ -10,817 +43,785 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: #130e11;
-  color: #f1ecef;
+  background: var(--bg);
+  color: var(--ink);
   font-family:
-    Inter,
-    'Segoe UI',
+    'Inter',
     system-ui,
     -apple-system,
-    Roboto,
+    'Segoe UI',
     Arial,
     sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Header */
-
-header {
-  height: 75px;
-  background: #130e11b3;
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid #ffffff12;
-  padding: 0 35px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-header h2 {
-  color: #fbcc9c;
-  font-size: 20px;
-  letter-spacing: 1px;
-  margin: 0;
-}
-
-header h2 a {
-  color: inherit;
-  text-decoration: none;
-}
-
-nav {
-  display: flex;
-  gap: 6px;
-}
-
-nav a {
-  background: transparent;
-  border: 1px solid transparent;
-  color: #b39baa;
-  padding: 9px 18px;
-  border-radius: 999px;
-  font-size: 14px;
-  text-decoration: none;
-  transition: 0.2s;
-}
-
-nav a:hover {
-  color: #f1ecef;
-  background: #ffffff0a;
-}
-
-nav a.active {
-  color: #f1ecef;
-  background: #ffffff12;
-  border-color: #ffffff1a;
-}
-
-/* Sidebar */
-
-.sidebar {
-  position: fixed;
-  top: 75px;
-  left: 0;
-  bottom: 0;
-  width: 220px;
-  background: #130e11b3;
-  backdrop-filter: blur(14px);
-  border-right: 1px solid #ffffff12;
-  padding: 30px 20px;
-  display: flex;
-  flex-direction: column;
-}
-
-.sidebar h3 {
-  color: #836779;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  margin: 0 0 18px 15px;
-}
-
-.sidebar > a,
-.sidebar-bottom button {
-  display: block;
-  width: 100%;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  padding: 15px;
-  margin-bottom: 10px;
-  color: #b39baa;
-  text-align: left;
-  font-size: 15px;
-  text-decoration: none;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.sidebar > a:hover {
-  background: #ffffff0a;
-  color: #f1ecef;
-}
-
-.sidebar > a.active {
-  background: #ffffff10;
-  color: #f1ecef;
-  box-shadow: inset 3px 0 0 #fa88ed;
-}
-
-.sidebar-bottom {
-  margin-top: auto;
-}
-
-.sidebar-bottom .end-btn {
-  text-align: center;
-  border: 1px solid #fa8ec866;
-  color: #fa8ec8;
-}
-
-.sidebar-bottom .end-btn:hover {
-  background: #402332;
-}
-
-/* Main */
-
-main {
-  margin-left: 220px;
-  padding: 35px;
-  min-height: calc(100vh - 75px);
-  text-align: center;
-}
-
-/* Page backgrounds (images in assets/backgrounds/), fixed behind everything.
-   The layout picks one per page; a live table swaps in the current game's. */
-
-.page-bg {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: #100b0e center / cover no-repeat;
-  animation: bgFadeIn 0.6s ease-out;
-}
-
-@keyframes bgFadeIn {
-  from {
-    opacity: 0;
-  }
-}
-
-.page-bg[data-bg='home'] {
-  background-image: url('./assets/backgrounds/home.svg');
-}
-.page-bg[data-bg='games'] {
-  background-image: url('./assets/backgrounds/games.svg');
-}
-.page-bg[data-bg='play'] {
-  background-image: url('./assets/backgrounds/play.svg');
-}
-.page-bg[data-bg='table'] {
-  background-image: url('./assets/backgrounds/table.svg');
-}
-.page-bg[data-bg='chat'] {
-  background-image: url('./assets/backgrounds/chat.svg');
-}
-.page-bg[data-bg='friends'] {
-  background-image: url('./assets/backgrounds/friends.svg');
-}
-.page-bg[data-bg='profile'] {
-  background-image: url('./assets/backgrounds/profile.svg');
-}
-.page-bg[data-bg='tic-tac-toe'] {
-  background-image: url('./assets/backgrounds/tic-tac-toe.svg');
-}
-.page-bg[data-bg='connect-4'] {
-  background-image: url('./assets/backgrounds/connect-4.svg');
-}
-.page-bg[data-bg='hangman'] {
-  background-image: url('./assets/backgrounds/hangman.svg');
-}
-.page-bg[data-bg='battleship'] {
-  background-image: url('./assets/backgrounds/battleship.svg');
-}
-.page-bg[data-bg='trivia-royale'] {
-  background-image: url('./assets/backgrounds/trivia-royale.svg');
+a {
+  color: var(--peony-ink);
 }
 
 h1 {
-  text-align: center;
-  font-size: 42px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  margin: 0 0 10px;
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.5px;
 }
 
 h1 span {
-  color: #fb99cd;
+  background: var(--sunset);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-.subtitle,
 .muted {
-  color: #b39baa;
+  color: var(--ink-2);
 }
 
-.subtitle {
-  text-align: center;
-  margin-bottom: 35px;
+/* The old full-screen background art doesn't fit the light look. */
+.page-bg {
+  display: none;
 }
 
-/* Plain inputs and buttons (login form, chat). :where() keeps these weaker than
-   any game page's own styles. */
+/* ---------- Top bar ---------- */
 
-:where(main) input {
-  background: #ffffff08;
-  color: #f1ecef;
-  border: 1px solid #ffffff1f;
-  border-radius: 8px;
-  padding: 12px;
-  font-size: 15px;
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 max(24px, calc((100vw - 1160px) / 2));
+  background: #ffffffd9;
+  backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid var(--line);
 }
 
-:where(main) button {
-  background: #ffffff0a;
-  color: #f1ecef;
-  border: 1px solid #ffffff24;
-  border-radius: 8px;
-  padding: 12px 20px;
-  font-size: 15px;
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-right: 22px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  text-decoration: none;
+}
+
+.wordmark-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sunset);
+}
+
+.topbar nav {
+  display: flex;
+  gap: 4px;
+}
+
+.topbar nav a {
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.topbar nav a:hover {
+  color: var(--ink);
+}
+
+.topbar nav a.active {
+  color: var(--ink);
+  background: var(--bg-soft);
+}
+
+.icon-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
   cursor: pointer;
 }
 
-:where(main) button:hover:not(:disabled) {
-  background: #ffffff14;
-  border-color: #fa88ed;
+.icon-button:hover,
+.icon-button[aria-expanded='true'] {
+  background: var(--bg-soft);
+  color: var(--ink);
 }
 
-:where(main) a {
-  color: #f97aeb;
+.bell {
+  position: relative;
 }
 
-/* Card look (Home account box, Games list, placeholder pages) */
+.bell-count {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--peony);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 17px;
+}
 
-.card {
-  background: #1d141ad9;
-  backdrop-filter: blur(10px);
-  border: 1px solid #ffffff14;
+.bell-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 290px;
+  padding: 16px;
+  background: white;
+  border: 1px solid var(--line);
   border-radius: 16px;
-  box-shadow:
-    0 1px 2px #0000004d,
-    0 10px 30px #00000040;
-  padding: 25px;
-}
-
-/* Home: series lobby (game panel + player score cards) */
-
-.game-layout {
-  display: flex;
-  justify-content: center;
-  align-items: stretch;
-  gap: 25px;
-  max-width: 1100px;
-  margin: auto;
-}
-
-.game-panel {
-  flex: 1;
-  min-height: 480px;
-  background: #1d141a;
-  border: 1px solid #f97aeb99;
-  border-radius: 20px;
-  box-shadow:
-    0 1px 2px #0000004d,
-    0 10px 30px #00000040;
-  padding: 35px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-.panel-label {
-  color: #f97aeb;
+  box-shadow: var(--shadow);
   font-size: 14px;
-  letter-spacing: 3px;
-  font-weight: bold;
-  margin-bottom: 30px;
 }
 
-.game-panel h2 {
-  font-size: 32px;
-  margin-bottom: 20px;
+.bell-panel ul {
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
 }
 
-.game-description {
-  color: #c4b1bd;
-  font-size: 16px;
-  max-width: 400px;
+.bell-panel li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.bell-panel p {
+  margin: 8px 0 12px;
+}
+
+.bell-link {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.me {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.me:hover,
+.me.active {
+  background: var(--bg-soft);
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--sunset);
+  color: white;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* Pill buttons and links */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.pill:hover {
+  transform: translateY(-1px);
+}
+
+.pill.dark {
+  background: var(--ink);
+  color: white;
+}
+
+.pill.light {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 6px 20px #5a3a5026;
+}
+
+.pill.ghost {
+  background: #ffffff80;
+  color: var(--ink);
+  border-color: #ffffffcc;
+  backdrop-filter: blur(8px);
+}
+
+.pill.outline {
+  background: white;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+/* ---------- Page layout ---------- */
+
+.content {
+  min-height: calc(100vh - 64px);
+}
+
+.page {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 56px 24px 96px;
+}
+
+.page.narrow {
+  max-width: 520px;
+}
+
+.page-head {
+  margin-bottom: 36px;
+}
+
+.page-head p {
+  max-width: 560px;
+  margin: 0;
+  font-size: 17px;
   line-height: 1.6;
 }
 
-.game-picker {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin: 10px 0 5px;
+/* Two-tone section titles: "Pick a game <span>for tonight</span>" */
+.duo {
+  margin: 0 0 10px;
+  font-size: 36px;
+  font-weight: 500;
+  letter-spacing: -1px;
+  line-height: 1.15;
 }
 
-:where(main) .game-picker button {
-  border: 1px solid #52404b;
-  color: #ddd1d8;
-  padding: 10px 16px;
+.duo span {
+  color: var(--ink-3);
+}
+
+.section {
+  margin-top: 88px;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.section-head p {
+  margin: 0;
+}
+
+.see-all {
+  color: var(--ink);
   font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-:where(main) .game-picker button.selected {
-  background: #3e213a;
-  border-color: #fb99cd;
-  color: white;
-  box-shadow:
-    0 1px 2px #0000004d,
-    0 10px 30px #00000040;
+.see-all:hover {
+  color: var(--peony-ink);
 }
 
-.points-label {
-  color: #fbcc9c;
-  font-weight: bold;
-  margin: 25px 0;
-  min-height: 1.2em;
+/* Cards */
+
+.panel,
+.card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
 }
 
-:where(main) .start-game {
-  border-radius: 10px;
-  padding: 13px 35px;
-  font-size: 16px;
-  box-shadow:
-    0 1px 2px #0000004d,
-    0 10px 30px #00000040;
-}
-
-.start-game:disabled {
-  opacity: 0.4;
-  cursor: default;
-  box-shadow: none;
-}
-
-.score-area {
-  width: 230px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.lobby .player-card {
-  flex: 1;
-  background: #1d141a;
-  border-radius: 18px;
-  padding: 25px 15px;
-  text-align: center;
-}
-
-.lobby .player-one {
-  border: 1px solid #ff69eb99;
-  box-shadow:
-    0 1px 2px #0000004d,
-    0 10px 30px #00000040;
-}
-
-.lobby .player-two {
-  border: 1px solid #ffdc5e99;
-  box-shadow:
-    0 1px 2px #0000004d,
-    0 10px 30px #00000040;
-}
-
-.lobby .player-card p {
-  color: #c4b1bd;
-  font-size: 13px;
-  letter-spacing: 2px;
-}
-
-.lobby .player-card h2 {
+.card h2,
+.panel h2 {
+  margin: 0 0 10px;
   font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
 }
 
-.lobby .player-card .score {
-  font-size: 55px;
-  font-weight: bold;
-  margin: 15px 0;
+/* Plain inputs and buttons (forms, chat). :where() keeps these weaker than any page's own. */
+
+:where(.content) input {
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font: inherit;
+  font-size: 15px;
 }
 
-.lobby .player-one .score {
-  color: #ff69eb;
+:where(.content) input:focus {
+  outline: 3px solid #ff69eb33;
+  border-color: var(--peony);
 }
 
-.lobby .player-two .score {
-  color: #ffdc5e;
+:where(.content) button {
+  background: var(--ink);
+  color: white;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.lobby .player-card span {
-  color: #c4b1bd;
-  font-size: 13px;
+:where(.content) button:hover:not(:disabled) {
+  opacity: 0.88;
 }
 
-:where(main) .next-btn {
-  border-color: #fcacf2;
-  border-radius: 10px;
-  padding: 13px;
+:where(.content) button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
-.bottom-info {
-  text-align: center;
-  margin-top: 30px;
-  color: #fbcc9c;
+/* Login box (Home when signed out, Profile, and in front of live pages) */
+
+.login-panel h2 {
+  font-family: var(--serif);
+  font-size: 34px;
+  font-weight: 400;
 }
 
-/* Home: account box (login form + connection status) */
-
-.home {
-  max-width: 520px;
-  margin: 35px auto 0;
-}
-
-.home input {
+.login-panel input {
   display: block;
   width: 100%;
   margin: 10px 0;
 }
 
-.home button {
-  margin: 8px 5px;
+.login-panel button {
+  margin: 8px 8px 0 0;
 }
 
-.status-table {
-  margin: 25px auto 0;
-  border-collapse: collapse;
-  text-align: left;
+.login-panel button[type='button'] {
+  background: white;
+  color: var(--ink);
+  border-color: var(--line-strong);
 }
 
-.status-table th {
-  color: #c4b1bd;
-  font-weight: normal;
-  padding: 4px 25px 4px 0;
-}
+/* ---------- Home: sunset sky hero ---------- */
 
-/* Profile */
-
-.profile-card {
-  max-width: 750px;
-  margin: 0 auto 25px;
+.hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 620px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 104px 24px 0;
   text-align: center;
-  padding: 30px;
-  background: #1d141a;
-  border: 1px solid #fb99cd99;
-  border-radius: 18px;
-  box-shadow:
-    0 1px 2px #0000004d,
-    0 10px 30px #00000040;
+  color: white;
+  background: linear-gradient(
+    180deg,
+    #ff69eb 0%,
+    #ff86c8 24%,
+    #ffa3a5 44%,
+    #ffbf81 62%,
+    #ffdc5e 78%,
+    #fff3cf 92%
+  );
 }
 
-.profile-card .avatar {
-  font-size: 50px;
+.hero-sun {
+  position: absolute;
+  left: 68%;
+  top: 300px;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf3 35%, #fff4c2 60%, #ffe58a00 72%);
+  filter: blur(1px);
 }
 
-.profile-card h2 {
-  font-size: 25px;
+.hero-hills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 300px;
 }
 
-.name-edit,
-.input-row {
+/* Fade the bottom of the sky into the white page. */
+.hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 200px;
+  background: linear-gradient(180deg, #ffffff00, #ffffff);
+}
+
+.hero h1 {
+  position: relative;
+  z-index: 1;
+  max-width: 820px;
+  font-size: 76px;
+  text-shadow: 0 2px 24px #b0287e40;
+}
+
+.hero p {
+  position: relative;
+  z-index: 1;
+  max-width: 520px;
+  margin: 6px 0 30px;
+  font-size: 18px;
+  line-height: 1.6;
+  text-shadow: 0 1px 12px #b0287e40;
+}
+
+.hero-actions {
+  position: relative;
+  z-index: 1;
   display: flex;
   gap: 12px;
-  margin-top: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
-.name-edit input,
-.input-row input {
-  flex: 1;
-  min-width: 0;
+.home-login {
+  max-width: 460px;
+  margin: -110px auto 0;
+  position: relative;
+  z-index: 2;
 }
 
-.stats-grid {
-  max-width: 900px;
-  margin: 0 auto 30px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+/* Continue banner */
+
+.continue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, #ffe8fb, #fff7d9);
+  border: 1px solid var(--line);
 }
 
-.stat-card {
-  background: #1d141a;
-  padding: 25px;
-  border-radius: 15px;
-  text-align: center;
-}
-
-.stat-card.cyan {
-  border: 1px solid #f97aeb99;
-}
-
-.stat-card.pink {
-  border: 1px solid #fb99cd99;
-}
-
-.stat-card.purple {
-  border: 1px solid #fcacf299;
-}
-
-.stat-card p {
-  color: #c4b1bd;
-}
-
-.stat-card h2 {
-  font-size: 35px;
-  color: #fbcc9c;
-}
-
-.profile-details {
-  max-width: 900px;
-  margin: auto;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-  text-align: left;
-}
-
-.detail-card {
-  background: #1d141a;
-  border: 1px solid #52404b;
-  border-radius: 15px;
-  padding: 25px;
-}
-
-.detail-card h2 {
-  color: #f97aeb;
-  font-size: 20px;
-  margin-top: 0;
-}
-
-.detail-card:last-child {
-  grid-column: span 2;
-}
-
-/* Games list */
+/* ---------- Game cards (Home + Play) ---------- */
 
 .game-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 20px;
-  max-width: 1000px;
-  margin: 30px auto 0;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 18px;
 }
 
 .game-card {
-  display: block;
-  color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 220px;
+  padding: 22px;
+  border: 1px solid #ffffff;
+  border-radius: var(--radius);
+  color: var(--ink);
   text-decoration: none;
-  transition: 0.2s;
-}
-
-:where(main) a.game-card {
-  color: white;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
 }
 
 .game-card:hover {
-  transform: translateY(-3px);
-  border-color: #fb99cd;
-  box-shadow:
-    0 1px 2px #0000004d,
-    0 10px 30px #00000040;
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
 }
 
 .game-card .icon {
-  font-size: 45px;
-}
-
-.game-card h2 {
-  color: #f97aeb;
-  margin: 10px 0 5px;
-}
-
-.game-card .points {
-  color: #fbcc9c;
-}
-
-/* Smaller screens (from the design) */
-
-@media (max-width: 1000px) {
-  .game-layout {
-    flex-direction: column;
-  }
-
-  .score-area {
-    width: 100%;
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-
-  .lobby .player-card {
-    min-width: 180px;
-  }
-}
-
-@media (max-width: 700px) {
-  header {
-    height: auto;
-    padding: 15px;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  nav {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-  }
-
-  nav a {
-    padding: 8px 14px;
-  }
-
-  .sidebar {
-    position: static;
-    width: 100%;
-    padding: 15px;
-  }
-
-  .sidebar > a {
-    display: inline-block;
-    width: auto;
-    padding: 10px;
-  }
-
-  .sidebar-bottom {
-    margin-top: 10px;
-  }
-
-  main {
-    margin-left: 0;
-    padding: 20px 12px;
-  }
-
-  h1 {
-    font-size: 32px;
-  }
-
-  .game-panel {
-    min-height: 350px;
-    padding: 20px;
-  }
-
-  .stats-grid,
-  .profile-details {
-    grid-template-columns: 1fr;
-  }
-
-  .detail-card:last-child {
-    grid-column: auto;
-  }
-
-  .name-edit,
-  .input-row {
-    flex-direction: column;
-  }
-}
-
-/* Chat */
-
-.chat-timestamp {
-  margin-inline-start: 0.5rem;
-  color: #c4b1bd;
-  font-size: 0.8rem;
-}
-
-.chat-panel {
-  display: flex;
-  flex-direction: column;
-  height: clamp(20rem, 60vh, 36rem);
-  border: 1px solid #52404b;
-  border-radius: 12px;
-  background: #1d141a;
-  text-align: left;
-}
-
-.chat-history {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 1rem;
-}
-
-.chat-history ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.chat-composer {
-  display: flex;
-  align-items: end;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  border-top: 1px solid #52404b;
-}
-
-.chat-composer label {
-  flex: 1;
-  min-width: 0;
-}
-
-.chat-composer input {
-  display: block;
-  width: 100%;
-}
-
-.chat-composer [role='alert'] {
-  width: 100%;
-  margin: 0;
-}
-
-.chat-room-heading {
-  text-align: left;
-  margin-bottom: 1rem;
-}
-
-.chat-room-heading h2 {
-  margin: 0.65rem 0 0;
-  font-size: 1.65rem;
-}
-
-.chat-back {
-  display: inline-block;
-  padding: 0.4rem 0.7rem;
-  border: 1px solid #52404b;
-  border-radius: 8px;
-  background: #251920;
-  font-size: 0.85rem;
-  text-decoration: none;
-}
-
-.chat-back:hover,
-.chat-back:focus-visible {
-  border-color: #f97aeb;
-  background: #33242e;
-}
-.chat-room-list {
   display: grid;
-  gap: 0.5rem;
-  max-width: 60rem;
-  margin: 1rem auto 0;
-  padding: 0;
-  list-style: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: auto;
+  border-radius: 16px;
+  background: white;
+  font-size: 28px;
+  box-shadow: 0 4px 14px #5a3a5014;
 }
 
-.chat-room-row {
+.game-card h3 {
+  margin: 18px 0 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.game-card p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.points-chip {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: white;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Play lobby: host / join / tables line up with the game shelf above them. */
+.play.lobby .lobby-actions,
+.play.lobby .tables,
+.play.lobby .banner {
+  max-width: none;
+}
+
+.play.lobby .game-grid {
+  margin-bottom: 8px;
+}
+
+/* ---------- Home: friends + rooms ---------- */
+
+.friend-row {
+  display: flex;
+  gap: 22px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.friend-chip {
   display: grid;
-  gap: 0.3rem;
-  padding: 1rem;
-  border: 1px solid #52404b;
-  border-radius: 10px;
-  background: #1d141a;
-  color: white;
-  text-align: left;
+  justify-items: center;
+  gap: 8px;
+  width: 92px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
   text-decoration: none;
+  text-align: center;
 }
 
-.chat-room-row:hover,
-.chat-room-row:focus-visible {
-  border-color: #f97aeb;
-  background: #251920;
+.friend-chip .ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(white, white) padding-box,
+    var(--sunset) border-box;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--carnation-ink);
 }
 
-.chat-room-preview {
+.friend-chip.add .ring {
+  background: var(--bg-soft);
+  border: 1px dashed var(--line-strong);
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.friend-chip .online {
+  position: absolute;
+  right: 2px;
+  bottom: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #3cc47a;
+  border: 2px solid white;
+}
+
+.friend-chip small {
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.room-card {
+  display: grid;
+  gap: 6px;
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.room-card:hover {
+  border-color: var(--carnation);
+  box-shadow: var(--shadow);
+}
+
+.room-card strong {
+  font-size: 16px;
+}
+
+.room-card span {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: #c4b1bd;
-  font-size: 0.9rem;
+  color: var(--ink-2);
+  font-size: 14px;
 }
-.chat-inbox {
-  max-width: 60rem;
-  margin-inline: auto;
+
+.empty {
+  padding: 28px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  text-align: center;
+}
+
+/* ---------- Profile ---------- */
+
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 36px;
+}
+
+.profile-hero .avatar {
+  width: 96px;
+  height: 96px;
+  font-size: 40px;
+}
+
+.profile-hero h1 {
+  margin: 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.stat {
+  padding: 22px;
+  border-radius: var(--radius);
+}
+
+.stat span {
+  display: block;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.stat strong {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--serif);
+  font-size: 44px;
+  font-weight: 400;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.status-table {
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.status-table th {
+  padding: 5px 24px 5px 0;
+  color: var(--ink-2);
+  font-weight: 400;
   text-align: left;
+}
+
+/* ---------- Chat (Drew's Rooms and RoomHistory, plus the room page) ---------- */
+
+.chat-inbox {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 56px 24px 96px;
+  text-align: left;
+}
+
+.chat-inbox > h2 {
+  margin: 0 0 26px;
+  font-family: var(--serif);
+  font-size: 56px;
+  font-weight: 400;
 }
 
 .chat-create-room {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   align-items: end;
-  gap: 0.75rem;
-  padding: 1rem;
-  border: 1px solid #52404b;
-  border-radius: 12px;
-  background: #1d141a;
+  gap: 12px;
+  padding: 20px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
 .chat-create-room label {
   display: grid;
-  gap: 0.4rem;
-  color: #ddd1d8;
-  font-size: 0.85rem;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .chat-create-room input {
@@ -831,57 +832,185 @@ h1 span {
 .chat-create-room [role='alert'] {
   grid-column: 1 / -1;
   margin: 0;
-  color: #fb9d9f;
+  color: #c2334f;
 }
 
-@media (max-width: 700px) {
-  .chat-create-room {
+.chat-room-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-room-row {
+  display: grid;
+  gap: 6px;
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+}
+
+.chat-room-row:hover,
+.chat-room-row:focus-visible {
+  border-color: var(--carnation);
+  box-shadow: var(--shadow);
+}
+
+.chat-room-preview {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.room-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.room-page-head h1 {
+  margin: 10px 0 0;
+}
+
+.chat-back {
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.chat-back:hover {
+  color: var(--ink);
+}
+
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  height: clamp(22rem, 62vh, 40rem);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+.chat-history {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 22px;
+}
+
+.chat-history ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-history li {
+  padding: 6px 0;
+  line-height: 1.5;
+}
+
+.chat-timestamp {
+  margin-inline-start: 8px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.chat-composer {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-soft);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.chat-composer label {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.chat-composer input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.chat-composer [role='alert'] {
+  width: 100%;
+  margin: 0;
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 900px) {
+  .stats,
+  .two-col {
     grid-template-columns: 1fr;
+  }
+
+  .hero h1 {
+    font-size: 52px;
   }
 }
 
-/* ---------- Sunset palette ----------
-   Bright Peony #FF69EB, Pink Carnation #FF86C8, Cotton Candy #FFA3A5,
-   Light Caramel #FFBF81, Mustard #FFDC5E. Colours across the site were moved onto
-   these by hue; the named values below are for new styles and the signature gradient. */
+@media (max-width: 640px) {
+  .topbar {
+    padding: 0 14px;
+  }
 
-:root {
-  --peony: #ff69eb;
-  --carnation: #ff86c8;
-  --cotton-candy: #ffa3a5;
-  --caramel: #ffbf81;
-  --mustard: #ffdc5e;
-  --sunset: linear-gradient(
-    90deg,
-    var(--peony),
-    var(--carnation),
-    var(--cotton-candy),
-    var(--caramel),
-    var(--mustard)
-  );
-}
+  .wordmark {
+    margin-right: 6px;
+    font-size: 0;
+  }
 
-/* Wordmark and the highlighted word in page titles use the full sunset. */
-header h2 a,
-h1 span {
-  background: var(--sunset);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+  .topbar nav a {
+    padding: 8px 9px;
+  }
 
-/* A thin sunset strip under the top bar. */
-header {
-  position: relative;
-}
+  .me-name {
+    display: none;
+  }
 
-header::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--sunset);
-  opacity: 0.85;
+  h1,
+  .chat-inbox > h2 {
+    font-size: 42px;
+  }
+
+  .hero {
+    min-height: 540px;
+    padding-top: 72px;
+  }
+
+  .hero h1 {
+    font-size: 44px;
+  }
+
+  .duo {
+    font-size: 28px;
+  }
+
+  .section {
+    margin-top: 64px;
+  }
+
+  .chat-create-room {
+    grid-template-columns: 1fr;
+  }
 }

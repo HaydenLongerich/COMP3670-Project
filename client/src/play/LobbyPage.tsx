@@ -4,6 +4,8 @@ import { TABLE_GAMES, type PublicUser, type TableSummary } from '@group22/shared
 import { socket } from '../socket';
 import { api, toastError } from './api';
 import ConnectionPanel from './ConnectionPanel';
+import GameCard from '../components/GameCard';
+import { GAMES } from '../games/catalog';
 import { Invitations } from './Invitations';
 import { Toasts } from './toasts';
 import './play.css';
@@ -84,14 +86,23 @@ export default function LobbyPage() {
   const mine = me ? tables?.find((t) => t.players.some((p) => p.id === me.id)) : undefined;
 
   return (
-    <div className="play lobby">
-      <h1>
-        PLAY ON <span>LAN</span>
-      </h1>
-      <p className="muted">
-        Sit down with a friend on this server: another window, or another device on the same Wi-Fi.
-        Win games for series points. Tables are for friends only unless the host opens them up.
-      </p>
+    <div className="page play lobby">
+      <div className="page-head">
+        <h1>
+          Play <span>together</span>
+        </h1>
+        <p className="muted">
+          Sit down with a friend on this server: another window, or another device on the same
+          Wi-Fi. Win games for series points. Tables are for friends only unless the host opens them
+          up.
+        </p>
+      </div>
+
+      <div className="game-grid">
+        {GAMES.map((game) => (
+          <GameCard key={game.key} game={game} />
+        ))}
+      </div>
 
       <Invitations />
 

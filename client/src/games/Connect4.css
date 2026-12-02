@@ -34,11 +34,11 @@
   }
 
   h1 span {
-    color: #fb99cd;
+    color: #d80877;
   }
 
   .reward {
-    color: #fbcc9c;
+    color: #a75807;
     font-size: 14px;
   }
 
@@ -54,22 +54,22 @@
   .player-card {
     width: 155px;
     padding: 25px 15px;
-    background: #20161c;
+    background: #f8f3f6;
     border-radius: 12px;
   }
 
   .red-card {
     border: 1px solid #ff69eb99;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .yellow-card {
     border: 1px solid #ffdc5e99;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .player-card h3 {
@@ -77,7 +77,7 @@
   }
 
   .player-card p {
-    color: #c4b1bd;
+    color: #7c5d71;
   }
 
   .player-card h2 {
@@ -86,11 +86,11 @@
   }
 
   .red-card h2 {
-    color: #ff69eb;
+    color: #e000c2;
   }
 
   .yellow-card h2 {
-    color: #ffdc5e;
+    color: #ad8800;
   }
 
   .player-piece {
@@ -103,15 +103,15 @@
   .red {
     background: radial-gradient(circle at 30% 25%, #ffb0f4, #ff69eb 70%);
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .yellow {
     background: radial-gradient(circle at 30% 25%, #fff0b0, #ffdc5e 70%);
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   /* Center section */
@@ -123,18 +123,18 @@
   #status {
     display: inline-block;
     padding: 10px 30px;
-    background: #22181e;
+    background: #f8f2f6;
     border: 1px solid #fb99cd;
     border-radius: 20px;
-    color: #fadf7e;
+    color: #a78406;
     font-weight: bold;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .instructions {
-    color: #bba6b3;
+    color: #8c697f;
     font-size: 13px;
     margin: 15px 0;
   }
@@ -145,10 +145,10 @@
     padding: 12px;
     border: 2px solid #f976ea99;
     border-radius: 14px;
-    background: #452541;
+    background: #f4dff2;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   #board {
@@ -162,8 +162,8 @@
     width: 50px;
     height: 50px;
     border-radius: 50%;
-    background: #1a1217;
-    border: 2px solid #61345c;
+    background: #faf5f8;
+    border: 2px solid #f0d2ed;
     cursor: pointer;
     position: relative;
     transition: border-color 0.15s;
@@ -189,8 +189,8 @@
   .cell.selected {
     border-color: #fba8f2;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .cell.preview-red {
@@ -220,8 +220,8 @@
   }
 
   .controls button {
-    background: #251920;
-    color: white;
+    background: #f7f1f5;
+    color: #2b1d29;
     padding: 12px 25px;
     font-size: 15px;
     border-radius: 8px;
@@ -231,19 +231,19 @@
   #reset {
     border: 1px solid #f97aeb99;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   #leave {
     border: 1px solid #fb99cd99;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .controls button:hover {
-    background: #46303e;
+    background: #ece5e9;
   }
 
   @media (max-width: 850px) {

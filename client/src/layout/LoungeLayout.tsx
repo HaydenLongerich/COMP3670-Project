@@ -1,47 +1,128 @@
-import { Link, NavLink, Outlet, useLocation } from 'react-router';
-import { GAMES } from '../games/catalog';
-import PageBackground, { backgroundFor } from './PageBackground';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet } from 'react-router';
+import type { PublicUser } from '@group22/shared';
+import { useFriends } from '../friends/useFriends';
 
-// Page frame from the GameDesign mockups: top bar with the main sections,
-// games list on the left, and the current page in the middle.
-export default function LoungeLayout() {
-  const { pathname } = useLocation();
+/** Who is logged in (from the session cookie). Checked again whenever sign-in changes. */
+function useMe(signedIn: boolean): PublicUser | null {
+  const [me, setMe] = useState<PublicUser | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetch('/api/me')
+      .then((response) => (response.ok ? (response.json() as Promise<PublicUser>) : null))
+      .then((user) => {
+        if (active) setMe(user);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [signedIn]);
+  return signedIn ? me : null;
+}
+
+/** Bell with a count of friend requests; opens a small panel listing them. */
+function NotificationsBell() {
+  const { view } = useFriends();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const requests = view?.incoming ?? [];
+
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (event: MouseEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className="bell" ref={ref}>
+      <button
+        type="button"
+        className="icon-button"
+        aria-label={`Notifications${requests.length ? ` (${requests.length})` : ''}`}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        {requests.length > 0 && <span className="bell-count">{requests.length}</span>}
+      </button>
+      {open && (
+        <div className="bell-panel" role="menu">
+          <strong>Notifications</strong>
+          {requests.length === 0 ? (
+            <p className="muted">You're all caught up. Game invites pop up as they arrive.</p>
+          ) : (
+            <ul>
+              {requests.map((r) => (
+                <li key={r.user.id}>
+                  <b>{r.user.username}</b> wants to be your friend
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link to="/friends" className="bell-link" onClick={() => setOpen(false)}>
+            Open Friends →
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Page frame: one light top bar, no sidebar. Logo = Home; Play, Chat and Friends as
+// plain links; notifications and your profile on the right.
+export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
+  const me = useMe(signedIn);
+
   return (
     <>
-      <PageBackground name={backgroundFor(pathname)} />
-      <header>
-        <h2>
-          <Link to="/">🎮 GAME LOUNGE</Link>
-        </h2>
-        <nav>
-          <NavLink to="/" end>
-            Home
-          </NavLink>
-          <NavLink to="/games">Games</NavLink>
-          <NavLink to="/play">Play</NavLink>
-          <NavLink to="/chats">Chat</NavLink>
-          <NavLink to="/friends">Friends</NavLink>
-          <NavLink to="/profile">Profile</NavLink>
-        </nav>
+      <header className="topbar">
+        <div className="topbar-left">
+          <Link to="/" className="wordmark" aria-label="Game Lounge home">
+            <span className="wordmark-dot" aria-hidden="true" />
+            Game Lounge
+          </Link>
+          <nav aria-label="Main">
+            <NavLink to="/play">Play</NavLink>
+            <NavLink to="/chats">Chat</NavLink>
+            <NavLink to="/friends">Friends</NavLink>
+          </nav>
+        </div>
+
+        <div className="topbar-right">
+          {signedIn && <NotificationsBell />}
+          {me ? (
+            <NavLink to="/profile" className="me" aria-label="Your profile">
+              <span className="avatar">{me.username[0].toUpperCase()}</span>
+              <span className="me-name">{me.username}</span>
+            </NavLink>
+          ) : (
+            <Link to="/profile" className="pill dark">
+              Log in
+            </Link>
+          )}
+        </div>
       </header>
 
-      <aside className="sidebar">
-        <h3>Games</h3>
-        {GAMES.map((game) => (
-          <NavLink key={game.path} to={game.path}>
-            {game.name}
-          </NavLink>
-        ))}
-
-        <div className="sidebar-bottom">
-          {/* Visual only for now: series logic isn't built yet. */}
-          <button type="button" className="end-btn">
-            End Series
-          </button>
-        </div>
-      </aside>
-
-      <main>
+      <main className="content">
         <Outlet />
       </main>
     </>

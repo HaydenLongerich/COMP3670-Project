@@ -30,11 +30,11 @@
   }
 
   h1 span {
-    color: #fb99cd;
+    color: #d80877;
   }
 
   .reward {
-    color: #fbcc9c;
+    color: #a75807;
     font-size: 14px;
   }
 
@@ -50,22 +50,22 @@
   .player-card {
     width: 155px;
     padding: 25px 15px;
-    background: #20161c;
+    background: #f8f3f6;
     border-radius: 12px;
   }
 
   .x-card {
     border: 1px solid #ff69eb99;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .o-card {
     border: 1px solid #ffdc5e99;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .player-card h3 {
@@ -73,7 +73,7 @@
   }
 
   .player-card p {
-    color: #c4b1bd;
+    color: #7c5d71;
   }
 
   .player-card h2 {
@@ -82,11 +82,11 @@
   }
 
   .x-card h2 {
-    color: #ff69eb;
+    color: #e000c2;
   }
 
   .o-card h2 {
-    color: #ffdc5e;
+    color: #ad8800;
   }
 
   .player-symbol {
@@ -96,11 +96,11 @@
   }
 
   .x-symbol {
-    color: #ff69eb;
+    color: #e000c2;
   }
 
   .o-symbol {
-    color: #ffdc5e;
+    color: #ad8800;
   }
 
   /* Center section */
@@ -112,18 +112,18 @@
   #status {
     display: inline-block;
     padding: 10px 30px;
-    background: #22181e;
+    background: #f8f2f6;
     border: 1px solid #fb99cd;
     border-radius: 20px;
-    color: #fadf7e;
+    color: #a78406;
     font-weight: bold;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .instructions {
-    color: #bba6b3;
+    color: #8c697f;
     font-size: 13px;
     margin: 15px 0;
   }
@@ -134,10 +134,10 @@
     padding: 14px;
     border: 2px solid #f976ea99;
     border-radius: 14px;
-    background: #2e2029;
+    background: #f5edf2;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   #board {
@@ -150,10 +150,10 @@
   .cell {
     width: 100px;
     height: 100px;
-    background: #1a1217;
-    border: 2px solid #61345c;
+    background: #faf5f8;
+    border: 2px solid #f0d2ed;
     border-radius: 10px;
-    color: white;
+    color: #2b1d29;
     font-size: 65px;
     font-weight: bold;
     cursor: pointer;
@@ -163,17 +163,17 @@
   .cell:hover:not(:disabled) {
     border-color: #fba2f1;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
-    background: #2f212a;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
+    background: #f5edf2;
   }
 
   .cell.x {
-    color: #ff69eb;
+    color: #e000c2;
   }
 
   .cell.o {
-    color: #ffdc5e;
+    color: #ad8800;
   }
 
   .cell:disabled {
@@ -200,8 +200,8 @@
   }
 
   .controls button {
-    background: #251920;
-    color: white;
+    background: #f7f1f5;
+    color: #2b1d29;
     padding: 12px 25px;
     font-size: 15px;
     border-radius: 8px;
@@ -211,19 +211,19 @@
   #reset {
     border: 1px solid #f97aeb99;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   #leave {
     border: 1px solid #fb99cd99;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .controls button:hover {
-    background: #46303e;
+    background: #ece5e9;
   }
 
   @media (max-width: 850px) {

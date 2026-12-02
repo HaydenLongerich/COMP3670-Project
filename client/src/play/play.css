@@ -1,12 +1,12 @@
-/* Local multiplayer pages (lobby + table), in the Game Lounge look from the GameDesign
-   mockups: navy panels, gold accents, blue = seat 0, gold = seat 1. */
+/* Local multiplayer pages (lobby + table), in the light Game Lounge look: white cards,
+   sunset-palette accents, peony = seat 0, mustard = seat 1. */
 
 .play {
   max-width: 1050px;
   margin: 0 auto;
 
   h2 {
-    color: #fbcc9c;
+    color: var(--ink);
   }
 
   .small {
@@ -14,11 +14,11 @@
   }
 
   .error {
-    color: #fa8183;
+    color: #d8090c;
   }
 
   code {
-    background: #22181e;
+    background: #f8f2f6;
     border-radius: 5px;
     padding: 2px 6px;
   }
@@ -26,8 +26,8 @@
   button,
   .button-link {
     display: inline-block;
-    background: #1f161c;
-    color: white;
+    background: #f9f3f6;
+    color: #2b1d29;
     border: 1px solid #fa7eeb;
     padding: 11px 22px;
     margin: 6px;
@@ -39,7 +39,7 @@
 
   button:hover:not(:disabled),
   .button-link:hover {
-    background: #3f2c38;
+    background: #eee9ec;
   }
 
   button:disabled {
@@ -65,9 +65,9 @@
     box-sizing: border-box;
     margin: 10px 0;
     padding: 12px;
-    background: #22181e;
-    color: white;
-    border: 1px solid #5a4653;
+    background: #f8f2f6;
+    color: #2b1d29;
+    border: 1px solid #e1d7dd;
     border-radius: 8px;
     font-size: 18px;
     letter-spacing: 3px;
@@ -77,7 +77,7 @@
   .code {
     font-family: 'Courier New', monospace;
     font-weight: bold;
-    color: #fbcc9c;
+    color: #a75807;
     letter-spacing: 3px;
   }
 
@@ -92,15 +92,15 @@
     max-width: 760px;
     padding: 12px 18px;
     border-radius: 12px;
-    background: #181015;
-    border: 1px solid #483240;
+    background: #faf6f9;
+    border: 1px solid #eae4e8;
   }
 
   .banner.incoming {
     border-color: #fbcc9c;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .banner.outgoing {
@@ -109,7 +109,7 @@
 
   .banner.offline {
     border-color: #fa8183;
-    color: #fba9aa;
+    color: #d60a0c;
   }
 
   /* A friend invited you to their table. */
@@ -136,7 +136,7 @@
     padding: 1px 8px;
     border: 1px solid #61ce88;
     border-radius: 10px;
-    color: #61ce88;
+    color: #1cc458;
     font-size: 12px;
     white-space: nowrap;
   }
@@ -147,7 +147,7 @@
   }
 
   .banner a {
-    color: #fbcc9c;
+    color: #a75807;
   }
 
   /* Lobby */
@@ -176,20 +176,20 @@
       gap: 15px;
       align-items: center;
       padding: 10px 6px;
-      border-top: 1px solid #33232d;
+      border-top: 1px solid #f4ebf1;
       text-align: left;
     }
 
     a {
-      color: #fbcc9c;
+      color: #a75807;
     }
 
     .state {
-      color: #c2adba;
+      color: #816175;
     }
 
     .state.waiting {
-      color: #9dbea1;
+      color: #1cc430;
     }
   }
 
@@ -204,20 +204,20 @@
   }
 
   .seat-card {
-    background: #181015;
+    background: #faf6f9;
     width: 190px;
     padding: 18px;
     border-radius: 15px;
 
     h2 {
-      color: white;
+      color: #2b1d29;
       font-size: 20px;
       margin: 10px 0 4px;
       overflow-wrap: anywhere;
     }
 
     .you {
-      color: #c2adba;
+      color: #816175;
       font-size: 14px;
       font-weight: normal;
     }
@@ -229,7 +229,7 @@
       border-radius: 50%;
       margin: auto;
       font-size: 34px;
-      background: #291c24;
+      background: #f7eff4;
       font-family: Georgia, serif;
     }
 
@@ -243,32 +243,32 @@
   .seat-card.seat0 {
     border: 1px solid #ff69eb;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
 
     .avatar {
-      color: #ff69eb;
+      color: #e000c2;
       border: 1px solid #ff69eb99;
     }
 
     .points {
-      color: #ff69eb;
+      color: #e000c2;
     }
   }
 
   .seat-card.seat1 {
     border: 1px solid #ffdc5e;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
 
     .avatar {
-      color: #ffdc5e;
+      color: #ad8800;
       border: 1px solid #ffdc5e99;
     }
 
     .points {
-      color: #ffdc5e;
+      color: #ad8800;
     }
   }
 
@@ -283,15 +283,15 @@
   }
 
   .presence.online {
-    color: #9dbea1;
+    color: #1cc430;
   }
 
   .presence.offline {
-    color: #fa8183;
+    color: #d8090c;
   }
 
   .status-line {
-    color: #fa91ee;
+    color: #d70abf;
     font-size: 18px;
     min-height: 22px;
   }
@@ -326,9 +326,9 @@
     }
 
     .choice button.chosen {
-      background: #1f3a2b;
+      background: #e4f6ec;
       border-color: #61ce88;
-      color: #a7f0c0;
+      color: #1cc456;
     }
 
     /* Online friends you can invite. */
@@ -344,7 +344,7 @@
       align-items: center;
       gap: 10px;
       padding: 6px 4px;
-      border-top: 1px solid #3c2139;
+      border-top: 1px solid #f6e3f4;
       text-align: left;
     }
 
@@ -375,18 +375,18 @@
   }
 
   .pick {
-    background: #181015;
+    background: #faf6f9;
     border: 1px solid #f9b36c;
     border-radius: 15px;
     padding: 16px;
 
     h3 {
-      color: #fbcc9c;
+      color: #a75807;
       margin: 4px 0;
     }
 
     .reward {
-      color: #9dbea1;
+      color: #1cc430;
       margin: 4px 0;
       font-weight: bold;
     }
@@ -398,7 +398,7 @@
   }
 
   .pick.soon {
-    border-color: #483240;
+    border-color: #eae4e8;
     opacity: 0.6;
   }
 
@@ -420,12 +420,12 @@
     text-align: left;
 
     h3 {
-      color: #c2adba;
+      color: #816175;
     }
 
     li {
       margin: 4px 0;
-      color: #e0d5dc;
+      color: #493742;
     }
   }
 
@@ -434,7 +434,7 @@
   .overlay {
     position: fixed;
     inset: 0;
-    background: #090708cc;
+    background: #fdfbfccc;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -447,8 +447,8 @@
     width: 100%;
     margin: 20px auto;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
 
     h2 {
       font-family: Georgia, serif;
@@ -475,7 +475,7 @@
     }
 
     .name {
-      color: #c2adba;
+      color: #816175;
     }
 
     .score {
@@ -484,16 +484,16 @@
     }
 
     .seat-me {
-      color: #fa7eeb;
+      color: #d808bf;
     }
 
     .seat-them {
-      color: #fbcc9c;
+      color: #a75807;
     }
 
     .dash {
       font-size: 40px;
-      color: #5a4653;
+      color: #e1d7dd;
     }
   }
 
@@ -512,7 +512,7 @@
     }
 
     dt {
-      color: #c2adba;
+      color: #816175;
     }
 
     dd {
@@ -522,13 +522,13 @@
 
     small {
       display: block;
-      color: #9d8293;
+      color: #b59dac;
       font-size: 12px;
       margin-top: 3px;
     }
 
     h3 {
-      color: #c2adba;
+      color: #816175;
       margin-top: 18px;
     }
 
@@ -543,15 +543,15 @@
       }
 
       li.ok {
-        color: #b4cdb7;
+        color: #1cc430;
       }
 
       li.err {
-        color: #fb9d9f;
+        color: #d8090d;
       }
 
       span {
-        color: #9d8293;
+        color: #b59dac;
       }
     }
   }
@@ -571,14 +571,14 @@
 }
 
 .toast {
-  background: #181015;
-  border: 1px solid #483240;
+  background: #faf6f9;
+  border: 1px solid #eae4e8;
   border-left: 4px solid #fa91ee;
   border-radius: 10px;
   padding: 12px 14px;
-  color: white;
+  color: #2b1d29;
   text-align: left;
-  box-shadow: 0 6px 20px #00000088;
+  box-shadow: 0 6px 20px #5a3a5036;
 }
 
 .toast.good {

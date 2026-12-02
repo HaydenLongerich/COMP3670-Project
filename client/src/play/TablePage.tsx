@@ -79,9 +79,9 @@ function TableScreen({ code }: { code: string }) {
 
   if (!view) {
     return (
-      <div className="play table-page">
+      <div className="page play table-page">
         <h1>
-          TABLE <span>{code}</span>
+          Table <span>{code}</span>
         </h1>
         {error ? (
           <div className="card">
@@ -112,11 +112,11 @@ function TableScreen({ code }: { code: string }) {
   const game = gameOf(view);
 
   return (
-    <div className="play table-page">
+    <div className="page play table-page">
       {/* While a game is on the table, show that game's background. */}
       {game && <PageBackground name={TABLE_GAME_BACKGROUNDS[game.game]} />}
       <h1>
-        TABLE <span>{view.code}</span>
+        Table <span>{view.code}</span>
       </h1>
       {!connected && <div className="banner offline">Connection lost. Reconnecting...</div>}
       <Invitations hideCode={view.code} />
