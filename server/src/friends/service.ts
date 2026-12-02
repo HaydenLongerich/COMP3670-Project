@@ -49,6 +49,8 @@ export class FriendsService {
   constructor(
     private readonly where: Presence,
     private readonly out: FriendsOutbox,
+    /** Two players became friends or stopped being friends (the lobby lists depend on it). */
+    private readonly onChanged: (a: UserId, b: UserId) => void = () => {},
   ) {}
 
   list(user: PublicUser): FriendsView {
@@ -153,6 +155,7 @@ export class FriendsService {
   private changed(a: UserId, b: UserId) {
     this.out.update(a, this.viewOf(a));
     this.out.update(b, this.viewOf(b));
+    this.onChanged(a, b);
   }
 
   private tell(userId: UserId, text: string, tone: Notice['tone']) {

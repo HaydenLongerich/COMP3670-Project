@@ -119,6 +119,9 @@ about that long to arrive (Lect-1 slides 26-30, Lect4 slide 33).
 | NAT: why outsiders can't join                 | Lect5 slide 33                      | README "Play on your Wi-Fi", "Your connection" panel                 |
 | Packets can be sniffed; attackers eavesdrop   | Lect-1 slide 45, security-I slide 6 | Hidden information stays on the server (Hangman, Battleship, Trivia) |
 | TLS would encrypt it                          | Lect2 slide 13                      | Section 4 below                                                      |
+| The server decides who may join (403)         | security-I slide 6, Lect2 slide 23  | Friends-only tables, `server/src/tables/manager.ts`                  |
+| Each player only gets the tables they may see | security-I slide 6                  | Private lobby lists, `summaries()` in `server/src/tables/manager.ts` |
+| The server pushes without being asked         | Lect2 slides 16-22                  | Friend updates and invites, `server/src/friends/`                    |
 
 ## 4. See it yourself in Wireshark
 

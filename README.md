@@ -25,16 +25,25 @@ so your browser only talks to one address. To change the server's port, copy `.e
 ## Play a game with someone
 
 1. Make an account and log in.
-2. Click **Play**, then **Host a table**. You get a 4-letter code.
-3. The other person clicks **Play**, types the code and clicks **Join**.
+2. **Add each other as friends:** click **Friends**, type their username and click **Send
+   request**. They click **Accept** on their Friends page.
+3. On the Friends page, click **Invite** next to your friend. A table opens for you, and they get
+   a pop-up with a **Join** button. (Or: click **Play**, then **Host a table**, and give them the
+   4-letter code.)
 4. Pick a game. The other player has to accept before it starts.
 5. Winning a game gives you points: Tic Tac Toe 1, Hangman 2, Connect 4 3, Battleship 3,
    Trivia Royale 5.
 6. When you're done, click **End Series** (both players have to agree) to see the final
    scoreboard.
 
-Testing on your own? Open a private (incognito) window, log in with a second account, and join
-your own table.
+Tables are **for friends only**: other players can't see your table or sit down, even with the
+code. To let anyone with the code join (a class demo, say), click **Anyone with the code** on your
+table while you wait for the second player.
+
+The Friends page also shows which friends are online and what they're playing, live.
+
+Testing on your own? Open a private (incognito) window, log in with a second account, add each
+other as friends, and join your own table.
 
 ## Play on your Wi-Fi (phones and other laptops)
 

@@ -75,7 +75,8 @@
     gap: 8px;
   }
 
-  .actions button {
+  .actions button,
+  .actions .button-link {
     margin: 0;
     padding: 8px 16px;
   }

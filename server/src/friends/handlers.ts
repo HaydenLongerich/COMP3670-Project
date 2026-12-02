@@ -2,18 +2,35 @@
 // an HTTP-style status code, like the table events.
 import type { AppSocket, IO } from '../socket';
 import { reply } from '../replies';
-import { FriendsService, type Presence } from './service';
+import { createTableManager } from '../tables/handlers';
+import type { TableManager } from '../tables/manager';
+import { FriendsService } from './service';
+import { areFriends } from './store';
 
-/** The one FriendsService for this server. Updates go to every tab a player has open. */
-export function createFriendsService(
+/**
+ * The server's one TableManager and one FriendsService, wired to each other:
+ * - tables ask the friends list who may join or see a friends-only table,
+ * - friends hear from the tables when a player comes online, sits down or starts a game,
+ * - a new or ended friendship refreshes both players' lobby lists.
+ * Updates go to `user:<id>` rooms, so every tab a player has open gets them.
+ */
+export function createTablesAndFriends(
   io: IO,
   roomOfUser: (userId: string) => string,
-  where: Presence,
-): FriendsService {
-  return new FriendsService(where, {
-    update: (userId, view) => io.to(roomOfUser(userId)).emit('friends:update', view),
-    notice: (userId, notice) => io.to(roomOfUser(userId)).emit('friends:notice', notice),
+): { tables: TableManager; friends: FriendsService } {
+  const tables = createTableManager(io, roomOfUser, {
+    onActivity: (userId) => friends.activityChanged(userId),
+    friends: { areFriends },
   });
+  const friends = new FriendsService(
+    tables,
+    {
+      update: (userId, view) => io.to(roomOfUser(userId)).emit('friends:update', view),
+      notice: (userId, notice) => io.to(roomOfUser(userId)).emit('friends:notice', notice),
+    },
+    (a, b) => tables.refreshLobby([a, b]),
+  );
+  return { tables, friends };
 }
 
 export function registerFriendsHandlers(socket: AppSocket, friends: FriendsService): void {

@@ -134,7 +134,7 @@ test('friends see each other online and at their table; requests show neither', 
   friends.respond(mimi, { userId: ayush.id, accept: true });
   friends.request(drew, ayush.username); // still pending
   where.online.add(mimi.id);
-  where.tables.set(mimi.id, { code: 'K7QD', game: 'connect4' });
+  where.tables.set(mimi.id, { code: 'K7QD', game: 'connect4', open: false });
   where.online.add(drew.id);
 
   const view = friends.list(ayush);
@@ -142,7 +142,7 @@ test('friends see each other online and at their table; requests show neither', 
     user: mimi,
     since: view.friends[0].since,
     online: true,
-    table: { code: 'K7QD', game: 'connect4' },
+    table: { code: 'K7QD', game: 'connect4', open: false },
   });
   // A request only says who asked and when: nothing about where they are.
   assert.deepEqual(Object.keys(view.incoming[0]).sort(), ['sentAt', 'user']);
@@ -157,13 +157,17 @@ test('when a player does something, only their online friends get a fresh list',
   where.online.add(drew.id);
   inbox.updates = [];
 
-  where.tables.set(mimi.id, { code: 'ABCD', game: null });
+  where.tables.set(mimi.id, { code: 'ABCD', game: null, open: true });
   friends.activityChanged(mimi.id);
   assert.deepEqual(
     inbox.updates.map((u) => u.to),
     [ayush.id],
   );
-  assert.deepEqual(inbox.lastView(ayush)!.friends[0].table, { code: 'ABCD', game: null });
+  assert.deepEqual(inbox.lastView(ayush)!.friends[0].table, {
+    code: 'ABCD',
+    game: null,
+    open: true,
+  });
 
   where.online.delete(ayush.id);
   inbox.updates = [];
