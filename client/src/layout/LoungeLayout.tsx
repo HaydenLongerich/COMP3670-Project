@@ -28,13 +28,6 @@ export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
 
       <aside className="sidebar">
         <SocialsSidebar signedIn={signedIn} />
-
-        <div className="sidebar-bottom">
-          {/* Visual only for now: series logic isn't built yet. */}
-          <button type="button" className="end-btn">
-            End Series
-          </button>
-        </div>
       </aside>
 
       <main>

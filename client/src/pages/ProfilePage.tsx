@@ -1,11 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router';
-import { TABLE_GAMES, type ProfileGame, type ProfileStats } from '@group22/shared';
+import { useEffect, type ReactNode } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { TABLE_GAMES, type GameRecord, type ProfileGame } from '@group22/shared';
+import { useProfileStats } from './useProfileStats';
 
 // Profile: where you log in, create an account and log out.
-// Logged out, it shows the login form. Logged in, it shows your name, a Log out button, and
-// your stats and game history from the saved matches (GET /api/profile). The Save Name,
-// Friends and Best Partners parts are still visual only from the neon "Main menu" design.
+// Logged out, it shows the login form. Logged in: your name and Log out, your totals, your
+// record in each game, and your recent games, all from the saved matches (GET /api/profile).
 
 /** The game's display name (chess isn't a table game, so it has no entry there). */
 function gameName(game: ProfileGame['game']): string {
@@ -19,43 +19,73 @@ const RESULT_TEXT: Record<ProfileGame['result'], string> = {
   abandoned: 'Stopped',
 };
 
-/** Your stats from the server, loaded when the page opens. null until they arrive. */
-function useProfileStats(signedIn: boolean) {
-  const [stats, setStats] = useState<ProfileStats | null>(null);
-  const [error, setError] = useState(false);
+/** "5 min ago", "3 h ago", "yesterday", or the date. */
+function timeAgo(iso: string | null): string {
+  if (!iso) return '';
+  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  if (hours < 48) return 'yesterday';
+  return new Date(iso).toLocaleDateString();
+}
 
-  useEffect(() => {
-    if (!signedIn) return;
-    let active = true;
-    fetch('/api/profile')
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.json() as Promise<ProfileStats>;
-      })
-      .then((data) => {
-        if (active) setStats(data);
-      })
-      .catch(() => {
-        if (active) setError(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [signedIn]);
+const percent = (part: number, whole: number) =>
+  whole === 0 ? 0 : Math.round((part / whole) * 100);
 
-  return { stats, error };
+function Stat({ label, value, tone }: { label: string; value: ReactNode; tone: string }) {
+  return (
+    <div className={`profile-stat ${tone}`}>
+      <span className="value">{value}</span>
+      <span className="label">{label}</span>
+    </div>
+  );
+}
+
+/** One game's record, with a bar split into wins, draws and losses. */
+function GameRow({ record }: { record: GameRecord }) {
+  const played = record.wins + record.losses + record.draws;
+  return (
+    <li className="record-row">
+      <div className="record-top">
+        <span className="record-game">{TABLE_GAMES[record.game].name}</span>
+        <span className="record-numbers">
+          {played === 0 ? (
+            <span className="muted">Not played yet</span>
+          ) : (
+            <>
+              <b className="w">{record.wins}W</b> <b className="d">{record.draws}D</b>{' '}
+              <b className="l">{record.losses}L</b>
+            </>
+          )}
+        </span>
+      </div>
+      <div className="record-bar" aria-hidden="true">
+        {played > 0 && (
+          <>
+            <span className="w" style={{ width: `${percent(record.wins, played)}%` }} />
+            <span className="d" style={{ width: `${percent(record.draws, played)}%` }} />
+            <span className="l" style={{ width: `${percent(record.losses, played)}%` }} />
+          </>
+        )}
+      </div>
+    </li>
+  );
 }
 
 function HistoryRow({ game }: { game: ProfileGame }) {
-  const when = game.endedAt ? new Date(game.endedAt).toLocaleString() : '';
   return (
     <li className={`history-row ${game.result}`}>
       <span className="history-result">{RESULT_TEXT[game.result]}</span>
       <span className="history-what">
-        {gameName(game.game)} vs {game.opponent?.username ?? 'a deleted player'}
-        {game.byForfeit && ' (forfeit)'}
+        <span className="history-game">{gameName(game.game)}</span>
+        <span className="muted">
+          vs {game.opponent?.username ?? 'a deleted player'}
+          {game.byForfeit && ' · forfeit'}
+        </span>
       </span>
-      <span className="history-when">{when}</span>
+      <span className="history-when">{timeAgo(game.endedAt)}</span>
     </li>
   );
 }
@@ -66,7 +96,7 @@ export default function ProfilePage({
   username,
 }: {
   signedIn: boolean;
-  /** The login form, or "Welcome" + Log out once logged in (from login.tsx). */
+  /** The login form, or the Log out button once logged in (from login.tsx). */
   loginPanel: ReactNode;
   username: string | null;
 }) {
@@ -75,8 +105,6 @@ export default function ProfilePage({
   // Sent here from Chat, Play or Friends? Go back there once logged in.
   const from = (location.state as { from?: string } | null)?.from;
   const { stats, error } = useProfileStats(signedIn);
-  /** A stat's number, or a dash while loading (or if it couldn't be loaded). */
-  const show = (n: number | undefined) => (n === undefined ? '-' : n);
 
   useEffect(() => {
     if (signedIn && from) void navigate(from, { replace: true });
@@ -94,68 +122,63 @@ export default function ProfilePage({
     );
   }
 
+  /** A number, or a dash while loading (or if it couldn't be loaded). */
+  const show = (n: number | undefined) => (n === undefined ? '–' : n);
+  const since = stats?.memberSince
+    ? new Date(stats.memberSince).toLocaleDateString(undefined, {
+        month: 'long',
+        year: 'numeric',
+      })
+    : null;
+
   return (
-    <>
-      <h1>
-        YOUR <span>PROFILE</span>
-      </h1>
-      <p className="subtitle">Your scores, friends and game history.</p>
-
-      <div className="profile-card">
-        <div className="avatar">👤</div>
-        <h2>{username}</h2>
-        <div className="account">{loginPanel}</div>
-
-        <div className="name-edit">
-          <input placeholder="Enter new username" aria-label="New username" />
-          <button type="button">Save Name</button>
+    <div className="profile">
+      <section className="profile-header">
+        <div className="profile-avatar" aria-hidden="true">
+          {username?.charAt(0).toUpperCase()}
         </div>
-      </div>
-
-      <div className="stats-grid">
-        <div className="stat-card cyan">
-          <p>All-Time Score</p>
-          <h2>{show(stats?.points)}</h2>
+        <div className="profile-name">
+          <h1>{username}</h1>
+          <p className="muted">{since ? `Playing since ${since}` : ' '}</p>
         </div>
+        <div className="profile-actions">{loginPanel}</div>
+      </section>
 
-        <div className="stat-card pink">
-          <p>Total Wins</p>
-          <h2>{show(stats?.wins)}</h2>
-        </div>
+      {error && <p className="profile-error">Couldn't load your stats. Try refreshing.</p>}
 
-        <div className="stat-card purple">
-          <p>Games Played</p>
-          <h2>{show(stats?.gamesPlayed)}</h2>
-          {stats && stats.gamesPlayed > 0 && (
-            <p className="stat-detail">
-              {stats.wins} W · {stats.losses} L · {stats.draws} D
-            </p>
+      <section className="profile-stats">
+        <Stat label="Series points" value={show(stats?.points)} tone="blue" />
+        <Stat label="Wins" value={show(stats?.wins)} tone="green" />
+        <Stat label="Games played" value={show(stats?.gamesPlayed)} tone="purple" />
+        <Stat
+          label="Win rate"
+          value={stats ? `${percent(stats.wins, stats.gamesPlayed)}%` : '–'}
+          tone="pink"
+        />
+      </section>
+
+      <div className="profile-columns">
+        <section className="profile-panel">
+          <h2>Record by game</h2>
+          {stats ? (
+            <ul className="record-list">
+              {stats.byGame.map((record) => (
+                <GameRow key={record.game} record={record} />
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">{error ? '–' : 'Loading...'}</p>
           )}
-        </div>
-      </div>
-      {error && <p className="muted center">Couldn't load your stats. Try refreshing.</p>}
+        </section>
 
-      <div className="profile-details">
-        <div className="detail-card">
-          <h2>Friends</h2>
-          <div className="input-row">
-            <input placeholder="Friend's username" aria-label="Friend's username" />
-            <button type="button">Add</button>
-          </div>
-          <p className="muted">No friends added yet.</p>
-        </div>
-
-        <div className="detail-card">
-          <h2>Best Partners</h2>
-          <p className="muted">No partners yet.</p>
-        </div>
-
-        <div className="detail-card">
-          <h2>Game History</h2>
+        <section className="profile-panel">
+          <h2>Recent games</h2>
           {!stats ? (
-            <p className="muted">{error ? '-' : 'Loading...'}</p>
+            <p className="muted">{error ? '–' : 'Loading...'}</p>
           ) : stats.recent.length === 0 ? (
-            <p className="muted">No games played yet.</p>
+            <p className="muted empty">
+              No games yet. <Link to="/play">Find a table</Link> and play a friend.
+            </p>
           ) : (
             <ul className="history-list">
               {stats.recent.map((game) => (
@@ -163,8 +186,8 @@ export default function ProfilePage({
               ))}
             </ul>
           )}
-        </div>
+        </section>
       </div>
-    </>
+    </div>
   );
 }

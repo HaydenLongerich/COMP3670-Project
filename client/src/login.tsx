@@ -103,12 +103,10 @@ export default function Login({
   if (loggedInUsername !== null) {
     return children(
       true,
-      <>
-        <h2>Welcome, {loggedInUsername}!</h2>
-        <button type="button" onClick={handleLogout}>
-          Log out
-        </button>
-      </>,
+      // Once logged in, the panel is just the Log out button (Profile shows the name).
+      <button type="button" className="logout-btn" onClick={handleLogout}>
+        Log out
+      </button>,
       loggedInUsername,
     );
   }

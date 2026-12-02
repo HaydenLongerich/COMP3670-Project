@@ -156,14 +156,31 @@ test('the profile adds up the saved games: totals, series points and recent game
   assert.equal(theirs.recent.at(-1)?.result, 'loss');
 });
 
-test('a new player has an empty profile', () => {
+test('a new player has an empty profile, with every game listed at zero', () => {
   const fresh = createUser('fresh_m', 'hash') as PublicUser;
-  assert.deepEqual(profileOf(fresh.id), {
-    gamesPlayed: 0,
-    wins: 0,
-    losses: 0,
-    draws: 0,
-    points: 0,
-    recent: [],
-  });
+  const profile = profileOf(fresh.id);
+  assert.match(profile.memberSince, /^\d{4}-\d{2}-\d{2}T/);
+  assert.deepEqual(
+    { ...profile, memberSince: '' },
+    {
+      memberSince: '',
+      gamesPlayed: 0,
+      wins: 0,
+      losses: 0,
+      draws: 0,
+      points: 0,
+      byGame: TABLE_GAME_ORDER.map((game) => ({ game, wins: 0, losses: 0, draws: 0 })),
+      recent: [],
+    },
+  );
+});
+
+test('the profile breaks the record down by game, in menu order', () => {
+  assert.deepEqual(profileOf(ayush.id).byGame, [
+    { game: 'tictactoe', wins: 0, losses: 0, draws: 1 },
+    { game: 'connect4', wins: 1, losses: 0, draws: 0 },
+    { game: 'hangman', wins: 0, losses: 2, draws: 0 },
+    { game: 'battleship', wins: 0, losses: 0, draws: 0 }, // abandoned doesn't count
+    { game: 'trivia', wins: 0, losses: 1, draws: 0 },
+  ]);
 });

@@ -2,6 +2,7 @@
 // point, one round. Rows go into matches, match_players and match_rounds, so the views
 // (v_match_points, v_win_record) work on real games.
 import {
+  TABLE_GAME_ORDER,
   TABLE_GAMES,
   type GameType,
   type ProfileGame,
@@ -154,13 +155,30 @@ export function recentGamesOf(userId: UserId, limit = 10): ProfileGame[] {
 
 /** Everything the Profile page shows: totals from v_win_record, plus the recent games. */
 export function profileOf(userId: UserId): ProfileStats {
+  const user = db.prepare('SELECT created_at FROM users WHERE user_id = ?').get(Number(userId)) as
+    { created_at: string } | undefined;
+  const records = winRecordOf(userId);
   const totals = { gamesPlayed: 0, wins: 0, losses: 0, draws: 0, points: 0 };
-  for (const record of winRecordOf(userId)) {
+  for (const record of records) {
     totals.wins += record.wins;
     totals.losses += record.losses;
     totals.draws += record.draws;
     totals.gamesPlayed += record.wins + record.losses + record.draws;
     totals.points += record.wins * pointsFor(record.game);
   }
-  return { ...totals, recent: recentGamesOf(userId) };
+  const byGame = TABLE_GAME_ORDER.map((game) => {
+    const record = records.find((r) => r.game === game);
+    return {
+      game,
+      wins: record?.wins ?? 0,
+      losses: record?.losses ?? 0,
+      draws: record?.draws ?? 0,
+    };
+  });
+  return {
+    memberSince: user?.created_at ?? '',
+    ...totals,
+    byGame,
+    recent: recentGamesOf(userId),
+  };
 }

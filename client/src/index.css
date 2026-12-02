@@ -25,7 +25,12 @@ body {
 
 /* Header */
 
+/* The header stays at the top while the page scrolls, so it always meets the fixed sidebar
+   (which starts 75px down) and the menu is always in reach. */
 header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   height: 75px;
   background: #0f0f12b3;
   backdrop-filter: blur(14px);
@@ -100,8 +105,7 @@ nav a.active {
   margin: 0 0 18px 15px;
 }
 
-.sidebar > a,
-.sidebar-bottom button {
+.sidebar > a {
   display: block;
   width: 100%;
   background: transparent;
@@ -216,21 +220,6 @@ nav a.active {
 }
 
 .socials a.socials-requests:hover {
-  background: #3f242b;
-}
-
-.sidebar-bottom {
-  margin-top: auto;
-  padding-top: 15px;
-}
-
-.sidebar-bottom .end-btn {
-  text-align: center;
-  border: 1px solid #e8a0b466;
-  color: #e8a0b4;
-}
-
-.sidebar-bottom .end-btn:hover {
   background: #3f242b;
 }
 
@@ -363,171 +352,265 @@ h1 span {
   padding: 25px;
 }
 
-/* Home: series lobby (game panel + player score cards) */
+/* Home: hero, then three cards (start or join a game, friends online, your stats), the
+   five games, and the connection strip at the bottom. */
 
-.game-layout {
-  display: flex;
-  justify-content: center;
-  align-items: stretch;
-  gap: 25px;
+.home-page {
   max-width: 1100px;
-  margin: auto;
+  margin: 0 auto;
 }
 
-.game-panel {
-  flex: 1;
-  min-height: 480px;
-  background: #16171b;
-  border: 1px solid #7d90f699;
-  border-radius: 20px;
+.home-hero {
+  text-align: center;
+  padding: 30px 0 35px;
+}
+
+.home-hero.compact {
+  padding: 10px 0 25px;
+}
+
+.home-hero h1 {
+  margin-bottom: 10px;
+}
+
+.home-hero p {
+  color: #a1a3ad;
+  font-size: 17px;
+  margin: 0 0 25px;
+}
+
+.home-hero.compact p {
+  margin: 0;
+}
+
+.home-play {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 0.8fr;
+  gap: 18px;
+  margin-bottom: 35px;
+}
+
+.home-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background: #16171bd9;
+  backdrop-filter: blur(10px);
+  border: 1px solid #ffffff14;
+  border-radius: 16px;
   box-shadow:
     0 1px 2px #0000004d,
     0 10px 30px #00000040;
-  padding: 35px;
+  text-align: left;
+}
+
+.home-card.primary {
+  border-color: #7d90f666;
+  background: linear-gradient(150deg, #1d2033e6, #16171bd9 70%);
+}
+
+.home-card h2 {
+  margin: 0;
+  font-size: 19px;
+  color: #ececf1;
+}
+
+.home-card p {
+  margin: 0;
+}
+
+/* Big call-to-action buttons and links */
+:where(main) button.primary,
+:where(main) a.button-link.primary {
+  background: #7d90f6;
+  border-color: #7d90f6;
+  color: #111218;
+  font-weight: 600;
+}
+
+:where(main) button.primary:hover:not(:disabled),
+:where(main) a.button-link.primary:hover {
+  background: #93a3f8;
+  border-color: #93a3f8;
+}
+
+:where(main) button.small,
+:where(main) a.button-link.small {
+  margin: 0;
+  padding: 7px 14px;
+  font-size: 13px;
+}
+
+.home-card .button-link {
+  margin-top: 0;
+  align-self: flex-start;
+}
+
+.home-card > button.primary {
+  align-self: flex-start;
+}
+
+.home-join {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #ffffff10;
+}
+
+.home-join input {
+  flex: 1;
+  min-width: 0;
+  text-transform: uppercase;
+}
+
+.home-friends {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.home-friends li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.home-friends .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #61ce88;
+  box-shadow: 0 0 8px #61ce8888;
+  flex-shrink: 0;
+}
+
+.home-friends .who {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
 }
 
-.panel-label {
-  color: #7d90f6;
-  font-size: 14px;
-  letter-spacing: 3px;
-  font-weight: bold;
-  margin-bottom: 30px;
+.home-friends .name {
+  color: #ececf1;
 }
 
-.game-panel h2 {
-  font-size: 32px;
-  margin-bottom: 20px;
+.home-friends .muted {
+  font-size: 13px;
 }
 
-.game-description {
-  color: #b2b4c3;
-  font-size: 16px;
-  max-width: 400px;
-  line-height: 1.6;
+.home-open {
+  font-size: 13px;
 }
 
-.game-picker {
+:where(main) a.home-stats {
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+
+:where(main) a.home-stats:hover {
+  border-color: #8b9cf7;
+}
+
+.home-stats-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.home-stats-row span {
+  display: flex;
+  flex-direction: column;
+  color: #a1a3ad;
+  font-size: 13px;
+}
+
+.home-stats-row b {
+  color: #ececf1;
+  font-size: 28px;
+}
+
+.home-stats > .muted {
+  margin-top: auto;
+  font-size: 13px;
+}
+
+.home-games h2 {
+  margin: 0 0 15px;
+  font-size: 15px;
+  color: #6e717c;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 600;
+}
+
+.home-games-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+
+.home-game {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  background: #16171bb3;
+  border: 1px solid #ffffff10;
+  border-radius: 14px;
+}
+
+.home-game .icon {
+  font-size: 26px;
+}
+
+.home-game .name {
+  color: #ececf1;
+  font-weight: 600;
+}
+
+.home-game .blurb {
+  color: #a1a3ad;
+  font-size: 13px;
+  flex: 1;
+}
+
+.home-game .points {
+  color: #e7d0b0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.connection-strip {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  margin: 10px 0 5px;
-}
-
-:where(main) .game-picker button {
-  border: 1px solid #424450;
-  color: #d2d3dc;
-  padding: 10px 16px;
-  font-size: 14px;
-}
-
-:where(main) .game-picker button.selected {
-  background: #29223d;
-  border-color: #eaaabc;
-  color: white;
-  box-shadow:
-    0 1px 2px #0000004d,
-    0 10px 30px #00000040;
-}
-
-.points-label {
-  color: #e7d0b0;
-  font-weight: bold;
-  margin: 25px 0;
-  min-height: 1.2em;
-}
-
-:where(main) .start-game {
-  border-radius: 10px;
-  padding: 13px 35px;
-  font-size: 16px;
-  box-shadow:
-    0 1px 2px #0000004d,
-    0 10px 30px #00000040;
-}
-
-.start-game:disabled {
-  opacity: 0.4;
-  cursor: default;
-  box-shadow: none;
-}
-
-.score-area {
-  width: 230px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.lobby .player-card {
-  flex: 1;
-  background: #16171b;
-  border-radius: 18px;
-  padding: 25px 15px;
-  text-align: center;
-}
-
-.lobby .player-one {
-  border: 1px solid #7d90f699;
-  box-shadow:
-    0 1px 2px #0000004d,
-    0 10px 30px #00000040;
-}
-
-.lobby .player-two {
-  border: 1px solid #eaaabc99;
-  box-shadow:
-    0 1px 2px #0000004d,
-    0 10px 30px #00000040;
-}
-
-.lobby .player-card p {
-  color: #b2b4c3;
-  font-size: 13px;
-  letter-spacing: 2px;
-}
-
-.lobby .player-card h2 {
-  font-size: 20px;
-}
-
-.lobby .player-card .score {
-  font-size: 55px;
-  font-weight: bold;
-  margin: 15px 0;
-}
-
-.lobby .player-one .score {
-  color: #7d90f6;
-}
-
-.lobby .player-two .score {
-  color: #eaaabc;
-}
-
-.lobby .player-card span {
-  color: #b2b4c3;
+  gap: 8px 28px;
+  margin-top: 40px;
+  padding: 14px;
+  border-top: 1px solid #ffffff10;
+  color: #6e717c;
   font-size: 13px;
 }
 
-:where(main) .next-btn {
-  border-color: #c5b5f3;
-  border-radius: 10px;
-  padding: 13px;
+.connection-strip b {
+  color: #a1a3ad;
+  font-weight: 600;
 }
 
-.bottom-info {
-  text-align: center;
-  margin-top: 30px;
-  color: #e7d0b0;
+.connection-strip b.good {
+  color: #61ce88;
 }
 
-/* Home: connection status box */
+.connection-strip b.bad {
+  color: #e8a0b4;
+}
+
+/* Placeholder pages: centred card */
 
 .home {
   max-width: 520px;
@@ -569,139 +652,200 @@ h1 span {
   border-color: #8b9cf7;
 }
 
-.status-table {
+/* Profile: header (avatar, name, Log out), four stat tiles, then two panels side by side:
+   record by game (with win/draw/loss bars) and recent games. */
+
+.profile {
+  max-width: 1000px;
   margin: 0 auto;
-  border-collapse: collapse;
-  text-align: left;
 }
 
-.status-table th {
-  color: #b2b4c3;
-  font-weight: normal;
-  padding: 4px 25px 4px 0;
-}
-
-/* Profile */
-
-.profile-card {
-  max-width: 750px;
-  margin: 0 auto 25px;
-  text-align: center;
-  padding: 30px;
-  background: #16171b;
-  border: 1px solid #eaaabc99;
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 28px 30px;
+  margin-bottom: 20px;
+  background: linear-gradient(120deg, #1c1d2a, #16171b 60%);
+  border: 1px solid #ffffff14;
   border-radius: 18px;
   box-shadow:
     0 1px 2px #0000004d,
     0 10px 30px #00000040;
 }
 
-.profile-card .avatar {
-  font-size: 50px;
+.profile-avatar {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  font-weight: 700;
+  color: #16171b;
+  background: linear-gradient(135deg, #7d90f6, #eaaabc);
 }
 
-.profile-card h2 {
-  font-size: 25px;
-}
-
-.name-edit,
-.input-row {
-  display: flex;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.name-edit input,
-.input-row input {
+.profile-name {
   flex: 1;
   min-width: 0;
 }
 
-.stats-grid {
-  max-width: 900px;
-  margin: 0 auto 30px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-
-.stat-card {
-  background: #16171b;
-  padding: 25px;
-  border-radius: 15px;
-  text-align: center;
-}
-
-.stat-card.cyan {
-  border: 1px solid #7d90f699;
-}
-
-.stat-card.pink {
-  border: 1px solid #eaaabc99;
-}
-
-.stat-card.purple {
-  border: 1px solid #c5b5f399;
-}
-
-.stat-card p {
-  color: #b2b4c3;
-}
-
-.stat-card h2 {
-  font-size: 35px;
-  color: #e7d0b0;
-}
-
-.profile-details {
-  max-width: 900px;
-  margin: auto;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
+.profile-name h1 {
+  margin: 0;
+  font-size: 32px;
   text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.detail-card {
-  background: #16171b;
-  border: 1px solid #424450;
-  border-radius: 15px;
-  padding: 25px;
+.profile-name p {
+  margin: 4px 0 0;
 }
 
-.detail-card h2 {
-  color: #7d90f6;
-  font-size: 20px;
-  margin-top: 0;
+:where(main) .profile-actions .logout-btn:hover:not(:disabled) {
+  border-color: #e8a0b4;
+  color: #e8a0b4;
 }
 
-.detail-card:last-child {
-  grid-column: span 2;
-}
-
-/* Profile: wins / losses / draws under Games Played, and the Game History list */
-
-.stat-card .stat-detail {
-  margin: 6px 0 0;
-  font-size: 13px;
-}
-
-.muted.center {
+.profile-error {
+  color: #e8a0b4;
   text-align: center;
-  margin: -15px 0 25px;
 }
 
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.profile-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 22px;
+  background: #16171bd9;
+  border: 1px solid #ffffff14;
+  border-top: 3px solid var(--tone);
+  border-radius: 14px;
+}
+
+.profile-stat .value {
+  font-size: 32px;
+  font-weight: 700;
+  color: #ececf1;
+}
+
+.profile-stat .label {
+  color: #a1a3ad;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.profile-stat.blue {
+  --tone: #7d90f6;
+}
+.profile-stat.green {
+  --tone: #61ce88;
+}
+.profile-stat.purple {
+  --tone: #c5b5f3;
+}
+.profile-stat.pink {
+  --tone: #eaaabc;
+}
+
+.profile-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.profile-panel {
+  text-align: left;
+  padding: 24px;
+  background: #16171bd9;
+  border: 1px solid #ffffff14;
+  border-radius: 16px;
+}
+
+.profile-panel h2 {
+  margin: 0 0 16px;
+  font-size: 16px;
+  color: #ececf1;
+}
+
+/* Record by game */
+
+.record-list,
 .history-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
+.record-row {
+  padding: 10px 0;
+}
+
+.record-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 7px;
+}
+
+.record-game {
+  color: #ececf1;
+}
+
+.record-numbers {
+  font-size: 13px;
+}
+
+.record-numbers b {
+  font-weight: 600;
+}
+
+.record-bar {
+  display: flex;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #ffffff0f;
+}
+
+.profile .w {
+  color: #61ce88;
+}
+.profile .d {
+  color: #a1a3ad;
+}
+.profile .l {
+  color: #e8a0b4;
+}
+
+.profile .record-bar .w {
+  background: #61ce88;
+}
+.profile .record-bar .d {
+  background: #6e717c;
+}
+.profile .record-bar .l {
+  background: #e8a0b4;
+}
+
+/* Recent games */
+
 .history-row {
   display: flex;
   align-items: center;
-  gap: 15px;
-  padding: 10px 0;
+  gap: 14px;
+  padding: 11px 0;
   border-bottom: 1px solid #ffffff10;
 }
 
@@ -710,26 +854,40 @@ h1 span {
 }
 
 .history-result {
-  width: 70px;
+  width: 64px;
   flex-shrink: 0;
+  padding: 4px 0;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .history-row.win .history-result {
   color: #61ce88;
+  background: #61ce881a;
 }
 
 .history-row.loss .history-result {
   color: #e8a0b4;
+  background: #e8a0b41a;
 }
 
 .history-row.draw .history-result,
 .history-row.abandoned .history-result {
   color: #a1a3ad;
+  background: #ffffff0d;
 }
 
 .history-what {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+
+.history-game {
   color: #ececf1;
 }
 
@@ -737,6 +895,10 @@ h1 span {
   color: #6e717c;
   font-size: 13px;
   white-space: nowrap;
+}
+
+.profile-panel .empty {
+  margin: 0;
 }
 
 /* Games list */
@@ -784,23 +946,24 @@ h1 span {
 /* Smaller screens (from the design) */
 
 @media (max-width: 1000px) {
-  .game-layout {
-    flex-direction: column;
+  .home-play {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .score-area {
-    width: 100%;
-    flex-direction: row;
-    flex-wrap: wrap;
+  .home-games-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 
-  .lobby .player-card {
-    min-width: 180px;
+  .profile-columns {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 700px) {
+  /* On phones the sidebar sits under the header instead of beside it, so the header can
+     scroll away normally. */
   header {
+    position: static;
     height: auto;
     padding: 15px;
     flex-direction: column;
@@ -829,10 +992,6 @@ h1 span {
     padding: 10px;
   }
 
-  .sidebar-bottom {
-    margin-top: 10px;
-  }
-
   main {
     margin-left: 0;
     padding: 20px 12px;
@@ -842,23 +1001,22 @@ h1 span {
     font-size: 32px;
   }
 
-  .game-panel {
-    min-height: 350px;
-    padding: 20px;
-  }
-
-  .stats-grid,
-  .profile-details {
+  .home-play,
+  .home-games-grid {
     grid-template-columns: 1fr;
   }
 
-  .detail-card:last-child {
-    grid-column: auto;
+  .profile-header {
+    flex-wrap: wrap;
+    padding: 22px;
   }
 
-  .name-edit,
-  .input-row {
-    flex-direction: column;
+  .profile-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .profile-columns {
+    grid-template-columns: 1fr;
   }
 }
 

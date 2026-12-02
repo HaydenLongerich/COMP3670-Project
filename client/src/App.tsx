@@ -24,7 +24,7 @@ export default function App() {
       {(signedIn, loginPanel, username) => (
         <Routes>
           <Route element={<LoungeLayout signedIn={signedIn} />}>
-            <Route index element={<HomePage />} />
+            <Route index element={<HomePage signedIn={signedIn} username={username} />} />
             <Route path="games" element={<GamesPage />} />
             <Route path="games/tic-tac-toe" element={<TicTacToe />} />
             <Route path="games/connect-4" element={<Connect4 />} />
