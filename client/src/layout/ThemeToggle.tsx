@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-// Light / dark mode. The choice is kept in localStorage; before you pick, the site follows
-// your system setting. index.html applies it before the page draws, so there's no flash.
+// Light / dark mode. Light is the default; picking dark here is kept in localStorage.
+// index.html applies it before the page draws, so there's no flash.
 // The theme is the `data-theme` attribute on <html>, which index.css reads.
 
 type Theme = 'light' | 'dark';

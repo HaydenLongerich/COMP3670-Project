@@ -14,10 +14,10 @@
       rel="stylesheet"
     />
     <script>
-      // Apply the saved light/dark choice (or the system setting) before the page draws.
+      // Light mode by default; dark only if you picked it with the toggle. Applied before the
+      // page draws, so there's no flash.
       try {
-        const saved = localStorage.getItem('theme');
-        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        const dark = localStorage.getItem('theme') === 'dark';
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       } catch {
         document.documentElement.dataset.theme = 'light';

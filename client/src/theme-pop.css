@@ -257,20 +257,14 @@ h1 span,
   display: none;
 }
 
-/* ---------- Home: the sky becomes a striped lilac banner ---------- */
+/* ---------- Home: the top section sits on the page's own background ---------- */
 
 .hero,
 [data-theme='dark'] .hero {
   min-height: 0;
   padding-bottom: 64px;
-  background: repeating-linear-gradient(-45deg, #b79cff 0 26px, #ab8cff 26px 52px);
-  border-bottom: 3px solid var(--pop-line);
-  color: var(--pop-ink);
-}
-
-[data-theme='dark'] .hero {
-  background: repeating-linear-gradient(-45deg, #3a2a6b 0 26px, #33255f 26px 52px);
-  color: var(--pop-cream);
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .hero-sun,
