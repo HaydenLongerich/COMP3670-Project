@@ -220,7 +220,7 @@ h1 span,
 }
 
 .avatar {
-  background: var(--pop-teal);
+  background: var(--carnation);
   color: var(--pop-ink);
   border: 2px solid var(--pop-line);
 }
@@ -291,7 +291,8 @@ h1 span,
   paint-order: stroke fill;
 }
 
-/* Game buttons: chunky outlined tiles, each in its own colour. */
+/* Game buttons: chunky outlined tiles, one sunset-palette colour each, in order:
+   Bright Peony, Pink Carnation, Cotton Candy, Light Caramel, Mustard. */
 .game-orb {
   color: inherit;
   text-shadow: none;
@@ -305,19 +306,19 @@ h1 span,
 }
 
 .orb-row .game-orb:nth-child(1) .orb {
-  background: var(--pop-pink);
+  background: var(--peony);
 }
 .orb-row .game-orb:nth-child(2) .orb {
-  background: var(--pop-teal);
+  background: var(--carnation);
 }
 .orb-row .game-orb:nth-child(3) .orb {
-  background: #ffffff;
+  background: var(--cotton-candy);
 }
 .orb-row .game-orb:nth-child(4) .orb {
-  background: var(--pop-blue);
+  background: var(--caramel);
 }
 .orb-row .game-orb:nth-child(5) .orb {
-  background: var(--pop-orange);
+  background: var(--mustard);
 }
 
 .game-orb .orb svg {
@@ -425,19 +426,19 @@ h1 span,
   color: var(--peony-ink);
 }
 
-/* Profile tiles: each stat in its own loud colour. */
+/* Profile tiles: one sunset-palette colour each (Peony, Cotton Candy, Mustard). */
 .stat,
 [data-theme='dark'] .stat {
-  background: var(--pop-lilac) !important;
+  background: var(--peony) !important;
   color: var(--pop-ink);
 }
 
 .stats .stat:nth-child(2) {
-  background: var(--pop-pink) !important;
+  background: var(--cotton-candy) !important;
 }
 
 .stats .stat:nth-child(3) {
-  background: var(--pop-teal) !important;
+  background: var(--mustard) !important;
 }
 
 .stat span,
