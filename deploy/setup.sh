@@ -71,7 +71,26 @@ if [ ! -f "$KEY_FILE" ]; then
   install -d -o "$APP_USER" -g "$APP_USER" -m 700 "$APP_HOME/.ssh"
   as_app ssh-keygen -t ed25519 -N "" -C "grp22-vm-deploy" -f "$KEY_FILE" >/dev/null
 fi
-as_app bash -c "ssh-keyscan -t ed25519 github.com >> '$APP_HOME/.ssh/known_hosts' 2>/dev/null; sort -u -o '$APP_HOME/.ssh/known_hosts' '$APP_HOME/.ssh/known_hosts'"
+
+# Reach GitHub over SSH: port 22 if it answers, else GitHub's port-443 SSH (some campus networks
+# stall one of them). Short timeouts so nothing hangs forever.
+SSH_CFG=$APP_HOME/.ssh/config
+reach() { as_app timeout 20 ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
+  -p "$2" -T "git@$1" 2>&1 | grep -qiE "successfully authenticated|permission denied"; }
+if [ ! -f "$SSH_CFG" ]; then
+  say "Checking how this VM can reach GitHub"
+  if reach github.com 22; then
+    printf 'Host github.com\n  ConnectTimeout 15\n  ServerAliveInterval 15\n' > "$SSH_CFG"
+    echo "GitHub SSH on port 22 works."
+  elif reach ssh.github.com 443; then
+    printf 'Host github.com\n  HostName ssh.github.com\n  Port 443\n  ConnectTimeout 15\n  ServerAliveInterval 15\n' > "$SSH_CFG"
+    echo "Port 22 is blocked; using GitHub's SSH on port 443."
+  else
+    die "This VM can't reach GitHub over SSH (ports 22 and 443). Ask the CS department to allow outgoing SSH to github.com."
+  fi
+  chown "$APP_USER:$APP_USER" "$SSH_CFG"
+  chmod 600 "$SSH_CFG"
+fi
 
 if [ ! -d "$APP_DIR/.git" ]; then
   until as_app git ls-remote "$REPO" >/dev/null 2>&1; do
