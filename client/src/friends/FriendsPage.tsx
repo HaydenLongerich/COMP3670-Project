@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import {
   TABLE_GAMES,
   USERNAME_MAX,
@@ -7,6 +8,8 @@ import {
   type TableReply,
   type UserId,
 } from '@group22/shared';
+import { api } from '../play/api';
+import { Invitations } from '../play/Invitations';
 import { Toasts, toast } from '../play/toasts';
 import { friendsApi, useFriends } from './useFriends';
 import '../play/play.css';
@@ -24,6 +27,7 @@ function activity(friend: Friend): string {
 
 /** /friends: add friends by username, answer requests, and see what your friends are doing. */
 export default function FriendsPage() {
+  const navigate = useNavigate();
   const { view, setView } = useFriends();
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -65,6 +69,19 @@ export default function FriendsPage() {
     else if (sentTo) toast(`Request sent to ${sentTo.user.username}.`, 'good');
   }
 
+  /** Invite a friend to your table (one is opened if you have none), then go and wait there. */
+  async function invite(friend: Friend) {
+    setBusy(true);
+    const reply = await api.invite(friend.user.id);
+    setBusy(false);
+    if (!reply.ok) {
+      toast(`${reply.status} · ${reply.error}`, 'bad');
+      return;
+    }
+    toast(`Invited ${friend.user.username}.`, 'good');
+    navigate(`/play/${reply.data.code}`);
+  }
+
   /** Two clicks, like Forfeit: removing a friend can't be undone. */
   function remove(friend: Friend) {
     const id = friend.user.id;
@@ -86,6 +103,8 @@ export default function FriendsPage() {
         Add friends by their username. Once they accept, you can see when they're online and what
         they're playing.
       </p>
+
+      <Invitations />
 
       <form className="card add-friend" onSubmit={add}>
         <h2>Add a friend</h2>
@@ -161,6 +180,21 @@ export default function FriendsPage() {
                       </span>
                     </span>
                     <span className="actions">
+                      {friend.online && friend.table?.open && (
+                        <Link className="button-link" to={`/play/${friend.table.code}`}>
+                          Join
+                        </Link>
+                      )}
+                      {friend.online && (
+                        <button
+                          type="button"
+                          className="green"
+                          disabled={busy}
+                          onClick={() => void invite(friend)}
+                        >
+                          Invite
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="red"

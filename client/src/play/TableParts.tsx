@@ -1,16 +1,21 @@
 // The pieces of the table page: scoreboard, proposals, game picker, series log,
 // invite card and the final scoreboard.
 import { useState } from 'react';
+import { Link } from 'react-router';
 import {
   TABLE_GAMES,
   TABLE_GAME_ORDER,
+  type Friend,
   type Proposal,
   type Seat,
   type SeriesResult,
   type TableGame,
   type TableView,
 } from '@group22/shared';
+import { useFriends } from '../friends/useFriends';
+import { api, toastError } from './api';
 import { onThisComputer, useConnectionInfo } from './connection';
+import { toast } from './toasts';
 import { isPlayable } from './boards';
 
 export const other = (seat: Seat): Seat => (seat === 0 ? 1 : 0);
@@ -136,8 +141,94 @@ export function InviteCard({ table }: { table: TableView }) {
             at <code>{here}</code>
           </>
         )}
-        , log in with a second account and join from there.
+        , log in with a second account, add each other as friends (or pick "Anyone with the code"
+        below), and join from there.
       </p>
+
+      <WhoCanJoin table={table} />
+      <FriendInvites table={table} />
+    </div>
+  );
+}
+
+/**
+ * Friends only (the default) or anyone with the code. The server enforces it: anyone else
+ * trying to sit down gets "403 · ... friends only", and the table isn't listed for them.
+ */
+function WhoCanJoin({ table }: { table: TableView }) {
+  const [busy, setBusy] = useState(false);
+  async function choose(friendsOnly: boolean) {
+    setBusy(true);
+    toastError(await api.privacy(friendsOnly));
+    setBusy(false);
+  }
+  return (
+    <div className="who-can-join">
+      <p className="muted small">Who can join:</p>
+      <div className="choice" role="group" aria-label="Who can join">
+        <button
+          type="button"
+          className={table.friendsOnly ? 'chosen' : ''}
+          aria-pressed={table.friendsOnly}
+          disabled={busy || table.friendsOnly}
+          onClick={() => void choose(true)}
+        >
+          Friends only
+        </button>
+        <button
+          type="button"
+          className={table.friendsOnly ? '' : 'chosen'}
+          aria-pressed={!table.friendsOnly}
+          disabled={busy || !table.friendsOnly}
+          onClick={() => void choose(false)}
+        >
+          Anyone with the code
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Your online friends, each with an Invite button. The invite pops up on their screen. */
+function FriendInvites({ table }: { table: TableView }) {
+  const { view } = useFriends();
+  const [busy, setBusy] = useState(false);
+  if (view === null) return null;
+  const online = view.friends.filter((friend) => friend.online);
+
+  async function invite(friend: Friend) {
+    setBusy(true);
+    const reply = await api.invite(friend.user.id);
+    setBusy(false);
+    if (reply.ok) toast(`Invited ${friend.user.username}.`, 'good');
+    else toastError(reply);
+  }
+
+  return (
+    <div className="friend-invites">
+      <h3>Invite a friend</h3>
+      {online.length === 0 ? (
+        <p className="muted small">
+          None of your friends are online. <Link to="/friends">Add friends</Link>
+        </p>
+      ) : (
+        <ul>
+          {online.map((friend) => {
+            const here = friend.table?.code === table.code;
+            return (
+              <li key={friend.user.id}>
+                <span className="name">{friend.user.username}</span>
+                <span className="muted small">
+                  {here ? 'at this table' : friend.table ? 'at another table' : 'online'}
+                </span>
+                <button type="button" disabled={busy || here} onClick={() => void invite(friend)}>
+                  Invite
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

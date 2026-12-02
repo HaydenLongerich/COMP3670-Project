@@ -10,8 +10,11 @@ export const USERNAME_MAX = 30;
 export interface FriendPresence {
   /** Has the site open, so there's a live connection to the server. */
   online: boolean;
-  /** The table they sit at, and the game being played there (null = picking a game). */
-  table: { code: string; game: TableGame | null } | null;
+  /**
+   * The table they sit at, the game being played there (null = picking a game), and whether
+   * its other seat is free, so you could join them.
+   */
+  table: { code: string; game: TableGame | null; open: boolean } | null;
 }
 
 export interface Friend extends FriendPresence {

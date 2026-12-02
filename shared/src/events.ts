@@ -16,6 +16,7 @@ import type {
   Notice,
   Proposal,
   TableAck,
+  TableInvite,
   TableSummary,
   TableView,
 } from './tables';
@@ -58,6 +59,10 @@ export interface ClientToServerEvents {
   'table:move': (move: GameMove, ack: TableAck) => void;
   /** Give up the current game (the other player gets its points). */
   'table:forfeit': (ack: TableAck) => void;
+  /** Friends only (true, the default) or anyone with the code (false) can take the free seat. */
+  'table:privacy': (friendsOnly: boolean, ack: TableAck) => void;
+  /** Invite a friend to your table. Not at a table yet? One is opened for you first. */
+  'table:invite': (userId: UserId, ack: TableAck<TableView>) => void;
   /** Your connection's 4-tuple and the server's LAN addresses. */
   'net:info': (ack: (info: ConnectionInfo) => void) => void;
 
@@ -90,6 +95,8 @@ export interface ServerToClientEvents {
   'table:state': (view: TableView) => void;
   /** Short message for a toast, e.g. "Mimi said no to Battleship". */
   'table:notice': (notice: Notice) => void;
+  /** A friend invited you to their table. */
+  'table:invited': (invite: TableInvite) => void;
 
   /** Your friends list changed: a request, an answer, or a friend came online or sat down. */
   'friends:update': (view: FriendsView) => void;

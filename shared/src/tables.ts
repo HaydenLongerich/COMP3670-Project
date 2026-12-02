@@ -160,6 +160,11 @@ export interface TableView {
   /** Index = seat. null = empty seat. */
   players: [TablePlayer | null, TablePlayer | null];
   status: TableStatus;
+  /**
+   * Only friends of the player sitting here can take the free seat (the default). Either
+   * player can switch the table to "anyone with the code".
+   */
+  friendsOnly: boolean;
   proposal: PendingProposal | null;
   history: SeriesResult[];
   /** The running game, or the last finished one (so its final board stays visible). */
@@ -173,6 +178,14 @@ export interface TableSummary {
   status: TableStatus;
   /** Game being played right now, if any. */
   game: TableGame | null;
+  /** A friends-only table is only listed for the friends of the players sitting there. */
+  friendsOnly: boolean;
+}
+
+/** A friend asked you to sit at their table. */
+export interface TableInvite {
+  from: PublicUser;
+  code: string;
 }
 
 export interface Notice {

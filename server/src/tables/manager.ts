@@ -14,6 +14,7 @@ import {
   type Seat,
   type SeriesResult,
   type TableGame,
+  type TableInvite,
   type TablePlayer,
   type TableStatus,
   type TableSummary,
@@ -48,8 +49,10 @@ export interface TableOutbox {
   /** A player's view of their table (to every tab they have open). */
   state(userId: UserId, view: TableView): void;
   notice(userId: UserId, notice: Notice): void;
-  /** The list of tables changed. */
-  lobby(tables: TableSummary[]): void;
+  /** The list of tables this player may see changed (only sent while they watch the lobby). */
+  lobby(userId: UserId, tables: TableSummary[]): void;
+  /** A friend invited this player to their table. */
+  invite(userId: UserId, invite: TableInvite): void;
 }
 
 export interface TableOptions {
@@ -62,6 +65,12 @@ export interface TableOptions {
    * offline, sat down, left a table, or a game at their table started or ended.
    */
   onActivity?: (userId: UserId) => void;
+  /**
+   * Who is friends with whom. With it, new tables are friends-only: only friends of the
+   * player sitting there can take the free seat or see the table in the lobby. Without it
+   * (the older tests), every table is open to anyone with the code.
+   */
+  friends?: { areFriends(a: UserId, b: UserId): boolean };
 }
 
 /** A page refresh closes the socket and opens a new one; within this, nobody is told. */
@@ -99,6 +108,8 @@ interface Table {
   game: Game | null;
   gamesStarted: number;
   cleanupTimer: unknown;
+  /** Only friends of the seated player can join (and see it in the lobby). */
+  friendsOnly: boolean;
 }
 
 export class TableManager {
@@ -113,7 +124,13 @@ export class TableManager {
   private readonly random: () => number;
   private readonly engines: (game: TableGame) => AnyEngine | undefined;
   private readonly onActivity: (userId: UserId) => void;
-  private lastLobby = '';
+  private readonly friends: TableOptions['friends'];
+  /** userId -> how many of their tabs are looking at the lobby. */
+  private readonly lobbyWatchers = new Map<UserId, number>();
+  /** userId -> the lobby list last sent to them, so an unchanged list isn't sent again. */
+  private readonly lastLobby = new Map<UserId, string>();
+  /** Everyone who connected, so messages can use their name. */
+  private readonly known = new Map<UserId, PublicUser>();
 
   constructor(
     private readonly out: TableOutbox,
@@ -123,12 +140,14 @@ export class TableManager {
     this.random = options.random ?? Math.random;
     this.engines = options.engines ?? engineFor;
     this.onActivity = options.onActivity ?? (() => {});
+    this.friends = options.friends;
   }
 
   // ---- connections -----------------------------------------------------------------------
 
   /** A socket of this user connected (new tab, refresh, or back after a Wi-Fi drop). */
   connected(user: PublicUser): void {
+    this.known.set(user.id, user);
     const count = (this.socketCount.get(user.id) ?? 0) + 1;
     this.socketCount.set(user.id, count);
 
@@ -205,6 +224,7 @@ export class TableManager {
       game: null,
       gamesStarted: 0,
       cleanupTimer: null,
+      friendsOnly: this.friends !== undefined,
     };
     this.tables.set(table.code, table);
     this.sit(table, 0, user);
@@ -227,6 +247,11 @@ export class TableManager {
 
     const free = table.players.indexOf(null);
     if (free === -1) throw new TableError(409, `Table ${code} is full (2 players).`);
+    // The server decides who may sit down, never the browser (security-I slide 6).
+    const seated = table.players.find((p) => p !== null);
+    if (seated && !this.mayJoin(table, user.id)) {
+      throw new TableError(403, `Table ${code} is for ${seated.user.username}'s friends only.`);
+    }
     this.leaveForNewTable(user);
 
     // A new opponent means a fresh series.
@@ -350,18 +375,87 @@ export class TableManager {
     this.broadcast(table);
   }
 
-  /** Tables for the lobby list: joinable ones first. Tables where nobody is online are hidden. */
-  summaries(): TableSummary[] {
+  /**
+   * Tables for the lobby list: joinable ones first. Tables where nobody is online are hidden,
+   * and so are friends-only tables, unless the viewer sits there or is a friend of someone
+   * who does. Like the hidden game information, a player is only ever sent what they may see.
+   */
+  summaries(viewerId?: UserId): TableSummary[] {
     const rank: Record<TableStatus, number> = { waiting: 0, choosing: 1, playing: 2, ended: 3 };
     return [...this.tables.values()]
       .filter((table) => table.players.some((p) => p && this.isOnline(p.user.id)))
+      .filter((table) => viewerId === undefined || this.mayList(table, viewerId))
       .map((table) => ({
         code: table.code,
         players: table.players.filter((p) => p !== null).map((p) => p.user),
         status: this.status(table),
         game: this.isPlaying(table) ? table.game!.game : null,
+        friendsOnly: table.friendsOnly,
       }))
       .sort((a, b) => rank[a.status] - rank[b.status] || a.code.localeCompare(b.code));
+  }
+
+  /** Start sending this player the lobby list (one call per tab). Returns the list now. */
+  watchLobby(user: PublicUser): TableSummary[] {
+    this.lobbyWatchers.set(user.id, (this.lobbyWatchers.get(user.id) ?? 0) + 1);
+    const tables = this.summaries(user.id);
+    this.lastLobby.set(user.id, JSON.stringify(tables));
+    return tables;
+  }
+
+  unwatchLobby(user: PublicUser): void {
+    const left = (this.lobbyWatchers.get(user.id) ?? 1) - 1;
+    if (left > 0) {
+      this.lobbyWatchers.set(user.id, left);
+      return;
+    }
+    this.lobbyWatchers.delete(user.id);
+    this.lastLobby.delete(user.id);
+  }
+
+  /** Friendships changed, so the friends-only tables these players may see changed too. */
+  refreshLobby(userIds: UserId[]): void {
+    for (const userId of userIds) this.publishLobbyTo(userId);
+  }
+
+  /** Friends only (true) or anyone with the code (false) can take the free seat. */
+  setFriendsOnly(user: PublicUser, raw: unknown): void {
+    const { table, player } = this.mustFind(user.id);
+    if (typeof raw !== 'boolean') throw new TableError(400, 'Choose friends only or anyone.');
+    if (table.friendsOnly === raw) return;
+    table.friendsOnly = raw;
+    const now = raw ? 'friends only' : 'open to anyone with the code';
+    this.tellOther(table, player.seat, `${user.username} made the table ${now}.`, 'info');
+    this.broadcast(table);
+  }
+
+  /** Invite a friend to your table. Not at a table yet? Open one for you first. */
+  invite(user: PublicUser, rawId: unknown): TableView {
+    if (!this.friends) throw new TableError(409, 'Invites need the friends list.');
+    if (typeof rawId !== 'string' || !/^[1-9]\d*$/.test(rawId)) {
+      throw new TableError(400, 'That is not a player id.');
+    }
+    if (rawId === user.id) throw new TableError(400, "You can't invite yourself.");
+    if (!this.friends.areFriends(user.id, rawId)) {
+      throw new TableError(403, 'You can only invite your friends.');
+    }
+    const name = this.known.get(rawId)?.username ?? 'Your friend';
+    if (!this.isOnline(rawId)) throw new TableError(409, `${name} is offline right now.`);
+
+    let found = this.find(user.id);
+    if (found?.table.players.some((p) => p?.user.id === rawId)) {
+      throw new TableError(409, `${name} is already at your table.`);
+    }
+    if (found && !found.table.players.includes(null)) {
+      throw new TableError(409, 'Your table is full.');
+    }
+    if (!found) {
+      this.host(user);
+      found = this.find(user.id)!;
+    }
+    // Pushed to the friend's open tabs straight away (no request from them needed).
+    this.out.invite(rawId, { from: user, code: found.table.code });
+    return this.viewFor(found.table, found.player.seat);
   }
 
   /** Code of the table a user sits at (for tests and the lobby). */
@@ -375,7 +469,9 @@ export class TableManager {
     const game = found && this.isPlaying(found.table) ? found.table.game!.game : null;
     return {
       online: this.isOnline(userId),
-      table: found ? { code: found.table.code, game } : null,
+      table: found
+        ? { code: found.table.code, game, open: found.table.players.includes(null) }
+        : null,
     };
   }
 
@@ -544,6 +640,7 @@ export class TableManager {
       you: seat,
       players: [this.publicPlayer(table.players[0]), this.publicPlayer(table.players[1])],
       status: this.status(table),
+      friendsOnly: table.friendsOnly,
       proposal: table.proposal,
       history: table.history,
       game: game
@@ -578,13 +675,31 @@ export class TableManager {
     this.publishLobby();
   }
 
-  /** Tell lobby watchers, but only when the list actually changed. */
+  /** Tell each lobby watcher, but only when the list they may see actually changed. */
   private publishLobby() {
-    const tables = this.summaries();
+    for (const userId of this.lobbyWatchers.keys()) this.publishLobbyTo(userId);
+  }
+
+  private publishLobbyTo(userId: UserId) {
+    if (!this.lobbyWatchers.has(userId)) return;
+    const tables = this.summaries(userId);
     const json = JSON.stringify(tables);
-    if (json === this.lastLobby) return;
-    this.lastLobby = json;
-    this.out.lobby(tables);
+    if (json === this.lastLobby.get(userId)) return;
+    this.lastLobby.set(userId, json);
+    this.out.lobby(userId, tables);
+  }
+
+  /** May this player take the free seat? Open tables: anyone. Friends-only: friends. */
+  private mayJoin(table: Table, userId: UserId): boolean {
+    if (!table.friendsOnly || !this.friends) return true;
+    return table.players.every((p) => !p || this.friends!.areFriends(userId, p.user.id));
+  }
+
+  /** May this player see the table in the lobby? Same rule, and you always see your own. */
+  private mayList(table: Table, userId: UserId): boolean {
+    if (table.players.some((p) => p?.user.id === userId)) return true;
+    if (!table.friendsOnly || !this.friends) return true;
+    return table.players.some((p) => p && this.friends!.areFriends(userId, p.user.id));
   }
 
   private tell(player: Player | null, text: string, tone: Notice['tone']) {

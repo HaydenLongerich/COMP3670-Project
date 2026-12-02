@@ -11,6 +11,7 @@ import {
   type PublicUser,
   type Seat,
   type TableGame,
+  type TableInvite,
   type TableSummary,
   type TableView,
 } from '@group22/shared';
@@ -63,7 +64,8 @@ class FakeClock implements Clock {
 class Inbox implements TableOutbox {
   states = new Map<string, TableView[]>();
   notices = new Map<string, Notice[]>();
-  lobbies: TableSummary[][] = [];
+  lobbies = new Map<string, TableSummary[][]>();
+  invites: { to: string; invite: TableInvite }[] = [];
 
   state(userId: string, view: TableView) {
     this.states.set(userId, [...(this.states.get(userId) ?? []), view]);
@@ -71,8 +73,15 @@ class Inbox implements TableOutbox {
   notice(userId: string, notice: Notice) {
     this.notices.set(userId, [...(this.notices.get(userId) ?? []), notice]);
   }
-  lobby(tables: TableSummary[]) {
-    this.lobbies.push(tables);
+  lobby(userId: string, tables: TableSummary[]) {
+    this.lobbies.set(userId, [...(this.lobbies.get(userId) ?? []), tables]);
+  }
+  invite(to: string, invite: TableInvite) {
+    this.invites.push({ to, invite });
+  }
+  /** The last lobby list sent to this player (undefined if none). */
+  lastLobby(user: PublicUser): TableSummary[] | undefined {
+    return this.lobbies.get(user.id)?.at(-1);
   }
   last(user: PublicUser): TableView {
     const views = this.states.get(user.id) ?? [];
@@ -135,6 +144,7 @@ function setup() {
   const inbox = new Inbox();
   const tables = new TableManager(inbox, { clock, random: () => 0.1, engines });
   for (const user of [ayush, mimi, drew]) tables.connected(user);
+  tables.watchLobby(drew); // drew has the lobby open in these tests
   return { clock, inbox, tables };
 }
 
@@ -173,7 +183,7 @@ test('hosting opens a table with a 4-character code and lists it in the lobby', 
   assert.match(view.code, /^[A-Z2-9]{4}$/);
   assert.equal(view.status, 'waiting');
   assert.equal(view.you, 0);
-  assert.equal(inbox.lobbies.at(-1)?.[0]?.code, view.code);
+  assert.equal(inbox.lastLobby(drew)?.[0]?.code, view.code);
 });
 
 test('joining by code seats the second player, even typed in lower case with spaces', () => {
@@ -353,7 +363,7 @@ test('the last player leaving closes the table', () => {
   tables.leave(mimi);
   tables.leave(ayush);
   rejects(() => tables.join(drew, code), 404);
-  assert.deepEqual(inbox.lobbies.at(-1), []);
+  assert.deepEqual(inbox.lastLobby(drew), []);
 });
 
 test("you can't walk away from a running game by hosting another table", () => {
@@ -444,11 +454,14 @@ test("friends are told when a player's status changes, but not about a quick ref
   tables.propose(ayush, { kind: 'play', game: 'connect4' });
   tables.respond(mimi, true);
   assert.deepEqual(drain().sort(), [ayush.id, mimi.id].sort(), 'a game started');
-  assert.deepEqual(tables.presence(mimi.id), { online: true, table: { code, game: 'connect4' } });
+  assert.deepEqual(tables.presence(mimi.id), {
+    online: true,
+    table: { code, game: 'connect4', open: false },
+  });
 
   tables.forfeit(mimi);
   assert.deepEqual(drain().sort(), [ayush.id, mimi.id].sort(), 'the game ended');
-  assert.deepEqual(tables.presence(ayush.id).table, { code, game: null });
+  assert.deepEqual(tables.presence(ayush.id).table, { code, game: null, open: false });
 
   tables.disconnected(mimi);
   tables.connected(mimi); // a refresh
@@ -463,4 +476,112 @@ test("friends are told when a player's status changes, but not about a quick ref
   tables.leave(ayush);
   assert.ok(drain().includes(ayush.id), 'left the table');
   assert.equal(tables.presence(ayush.id).table, null);
+});
+
+// ---- friends-only tables and invites (step 12) --------------------------------------------
+
+/** A manager with a friends list, like the real server: new tables are friends-only. */
+function withFriends(...pairs: [PublicUser, PublicUser][]) {
+  const key = (a: string, b: string) => [a, b].sort().join('+');
+  const friendships = new Set(pairs.map(([a, b]) => key(a.id, b.id)));
+  const clock = new FakeClock();
+  const inbox = new Inbox();
+  const tables = new TableManager(inbox, {
+    clock,
+    random: () => 0.1,
+    engines,
+    friends: { areFriends: (a, b) => friendships.has(key(a, b)) },
+  });
+  for (const user of [ayush, mimi, drew]) tables.connected(user);
+  const befriend = (a: PublicUser, b: PublicUser) => friendships.add(key(a.id, b.id));
+  return { clock, inbox, tables, befriend };
+}
+
+const sawTable = (inbox: Inbox, user: PublicUser, code: string) =>
+  (inbox.lobbies.get(user.id) ?? []).some((list) => list.some((t) => t.code === code));
+
+test('a new table is friends-only: a stranger gets 403, a friend sits down', () => {
+  const { tables } = withFriends([ayush, mimi]);
+  const { code, friendsOnly } = tables.host(ayush);
+  assert.equal(friendsOnly, true);
+  assert.throws(
+    () => tables.join(drew, code),
+    (err) =>
+      err instanceof TableError && err.status === 403 && /ayush's friends only/.test(err.message),
+  );
+  assert.equal(tables.join(mimi, code).you, 1);
+});
+
+test('a full table is still 409 for everyone, friend or not', () => {
+  const { tables } = withFriends([ayush, mimi], [ayush, drew]);
+  const { code } = tables.host(ayush);
+  tables.join(mimi, code);
+  rejects(() => tables.join(drew, code), 409);
+});
+
+test('the lobby only lists a friends-only table to friends of the players there', () => {
+  const { tables, inbox } = withFriends([ayush, mimi]);
+  tables.watchLobby(mimi);
+  tables.watchLobby(drew);
+  const { code } = tables.host(ayush);
+  assert.ok(sawTable(inbox, mimi, code), 'a friend sees it');
+  assert.ok(!sawTable(inbox, drew, code), 'a stranger is never sent it');
+  assert.ok(
+    tables.summaries(ayush.id).some((t) => t.code === code),
+    'you see your own',
+  );
+  assert.ok(!tables.summaries(drew.id).some((t) => t.code === code));
+});
+
+test('a seated player can open the table to anyone; strangers can then see it and join', () => {
+  const { tables, inbox } = withFriends([ayush, mimi]);
+  tables.watchLobby(drew);
+  const { code } = tables.host(ayush);
+  rejects(() => tables.setFriendsOnly(ayush, 'no'), 400);
+  rejects(() => tables.setFriendsOnly(drew, false), 404); // not at a table
+  tables.setFriendsOnly(ayush, false);
+  assert.equal(inbox.last(ayush).friendsOnly, false);
+  assert.ok(sawTable(inbox, drew, code), 'now listed for everyone');
+  assert.equal(tables.join(drew, code).you, 1);
+});
+
+test('becoming friends shows their friends-only table in your lobby straight away', () => {
+  const { tables, inbox, befriend } = withFriends();
+  tables.watchLobby(drew);
+  const { code } = tables.host(ayush);
+  assert.ok(!sawTable(inbox, drew, code));
+  befriend(ayush, drew);
+  tables.refreshLobby([ayush.id, drew.id]);
+  assert.ok(sawTable(inbox, drew, code));
+});
+
+test('invites: friends only, online only, a free seat; no table yet opens one', () => {
+  const { tables, inbox, clock } = withFriends([ayush, mimi], [ayush, drew]);
+  rejects(() => tables.invite(mimi, drew.id), 403); // mimi and drew aren't friends
+  rejects(() => tables.invite(ayush, 'abc'), 400);
+  rejects(() => tables.invite(ayush, ayush.id), 400);
+
+  const view = tables.invite(ayush, mimi.id); // ayush had no table: one is opened
+  assert.equal(view.status, 'waiting');
+  assert.deepEqual(inbox.invites.at(-1), { to: mimi.id, invite: { from: ayush, code: view.code } });
+
+  tables.join(mimi, view.code);
+  rejects(() => tables.invite(ayush, mimi.id), 409); // already at your table
+  rejects(() => tables.invite(ayush, drew.id), 409); // table full
+
+  tables.leave(mimi);
+  tables.disconnected(drew);
+  clock.advance(OFFLINE_GRACE_MS);
+  assert.throws(
+    () => tables.invite(ayush, drew.id),
+    (err) => err instanceof TableError && err.status === 409 && /drew is offline/.test(err.message),
+  );
+});
+
+test("presence says whether a friend's table has a free seat", () => {
+  const { tables } = withFriends([ayush, mimi]);
+  const { code } = tables.host(ayush);
+  assert.equal(tables.presence(ayush.id).table?.open, true);
+  tables.join(mimi, code);
+  assert.equal(tables.presence(ayush.id).table?.open, false);
 });
