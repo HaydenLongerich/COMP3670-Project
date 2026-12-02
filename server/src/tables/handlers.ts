@@ -3,9 +3,9 @@
 // Same shape as the TCP server in Lect3 slides 35-38: the server listens on one port, every player
 // gets their own connection socket (io.on('connection') in socket.ts), and each request
 // read from that socket gets a reply. Here every reply carries an HTTP-style status code.
-import type { TableAck, TableReply } from '@group22/shared';
 import type { AppSocket, IO } from '../socket';
-import { TableError, TableManager } from './manager';
+import { reply } from '../replies';
+import { TableManager } from './manager';
 import { connectionInfo } from './network';
 
 /** Socket.IO room for everyone looking at the lobby's list of tables. */
@@ -15,35 +15,25 @@ export const LOBBY_ROOM = 'tables:lobby';
  * The one TableManager for this server. Updates go to `user:<id>` rooms, so every tab a
  * player has open sees the same table.
  */
-export function createTableManager(io: IO, roomOfUser: (userId: string) => string) {
-  return new TableManager({
-    state: (userId, view) => io.to(roomOfUser(userId)).emit('table:state', view),
-    notice: (userId, notice) => io.to(roomOfUser(userId)).emit('table:notice', notice),
-    lobby: (tables) => io.to(LOBBY_ROOM).emit('lobby:tables', tables),
-  });
+export function createTableManager(
+  io: IO,
+  roomOfUser: (userId: string) => string,
+  onActivity?: (userId: string) => void,
+) {
+  return new TableManager(
+    {
+      state: (userId, view) => io.to(roomOfUser(userId)).emit('table:state', view),
+      notice: (userId, notice) => io.to(roomOfUser(userId)).emit('table:notice', notice),
+      lobby: (tables) => io.to(LOBBY_ROOM).emit('lobby:tables', tables),
+    },
+    { onActivity },
+  );
 }
 
 export function registerTableHandlers(socket: AppSocket, tables: TableManager): void {
   const { user } = socket.data;
 
-  /** Run one request and send the reply: 200 + data, or the error's status code. */
-  function handle<T>(event: string, ack: unknown, work: () => T): void {
-    let reply: TableReply<T>;
-    try {
-      reply = { ok: true, status: 200, data: work() };
-    } catch (err) {
-      if (err instanceof TableError) {
-        reply = { ok: false, status: err.status, error: err.message };
-      } else {
-        console.error(`[tables] ${event} failed:`, err);
-        reply = { ok: false, status: 500, error: 'Something went wrong on the server.' };
-      }
-    }
-    // A one-line log per request, like a web server's access log.
-    const detail = reply.ok ? '' : ` ${reply.error}`;
-    console.log(`[tables] ${user.username} ${event} -> ${reply.status}${detail}`);
-    if (typeof ack === 'function') (ack as TableAck<T>)(reply);
-  }
+  const handle = <T>(event: string, ack: unknown, work: () => T) => reply(user, event, ack, work);
 
   tables.connected(user);
   socket.on('disconnect', () => tables.disconnected(user));

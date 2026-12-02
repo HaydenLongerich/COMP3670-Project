@@ -419,3 +419,48 @@ test('a real Trivia game: the server clock runs it, no answer leaks early, the w
     }
   }
 });
+
+test("friends are told when a player's status changes, but not about a quick refresh", () => {
+  const clock = new FakeClock();
+  const seen: string[] = [];
+  const tables = new TableManager(new Inbox(), {
+    clock,
+    random: () => 0.1,
+    engines,
+    onActivity: (userId) => seen.push(userId),
+  });
+  const drain = () => seen.splice(0);
+
+  tables.connected(ayush);
+  assert.deepEqual(drain(), [ayush.id], 'came online');
+  assert.deepEqual(tables.presence(ayush.id), { online: true, table: null });
+
+  const { code } = tables.host(ayush);
+  assert.deepEqual(drain(), [ayush.id], 'sat down');
+  tables.connected(mimi);
+  tables.join(mimi, code);
+  assert.deepEqual(drain(), [mimi.id, mimi.id], 'came online, sat down');
+
+  tables.propose(ayush, { kind: 'play', game: 'connect4' });
+  tables.respond(mimi, true);
+  assert.deepEqual(drain().sort(), [ayush.id, mimi.id].sort(), 'a game started');
+  assert.deepEqual(tables.presence(mimi.id), { online: true, table: { code, game: 'connect4' } });
+
+  tables.forfeit(mimi);
+  assert.deepEqual(drain().sort(), [ayush.id, mimi.id].sort(), 'the game ended');
+  assert.deepEqual(tables.presence(ayush.id).table, { code, game: null });
+
+  tables.disconnected(mimi);
+  tables.connected(mimi); // a refresh
+  clock.advance(OFFLINE_GRACE_MS * 2);
+  assert.deepEqual(drain(), [], 'a refresh tells nobody');
+
+  tables.disconnected(mimi);
+  clock.advance(OFFLINE_GRACE_MS);
+  assert.deepEqual(drain(), [mimi.id], 'went offline');
+  assert.equal(tables.presence(mimi.id).online, false);
+
+  tables.leave(ayush);
+  assert.ok(drain().includes(ayush.id), 'left the table');
+  assert.equal(tables.presence(ayush.id).table, null);
+});

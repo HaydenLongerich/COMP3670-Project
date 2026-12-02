@@ -10,6 +10,7 @@ import {
 import { config } from './config';
 import { getSessionUser, isRoomMember, saveMessage } from './db';
 import { createTableManager, registerTableHandlers } from './tables/handlers';
+import { createFriendsService, registerFriendsHandlers } from './friends/handlers';
 
 export type IO = Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>;
 export type AppSocket = Socket<
@@ -42,7 +43,8 @@ export function createSocketServer(httpServer: HttpServer): IO {
   });
 
   // Local multiplayer tables (src/tables): one referee for the whole server.
-  const tables = createTableManager(io, userRoom);
+  const tables = createTableManager(io, userRoom, (userId) => friends.activityChanged(userId));
+  const friends = createFriendsService(io, userRoom, tables);
 
   // Login check. The WebSocket handshake is an HTTP request, so the browser sends the same
   // sessionID cookie as for /api calls. Unknown or expired session = connection refused.
@@ -88,6 +90,7 @@ export function createSocketServer(httpServer: HttpServer): IO {
     });
 
     registerTableHandlers(socket, tables);
+    registerFriendsHandlers(socket, friends);
 
     socket.on('room:leave', (roomId) => {
       if (typeof roomId !== 'string') return;
