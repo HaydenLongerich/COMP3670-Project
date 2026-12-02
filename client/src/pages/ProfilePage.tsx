@@ -199,24 +199,24 @@ export default function ProfilePage({
         <div>
           <h1>{me.username}</h1>
           <p className="muted">
-            {since ? `Member of Game Lounge since ${since}` : 'Member of Game Lounge'}
+            {since ? `Member of Handshake since ${since}` : 'Member of Handshake'}
           </p>
         </div>
       </div>
 
       <div className="stats">
-        <div className="stat" style={{ background: '#ffe8fb' }}>
+        <div className="stat tint-peony">
           <span>Series points</span>
           <strong>{show(stats?.points)}</strong>
         </div>
-        <div className="stat" style={{ background: '#ffeded' }}>
+        <div className="stat tint-cotton">
           <span>Wins</span>
           <strong>{show(stats?.wins)}</strong>
           {stats && stats.gamesPlayed > 0 && (
             <small>{percent(stats.wins, stats.gamesPlayed)}% win rate</small>
           )}
         </div>
-        <div className="stat" style={{ background: '#fff7d9' }}>
+        <div className="stat tint-mustard">
           <span>Games played</span>
           <strong>{show(stats?.gamesPlayed)}</strong>
           {stats && stats.gamesPlayed > 0 && (

@@ -21,7 +21,7 @@
 <rect x="-480" y="-480" width="960" height="960" fill="url(#w1)"/><circle r="90" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.25"/><path d="M114.9 -96.4A150 150 0 0 1 26 147.7" fill="none" stroke="#fabf84" stroke-opacity="0.85" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-181.9 105A210 210 0 0 1 -197.3 -71.8" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.25"/><circle cx="0" cy="0" r="4" fill="#fabf84" fill-opacity="1"/></g>
 <g font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" letter-spacing="6" text-anchor="end">
 <line x1="1690" y1="1026" x2="1720" y2="1026" stroke="#fa88ed" stroke-opacity=".8" stroke-width="1.5"/>
-<text x="1860" y="1031" fill="#ffffff" fill-opacity=".35">GAME LOUNGE</text></g>
+<text x="1860" y="1031" fill="#ffffff" fill-opacity=".35">HANDSHAKE</text></g>
 <rect width="1920" height="1080" filter="url(#grain)"/>
 <rect width="1920" height="1080" fill="url(#vig)"/>
 </svg>

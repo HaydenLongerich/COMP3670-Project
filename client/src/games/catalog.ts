@@ -13,15 +13,57 @@ export interface GameInfo {
   /** Pale card background, and a deeper shade of the same palette colour for text on it. */
   tint: string;
   ink: string;
+  /** The deeper corner colour of the card's frosted tile. */
+  deep: string;
+  /** Two palette colours for the wallpaper behind the game's icon. */
+  wall: [string, string];
 }
 
-// One palette colour per game: Peony, Carnation, Cotton Candy, Caramel, Mustard.
-const LOOK: Record<TableGame, Pick<GameInfo, 'icon' | 'players' | 'tint' | 'ink'>> = {
-  tictactoe: { icon: '❌', players: '2 players', tint: '#ffe8fb', ink: '#c4129f' },
-  connect4: { icon: '🔴', players: '2 players', tint: '#ffeaf4', ink: '#c2337f' },
-  hangman: { icon: '🔤', players: '2 players', tint: '#ffeded', ink: '#c2334f' },
-  battleship: { icon: '🚢', players: '2 players', tint: '#fff1e3', ink: '#a75807' },
-  trivia: { icon: '❓', players: '2 players', tint: '#fff7d9', ink: '#8a6a00' },
+type Look = Pick<GameInfo, 'icon' | 'players' | 'tint' | 'ink' | 'deep' | 'wall'>;
+
+// One palette colour per game (Peony, Carnation, Cotton Candy, Caramel, Mustard), with the
+// next one along for its wallpaper.
+const LOOK: Record<TableGame, Look> = {
+  tictactoe: {
+    icon: '❌',
+    players: '2 players',
+    tint: '#fdf0fb',
+    deep: '#f6d0ef',
+    ink: '#c4129f',
+    wall: ['#ff69eb', '#ff86c8'],
+  },
+  connect4: {
+    icon: '🔴',
+    players: '2 players',
+    tint: '#fdf2f7',
+    deep: '#f6d4e5',
+    ink: '#c2337f',
+    wall: ['#ff86c8', '#ffa3a5'],
+  },
+  hangman: {
+    icon: '🔤',
+    players: '2 players',
+    tint: '#fdf3f3',
+    deep: '#f5d6d7',
+    ink: '#c2334f',
+    wall: ['#ffa3a5', '#ffbf81'],
+  },
+  battleship: {
+    icon: '🚢',
+    players: '2 players',
+    tint: '#fef6ee',
+    deep: '#f5ddc4',
+    ink: '#a75807',
+    wall: ['#ffbf81', '#ffdc5e'],
+  },
+  trivia: {
+    icon: '❓',
+    players: '2 players',
+    tint: '#fefaea',
+    deep: '#f3e5ad',
+    ink: '#8a6a00',
+    wall: ['#ffdc5e', '#ff69eb'],
+  },
 };
 
 export const GAMES: GameInfo[] = (Object.keys(LOOK) as TableGame[]).map((key) => ({

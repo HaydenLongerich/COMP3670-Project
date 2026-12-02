@@ -57,7 +57,7 @@ process.on('SIGINT', () => {});
 
 function printLinks(port) {
   const ips = lanAddresses();
-  const lines = ['', 'Game Lounge is running in LAN mode.', ''];
+  const lines = ['', 'Handshake is running in LAN mode.', ''];
   lines.push(`  On this laptop:    http://localhost:${port}/play`);
   if (ips.length === 0) {
     lines.push('  On the Wi-Fi:      no network address found. Connect to Wi-Fi first.');

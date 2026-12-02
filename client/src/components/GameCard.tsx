@@ -1,19 +1,34 @@
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import type { GameInfo } from '../games/catalog';
 
-// A soft pastel card for one game (Home and Play). Every game is played at a live table,
-// so the card leads to Play, where you host or join one.
+// A frosted tile for one game (Home and Play): a colourful wallpaper panel with the game's
+// icon on a glass tile and its series points, then the name and blurb underneath.
+// Every game is played at a live table, so the card leads to Play.
 export default function GameCard({ game }: { game: GameInfo }) {
+  const colours = {
+    '--tint': game.tint,
+    '--deep': game.deep,
+    '--wall-a': game.wall[0],
+    '--wall-b': game.wall[1],
+  } as CSSProperties;
+
   return (
-    <Link to="/play" className="game-card" style={{ background: game.tint }}>
-      <span className="icon" aria-hidden="true">
-        {game.icon}
-      </span>
-      <h3>{game.name}</h3>
-      <p>{game.description}</p>
-      <span className="points-chip" style={{ color: game.ink }}>
-        +{game.points} series {game.points === 1 ? 'point' : 'points'}
-      </span>
+    <Link to="/play" className="game-card" style={colours}>
+      <div className="game-art">
+        <span className="blob a" aria-hidden="true" />
+        <span className="blob b" aria-hidden="true" />
+        <span className="glass-icon" aria-hidden="true">
+          {game.icon}
+        </span>
+        <span className="points-chip" style={{ color: game.ink }}>
+          +{game.points} {game.points === 1 ? 'pt' : 'pts'}
+        </span>
+      </div>
+      <div className="game-info">
+        <h3>{game.name}</h3>
+        <p>{game.description}</p>
+      </div>
     </Link>
   );
 }

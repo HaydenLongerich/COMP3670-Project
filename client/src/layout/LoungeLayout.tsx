@@ -96,9 +96,9 @@ export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
     <>
       <header className="topbar">
         <div className="topbar-left">
-          <Link to="/" className="wordmark" aria-label="Game Lounge home">
+          <Link to="/" className="wordmark" aria-label="Handshake home">
             <span className="wordmark-dot" aria-hidden="true" />
-            Game Lounge
+            Handshake
           </Link>
           <nav aria-label="Main">
             <NavLink to="/play">Play</NavLink>
@@ -125,6 +125,24 @@ export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
       <main className="content">
         <Outlet />
       </main>
+
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <div className="footer-brand">
+            <Link to="/" className="wordmark">
+              <span className="wordmark-dot" aria-hidden="true" />
+              Handshake
+            </Link>
+            <p>Chat, challenge friends, and play a series. COMP-3670 · Group 22</p>
+          </div>
+          <nav className="footer-links" aria-label="Footer">
+            <Link to="/play">Play</Link>
+            <Link to="/chats">Chat</Link>
+            <Link to="/friends">Friends</Link>
+            <Link to="/profile">Profile</Link>
+          </nav>
+        </div>
+      </footer>
     </>
   );
 }
