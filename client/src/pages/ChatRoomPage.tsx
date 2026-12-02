@@ -36,7 +36,7 @@ export default function ChatRoomPage() {
     try {
       await socket.timeout(5000).emitWithAck('chat:send', {
         roomId,
-        body: `🎮 I opened a game table. Join with code ${code} on the Play page (or go to /play/${code}).`,
+        body: `I opened a game table. Join with code ${code} on the Play page (or go to /play/${code}).`,
       });
     } catch {
       toast('Table opened, but the code could not be posted in the chat.', 'bad');

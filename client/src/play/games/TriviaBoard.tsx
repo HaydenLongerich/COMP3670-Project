@@ -1,7 +1,8 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { TABLE_GAMES, TRIVIA_ANSWER_MS, type Seat, type TriviaView } from '@group22/shared';
 import type { BoardProps } from '../boards';
 import { useRtt } from '../rtt';
+import { CheckIcon, CrossIcon } from '../../components/GameIcon';
 // Hayden's styles from the Trivia Royale mockup page, so the live board looks the same.
 import '../../games/TriviaRoyale.css';
 import './trivia.css';
@@ -44,7 +45,7 @@ function PlayerCard(props: { seat: Seat; label: string; score: number; note: [st
   const [note, tone] = props.note;
   return (
     <div className={`player-card ${props.seat === 0 ? 'player-one' : 'player-two'}`}>
-      <div className="avatar">👤</div>
+      <div className="avatar">{props.label.charAt(0).toUpperCase()}</div>
       <h2 className="name" title={props.label}>
         {props.label}
       </h2>
@@ -112,17 +113,17 @@ export default function TriviaBoard({ view, table, over, winner, send }: BoardPr
     }
     // Before the reveal you only learn *that* they answered, never what.
     const answered = seat === you ? yours !== null : view.theyAnswered;
-    if (answered) return ['Answered ✓', 'good'];
+    if (answered) return ['Answered', 'good'];
     return timeUp ? ['No answer', 'bad'] : ['Thinking…', 'gold'];
   };
 
-  // The timer circle: seconds left to answer, then ✓ or ✗ for your answer.
-  let timer = String(seconds);
+  // The timer circle: seconds left to answer, then a tick or a cross for your answer.
+  let timer: ReactNode = String(seconds);
   let timerTone: Tone = 'gold';
-  if (done || over) timer = '✓';
+  if (done || over) timer = <CheckIcon size={34} />;
   else if (reveal) {
     const right = view.yourAnswer === reveal.correct;
-    timer = right ? '✓' : '✗';
+    timer = right ? <CheckIcon size={34} /> : <CrossIcon size={34} />;
     timerTone = right ? 'good' : 'bad';
   }
   const bar = done ? 100 : asking ? (100 * left) / TRIVIA_ANSWER_MS : 0;

@@ -6,7 +6,6 @@ import { TABLE_GAMES, type TableGame } from '@group22/shared';
 export interface GameInfo {
   key: TableGame;
   name: string;
-  icon: string;
   players: string;
   description: string;
   points: number;
@@ -19,13 +18,12 @@ export interface GameInfo {
   wall: [string, string];
 }
 
-type Look = Pick<GameInfo, 'icon' | 'players' | 'tint' | 'ink' | 'deep' | 'wall'>;
+type Look = Pick<GameInfo, 'players' | 'tint' | 'ink' | 'deep' | 'wall'>;
 
 // One palette colour per game (Peony, Carnation, Cotton Candy, Caramel, Mustard), with the
-// next one along for its wallpaper.
+// next one along for its wallpaper. Logos are drawn by components/GameIcon.tsx (no emojis).
 const LOOK: Record<TableGame, Look> = {
   tictactoe: {
-    icon: '❌',
     players: '2 players',
     tint: '#fdf0fb',
     deep: '#f6d0ef',
@@ -33,7 +31,6 @@ const LOOK: Record<TableGame, Look> = {
     wall: ['#ff69eb', '#ff86c8'],
   },
   connect4: {
-    icon: '🔴',
     players: '2 players',
     tint: '#fdf2f7',
     deep: '#f6d4e5',
@@ -41,7 +38,6 @@ const LOOK: Record<TableGame, Look> = {
     wall: ['#ff86c8', '#ffa3a5'],
   },
   hangman: {
-    icon: '🔤',
     players: '2 players',
     tint: '#fdf3f3',
     deep: '#f5d6d7',
@@ -49,7 +45,6 @@ const LOOK: Record<TableGame, Look> = {
     wall: ['#ffa3a5', '#ffbf81'],
   },
   battleship: {
-    icon: '🚢',
     players: '2 players',
     tint: '#fef6ee',
     deep: '#f5ddc4',
@@ -57,7 +52,6 @@ const LOOK: Record<TableGame, Look> = {
     wall: ['#ffbf81', '#ffdc5e'],
   },
   trivia: {
-    icon: '❓',
     players: '2 players',
     tint: '#fefaea',
     deep: '#f3e5ad',

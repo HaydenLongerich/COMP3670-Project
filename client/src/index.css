@@ -322,6 +322,8 @@ h1 span {
 
 .content {
   min-height: calc(100vh - 64px);
+  /* Background glows may spread past the edges; never let them cause sideways scrolling. */
+  overflow-x: clip;
 }
 
 .page {
