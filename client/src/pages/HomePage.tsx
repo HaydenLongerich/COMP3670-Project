@@ -1,12 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
-import {
-  TABLE_GAMES,
-  type ChatMessage,
-  type Friend,
-  type PublicUser,
-  type TableSummary,
-} from '@group22/shared';
+import { TABLE_GAMES, type Friend, type PublicUser, type TableSummary } from '@group22/shared';
 import { GAMES } from '../games/catalog';
 import GameIcon from '../components/GameIcon';
 import { socket } from '../socket';
@@ -19,10 +13,8 @@ import { useProfileStats } from './useProfileStats';
 //   1. The sunset sky: a greeting, the five games as round buttons (tap one to open a table),
 //      and a "got a code?" box.
 //   2. Your friends as ringed bubbles, online first, with Join or Invite under online ones.
-//   3. Two plain lists side by side: open tables you can join, and your rooms + recent games.
+//   3. Two plain lists side by side: open tables you can join, and your recent games.
 // Signed out: the games in the sky lead to Profile to log in, then three short steps.
-
-type RoomSummary = { id: string; name: string | null; latestMessage: ChatMessage | null };
 
 const RESULT_TEXT = { win: 'Won', loss: 'Lost', draw: 'Draw', abandoned: 'Stopped' } as const;
 
@@ -96,20 +88,6 @@ function useTables(): TableSummary[] | null {
     };
   }, []);
   return tables;
-}
-
-/** Your chat rooms, each with its latest message. */
-function useRooms(): RoomSummary[] | null {
-  const [rooms, setRooms] = useState<RoomSummary[] | null>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/rooms', { signal: controller.signal })
-      .then((r) => (r.ok ? r.json() : []))
-      .then((data: RoomSummary[]) => setRooms(data))
-      .catch(() => {});
-    return () => controller.abort();
-  }, []);
-  return rooms;
 }
 
 /** One game as a round button in the sky: its drawn logo, name and points. */
@@ -212,9 +190,7 @@ function FriendsRow({ friends }: { friends: Friend[] }) {
   return (
     <section className="home-block">
       <div className="home-block-head">
-        <h2 className="duo">
-          Your friends <span>are around</span>
-        </h2>
+        <h2 className="duo">Your friends</h2>
         <span className="muted">{online} online</span>
         <Link to="/friends" className="see-all">
           All friends →
@@ -263,11 +239,10 @@ function describeTable(table: TableSummary): string {
   return `${who} · ${table.status === 'ended' ? 'series over' : 'picking a game'}`;
 }
 
-/** Open tables, then rooms and recent games: two plain lists side by side. */
+/** Open tables and your recent games: two plain lists side by side. */
 function HomeLists() {
   const me = useMe();
   const tables = useTables();
-  const rooms = useRooms();
   const { stats } = useProfileStats(true);
 
   const isMine = (t: TableSummary) => me !== null && t.players.some((p) => p.id === me.id);
@@ -312,44 +287,29 @@ function HomeLists() {
 
       <section>
         <div className="list-head">
-          <h3>Rooms and recent games</h3>
-          <Link to="/chats" className="see-all">
-            All rooms →
+          <h3>Recent games</h3>
+          <Link to="/profile" className="see-all">
+            Your profile →
           </Link>
         </div>
-        <ul className="plain-list">
-          {rooms?.slice(0, 3).map((room) => (
-            <li key={`room-${room.id}`}>
-              <Link to={`/chats/${room.id}`} className="grow row-link">
-                <span className="hash">#</span>
+        {!stats ? (
+          <p className="muted">Loading...</p>
+        ) : stats.recent.length === 0 ? (
+          <p className="muted">No games yet. Tap a game above to start one.</p>
+        ) : (
+          <ul className="plain-list">
+            {stats.recent.slice(0, 5).map((game) => (
+              <li key={game.matchId}>
+                <span className={`result ${game.result}`}>{RESULT_TEXT[game.result]}</span>
                 <span className="grow">
-                  {room.name ?? `Room #${room.id}`}
-                  <span className="muted">
-                    {' · '}
-                    {room.latestMessage
-                      ? `${room.latestMessage.sender.username}: ${room.latestMessage.body}`
-                      : 'no messages yet'}
-                  </span>
+                  {game.game in TABLE_GAMES
+                    ? TABLE_GAMES[game.game as keyof typeof TABLE_GAMES].name
+                    : game.game}{' '}
+                  <span className="muted">vs {game.opponent?.username ?? 'a deleted player'}</span>
                 </span>
-              </Link>
-            </li>
-          ))}
-          {stats?.recent.slice(0, 3).map((game) => (
-            <li key={`game-${game.matchId}`}>
-              <span className={`result ${game.result}`}>{RESULT_TEXT[game.result]}</span>
-              <span className="grow">
-                {game.game in TABLE_GAMES
-                  ? TABLE_GAMES[game.game as keyof typeof TABLE_GAMES].name
-                  : game.game}{' '}
-                <span className="muted">vs {game.opponent?.username ?? 'a deleted player'}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-        {rooms?.length === 0 && stats?.recent.length === 0 && (
-          <p className="muted">
-            No rooms or games yet. <Link to="/chats">Create a room</Link> for your group.
-          </p>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
     </div>
