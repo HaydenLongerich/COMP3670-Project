@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage';
 import GamesPage from './pages/GamesPage';
 import FriendsPage from './friends/FriendsPage';
 import ProfilePage from './pages/ProfilePage';
+import LoginRequired from './pages/LoginRequired';
 import TicTacToe from './games/TicTacToe';
 import Connect4 from './games/Connect4';
 import Hangman from './games/Hangman';
@@ -20,10 +21,10 @@ import TablePage from './play/TablePage';
 export default function App() {
   return (
     <Login>
-      {(signedIn, loginPanel) => (
+      {(signedIn, loginPanel, username) => (
         <Routes>
-          <Route element={<LoungeLayout />}>
-            <Route index element={<HomePage loginPanel={loginPanel} />} />
+          <Route element={<LoungeLayout signedIn={signedIn} />}>
+            <Route index element={<HomePage />} />
             <Route path="games" element={<GamesPage />} />
             <Route path="games/tic-tac-toe" element={<TicTacToe />} />
             <Route path="games/connect-4" element={<Connect4 />} />
@@ -31,14 +32,20 @@ export default function App() {
             <Route path="games/battleship" element={<Battleship />} />
             <Route path="games/trivia-royale" element={<TriviaRoyale />} />
             <Route path="chat" element={<Navigate to="/chats" replace />} />
-            <Route element={signedIn ? <Outlet /> : <div className="card home">{loginPanel}</div>}>
+            {/* Logging in happens on Profile; these pages point there while logged out. */}
+            <Route element={signedIn ? <Outlet /> : <LoginRequired />}>
               <Route path="chats" element={<Rooms />} />
               <Route path="chats/:roomId" element={<ChatPage />} />
               <Route path="play" element={<LobbyPage />} />
               <Route path="play/:code" element={<TablePage />} />
+              <Route path="friends" element={<FriendsPage />} />
             </Route>
-            <Route path="friends" element={<FriendsPage />} />
-            <Route path="profile" element={<ProfilePage />} />
+            <Route
+              path="profile"
+              element={
+                <ProfilePage signedIn={signedIn} loginPanel={loginPanel} username={username} />
+              }
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

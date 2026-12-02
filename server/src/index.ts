@@ -7,6 +7,7 @@ import { createSocketServer, disconnectSession } from './socket';
 import * as argon2 from 'argon2';
 import cookieParser from 'cookie-parser';
 import chatRouter from './routes/chat';
+import profileRouter from './routes/profile';
 import {
   createSession,
   createUser,
@@ -146,6 +147,7 @@ app.post('/api/login', async (req, res) => {
 });
 
 app.use('/api/rooms', chatRouter);
+app.use('/api/profile', profileRouter);
 
 // In production the server also serves the built React app (one origin, no CORS).
 if (config.isProd) {

@@ -18,7 +18,7 @@ async function fetchCurrentUser(): Promise<string | null> {
 export default function Login({
   children,
 }: {
-  children: (signedIn: boolean, loginPanel: ReactNode) => ReactNode;
+  children: (signedIn: boolean, loginPanel: ReactNode, username: string | null) => ReactNode;
 }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -109,6 +109,7 @@ export default function Login({
           Log out
         </button>
       </>,
+      loggedInUsername,
     );
   }
 
@@ -165,5 +166,6 @@ export default function Login({
         {mode === 'login' ? 'Create account instead' : 'Log in instead'}
       </button>
     </form>,
+    null,
   );
 }

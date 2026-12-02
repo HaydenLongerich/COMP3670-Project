@@ -128,8 +128,100 @@ nav a.active {
   box-shadow: inset 3px 0 0 #8b9cf7;
 }
 
+/* Sidebar: Socials (friends online and offline, updated live) */
+
+.socials {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+}
+
+.socials h4 {
+  color: #6e717c;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 18px 0 8px 15px;
+}
+
+.socials-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.socials-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 15px;
+  border-radius: 9px;
+}
+
+.socials-list .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #4a5568;
+}
+
+.socials-list li.online .dot {
+  background: #61ce88;
+  box-shadow: 0 0 8px #61ce8888;
+}
+
+.socials-list li.offline .who {
+  opacity: 0.6;
+}
+
+.socials-list .who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.socials-list .name {
+  color: #ececf1;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.socials-list .status {
+  color: #a1a3ad;
+  font-size: 12px;
+}
+
+.socials-note {
+  color: #a1a3ad;
+  font-size: 14px;
+  margin: 0 15px;
+  line-height: 1.5;
+}
+
+.socials a {
+  color: #7d90f6;
+}
+
+.socials a.socials-requests {
+  display: block;
+  margin: 0 0 6px;
+  padding: 10px 15px;
+  border: 1px solid #e8a0b466;
+  border-radius: 9px;
+  color: #e8a0b4;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.socials a.socials-requests:hover {
+  background: #3f242b;
+}
+
 .sidebar-bottom {
   margin-top: auto;
+  padding-top: 15px;
 }
 
 .sidebar-bottom .end-btn {
@@ -435,25 +527,50 @@ h1 span {
   color: #e7d0b0;
 }
 
-/* Home: account box (login form + connection status) */
+/* Home: connection status box */
 
 .home {
   max-width: 520px;
   margin: 35px auto 0;
 }
 
-.home input {
+/* Account box: the login form on Profile, and "log in to continue" on Chat, Play, Friends */
+
+.account {
+  max-width: 520px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.account input {
   display: block;
   width: 100%;
   margin: 10px 0;
 }
 
-.home button {
+.account button {
   margin: 8px 5px;
 }
 
+/* A link that looks like a button */
+:where(main) a.button-link {
+  display: inline-block;
+  margin-top: 15px;
+  background: #ffffff0a;
+  color: #ececf1;
+  border: 1px solid #ffffff24;
+  border-radius: 8px;
+  padding: 12px 20px;
+  text-decoration: none;
+}
+
+:where(main) a.button-link:hover {
+  background: #ffffff14;
+  border-color: #8b9cf7;
+}
+
 .status-table {
-  margin: 25px auto 0;
+  margin: 0 auto;
   border-collapse: collapse;
   text-align: left;
 }
@@ -560,6 +677,66 @@ h1 span {
 
 .detail-card:last-child {
   grid-column: span 2;
+}
+
+/* Profile: wins / losses / draws under Games Played, and the Game History list */
+
+.stat-card .stat-detail {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
+.muted.center {
+  text-align: center;
+  margin: -15px 0 25px;
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 10px 0;
+  border-bottom: 1px solid #ffffff10;
+}
+
+.history-row:last-child {
+  border-bottom: none;
+}
+
+.history-result {
+  width: 70px;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.history-row.win .history-result {
+  color: #61ce88;
+}
+
+.history-row.loss .history-result {
+  color: #e8a0b4;
+}
+
+.history-row.draw .history-result,
+.history-row.abandoned .history-result {
+  color: #a1a3ad;
+}
+
+.history-what {
+  flex: 1;
+  color: #ececf1;
+}
+
+.history-when {
+  color: #6e717c;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 /* Games list */

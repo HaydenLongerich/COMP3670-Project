@@ -6,4 +6,5 @@ export * from './games/hangman';
 export * from './games/tictactoe';
 export * from './games/trivia';
 export * from './models';
+export * from './profile';
 export * from './tables';

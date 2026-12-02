@@ -1,8 +1,16 @@
 // Saving finished table games. Each game played at a table is one casual match: first to 1
 // point, one round. Rows go into matches, match_players and match_rounds, so the views
 // (v_match_points, v_win_record) work on real games.
-import type { ResultReason, TableGame, UserId } from '@group22/shared';
-import { db, transaction } from './connection';
+import {
+  TABLE_GAMES,
+  type GameType,
+  type ProfileGame,
+  type ProfileStats,
+  type ResultReason,
+  type TableGame,
+  type UserId,
+} from '@group22/shared';
+import { db, toId, transaction } from './connection';
 
 export interface FinishedGame {
   game: TableGame;
@@ -92,4 +100,67 @@ export function winRecordOf(userId: UserId): WinRecord[] {
        ORDER BY g.slug`,
     )
     .all(Number(userId)) as unknown as WinRecord[];
+}
+
+/** Series points a win is worth in each game (0 for games that aren't table games). */
+function pointsFor(slug: string): number {
+  return slug in TABLE_GAMES ? TABLE_GAMES[slug as TableGame].points : 0;
+}
+
+/** A player's most recent saved games, newest first, with who they played and the result. */
+export function recentGamesOf(userId: UserId, limit = 10): ProfileGame[] {
+  const rows = db
+    .prepare(
+      `SELECT m.match_id, g.slug, m.status, m.decided_by, m.winner_id, m.ended_at,
+              u.user_id AS opponent_id, u.username AS opponent_name
+       FROM match_players me
+       JOIN matches m       ON m.match_id = me.match_id
+       JOIN v_match_rules r ON r.match_id = m.match_id
+       JOIN games g         ON g.game_id = r.game_id
+       LEFT JOIN match_players op ON op.match_id = m.match_id AND op.user_id <> me.user_id
+       LEFT JOIN users u          ON u.user_id = op.user_id
+       WHERE me.user_id = ? AND m.status IN ('finished', 'abandoned')
+       ORDER BY m.ended_at DESC, m.match_id DESC
+       LIMIT ?`,
+    )
+    .all(Number(userId), limit) as {
+    match_id: number;
+    slug: GameType;
+    status: 'finished' | 'abandoned';
+    decided_by: string | null;
+    winner_id: number | null;
+    ended_at: string | null;
+    opponent_id: number | null;
+    opponent_name: string | null;
+  }[];
+
+  return rows.map((row) => ({
+    matchId: toId(row.match_id),
+    game: row.slug,
+    opponent:
+      row.opponent_id === null ? null : { id: toId(row.opponent_id), username: row.opponent_name! },
+    result:
+      row.status === 'abandoned'
+        ? 'abandoned'
+        : row.winner_id === null
+          ? 'draw'
+          : row.winner_id === Number(userId)
+            ? 'win'
+            : 'loss',
+    byForfeit: row.decided_by === 'forfeit',
+    endedAt: row.ended_at,
+  }));
+}
+
+/** Everything the Profile page shows: totals from v_win_record, plus the recent games. */
+export function profileOf(userId: UserId): ProfileStats {
+  const totals = { gamesPlayed: 0, wins: 0, losses: 0, draws: 0, points: 0 };
+  for (const record of winRecordOf(userId)) {
+    totals.wins += record.wins;
+    totals.losses += record.losses;
+    totals.draws += record.draws;
+    totals.gamesPlayed += record.wins + record.losses + record.draws;
+    totals.points += record.wins * pointsFor(record.game);
+  }
+  return { ...totals, recent: recentGamesOf(userId) };
 }

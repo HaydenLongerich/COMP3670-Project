@@ -1,10 +1,11 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
-import { GAMES } from '../games/catalog';
 import PageBackground, { backgroundFor } from './PageBackground';
+import SocialsSidebar from './SocialsSidebar';
 
 // Page frame from the GameDesign mockups: top bar with the main sections,
-// games list on the left, and the current page in the middle.
-export default function LoungeLayout() {
+// friends (online and offline) on the left, and the current page in the middle.
+// The games are on the Games page and in the top bar.
+export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
   const { pathname } = useLocation();
   return (
     <>
@@ -26,12 +27,7 @@ export default function LoungeLayout() {
       </header>
 
       <aside className="sidebar">
-        <h3>Games</h3>
-        {GAMES.map((game) => (
-          <NavLink key={game.path} to={game.path}>
-            {game.name}
-          </NavLink>
-        ))}
+        <SocialsSidebar signedIn={signedIn} />
 
         <div className="sidebar-bottom">
           {/* Visual only for now: series logic isn't built yet. */}

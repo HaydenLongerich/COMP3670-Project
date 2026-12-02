@@ -1,12 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { socket } from '../socket';
 import { GAMES, pointsLabel, type GameInfo } from '../games/catalog';
 
 // Home: the series lobby from the neon "Main menu" design (pick a game, see its
-// points, start it), plus the login box and live-connection status underneath.
+// points, start it), plus the live-connection status underneath. Logging in is on Profile.
 // The series scores and Next Game are visual only for now.
-export default function HomePage({ loginPanel }: { loginPanel: ReactNode }) {
+export default function HomePage() {
   const navigate = useNavigate();
   const [selected, setSelected] = useState<GameInfo | null>(null);
   const [connected, setConnected] = useState(socket.connected);
@@ -115,8 +115,6 @@ export default function HomePage({ loginPanel }: { loginPanel: ReactNode }) {
       </div>
 
       <div className="card home">
-        {loginPanel}
-
         <table className="status-table">
           <tbody>
             <tr>
@@ -125,7 +123,15 @@ export default function HomePage({ loginPanel }: { loginPanel: ReactNode }) {
             </tr>
             <tr>
               <th>Live connection</th>
-              <td>{connected ? 'connected' : 'disconnected (log in to connect)'}</td>
+              <td>
+                {connected ? (
+                  'connected'
+                ) : (
+                  <>
+                    disconnected (<Link to="/profile">log in</Link> to connect)
+                  </>
+                )}
+              </td>
             </tr>
             <tr>
               <th>Transport</th>

@@ -3,7 +3,7 @@ import '../friends/memory-db';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TABLE_GAME_ORDER, type PublicUser } from '@group22/shared';
-import { createUser, db, saveGameResult, winRecordOf, type FinishedGame } from '.';
+import { createUser, db, profileOf, saveGameResult, winRecordOf, type FinishedGame } from '.';
 
 const ayush = createUser('ayush_m', 'hash') as PublicUser;
 const mimi = createUser('mimi_m', 'hash') as PublicUser;
@@ -122,4 +122,48 @@ test('the winner has to be one of the players', () => {
     () => saveGameResult(game({ winnerId: stranger.id })),
     /FOREIGN KEY constraint failed/,
   );
+});
+
+test('the profile adds up the saved games: totals, series points and recent games', () => {
+  // Saved by the tests above, for ayush: connect4 win, tictactoe draw, two hangman forfeit
+  // losses, an abandoned battleship game and a trivia loss.
+  const profile = profileOf(ayush.id);
+  assert.equal(profile.gamesPlayed, 5);
+  assert.equal(profile.wins, 1);
+  assert.equal(profile.losses, 3);
+  assert.equal(profile.draws, 1);
+  assert.equal(profile.points, 3); // one Connect 4 win = 3 series points
+
+  // Newest first (all saved with the same end time here, so by match id); abandoned is listed.
+  assert.equal(profile.recent.length, 6);
+  assert.deepEqual(
+    profile.recent.map((g) => [g.game, g.result, g.byForfeit]),
+    [
+      ['trivia', 'loss', false],
+      ['battleship', 'abandoned', false],
+      ['hangman', 'loss', true],
+      ['hangman', 'loss', true],
+      ['tictactoe', 'draw', false],
+      ['connect4', 'win', false],
+    ],
+  );
+  assert.deepEqual(profile.recent[0]?.opponent, mimi);
+
+  // mimi sees the same games from her side.
+  const theirs = profileOf(mimi.id);
+  assert.equal(theirs.wins, 3);
+  assert.equal(theirs.points, 2 + 2 + 5); // two Hangman wins and a Trivia win
+  assert.equal(theirs.recent.at(-1)?.result, 'loss');
+});
+
+test('a new player has an empty profile', () => {
+  const fresh = createUser('fresh_m', 'hash') as PublicUser;
+  assert.deepEqual(profileOf(fresh.id), {
+    gamesPlayed: 0,
+    wins: 0,
+    losses: 0,
+    draws: 0,
+    points: 0,
+    recent: [],
+  });
 });
