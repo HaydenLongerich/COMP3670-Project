@@ -611,6 +611,287 @@ h1 span {
   border: none;
 }
 
+/* ---------- Home, option B: games in the sky, friends row, plain lists (no boxes) ---------- */
+
+/* The five games as round white buttons in the sky. */
+.orb-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 26px;
+  margin-bottom: 26px;
+}
+
+.game-orb {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 104px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: white;
+  font: inherit;
+  text-decoration: none;
+  text-shadow: 0 1px 10px #b0287e55;
+  cursor: pointer;
+  box-shadow: none; /* no glossy button shadow: the round orb is the button */
+  border-radius: 0;
+}
+
+:where(.content) button.game-orb:hover:not(:disabled) {
+  opacity: 1;
+}
+
+.game-orb .orb {
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: #ffffffe6;
+  box-shadow: 0 8px 24px #b0287e33;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+
+.game-orb:hover .orb {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px #b0287e4d;
+}
+
+.orb-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.orb-points {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #ffffff40;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.quick-join {
+  position: relative;
+  z-index: 1;
+  align-items: center;
+}
+
+.quick-join-label {
+  padding: 0 6px 0 12px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+:where(.content) .quick-join input {
+  width: 86px;
+  letter-spacing: 2px;
+}
+
+.hero-login {
+  position: relative;
+  z-index: 1;
+}
+
+/* Sections below the sky sit straight on the page: no cards, just space and thin lines. */
+.home-page {
+  padding-top: 8px;
+}
+
+.home-block-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.home-block-head .duo {
+  margin: 0;
+}
+
+.home-block-head .see-all {
+  margin-left: auto;
+}
+
+.friend-chip {
+  width: 96px;
+  flex-shrink: 0;
+}
+
+.friend-chip .chip-main {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.friend-chip small {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.friend-chip.away .ring {
+  filter: grayscale(0.6);
+  opacity: 0.6;
+}
+
+/* Join / Invite under an online friend: a text link, not a button box. */
+.chip-action {
+  margin-top: 4px;
+  color: var(--peony-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+:where(.content) button.chip-action {
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: var(--peony-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.chip-action:hover {
+  text-decoration: underline;
+}
+
+.home-lists {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 56px;
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.list-head h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.plain-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.plain-list li:last-child {
+  border-bottom: none;
+}
+
+.plain-list .grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.plain-list a {
+  color: var(--peony-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.plain-list a.row-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.plain-list a.row-link:hover {
+  color: var(--peony-ink);
+}
+
+.plain-list .code {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.plain-list .hash {
+  color: var(--peony-ink);
+  font-family: var(--display);
+  font-weight: 600;
+}
+
+.plain-list .result {
+  width: 56px;
+  flex-shrink: 0;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.plain-list .result.win {
+  color: #1d7a46;
+}
+
+.plain-list .result.loss {
+  color: var(--carnation-ink);
+}
+
+.plain-list .result.draw,
+.plain-list .result.abandoned {
+  color: var(--ink-3);
+}
+
+/* Signed out: three steps as plain numbered columns. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  gap: 6px;
+  padding-top: 16px;
+  border-top: 2px solid var(--line);
+  counter-increment: step;
+}
+
+.steps li strong::before {
+  content: counter(step) '. ';
+  color: var(--peony-ink);
+}
+
 /* Continue banner */
 
 .continue {
@@ -1403,6 +1684,12 @@ h1 span {
 /* ---------- Smaller screens ---------- */
 
 @media (max-width: 900px) {
+  .home-lists,
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
   .stats,
   .two-col {
     grid-template-columns: 1fr;

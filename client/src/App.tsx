@@ -18,10 +18,10 @@ import TablePage from './play/TablePage';
 export default function App() {
   return (
     <Login>
-      {(signedIn, loginPanel) => (
+      {(signedIn, loginPanel, username) => (
         <Routes>
           <Route element={<LoungeLayout signedIn={signedIn} />}>
-            <Route index element={<HomePage signedIn={signedIn} />} />
+            <Route index element={<HomePage signedIn={signedIn} username={username} />} />
             <Route
               path="profile"
               element={<ProfilePage signedIn={signedIn} loginPanel={loginPanel} />}
