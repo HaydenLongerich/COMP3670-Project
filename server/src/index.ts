@@ -19,6 +19,7 @@ import {
 } from './db';
 
 const app = express();
+if (config.trustProxy) app.set('trust proxy', 'loopback');
 app.use(express.json());
 app.use(cookieParser());
 
@@ -159,6 +160,6 @@ if (config.isProd) {
   });
 }
 
-httpServer.listen(config.port, () => {
-  console.log(`[server] listening on http://localhost:${config.port}`);
+httpServer.listen(config.port, config.host, () => {
+  console.log(`[server] listening on http://${config.host ?? 'localhost'}:${config.port}`);
 });
