@@ -1,0 +1,114 @@
+/* The Friends page, on top of the Play pages' look (play/play.css: cards, buttons, inputs). */
+
+.play.friends-page {
+  .add-friend,
+  .list {
+    max-width: 760px;
+    margin: 0 auto 20px;
+  }
+
+  .add-friend .row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  /* The Play pages space inputs out for table codes; a username reads better normally. */
+  .add-friend input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 16px;
+    letter-spacing: normal;
+    text-align: left;
+  }
+
+  .add-friend button {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .add-friend .error {
+    margin: 10px 0 0;
+  }
+
+  .list ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 6px;
+    border-top: 1px solid #252c38;
+    text-align: left;
+  }
+
+  .who {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .name {
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .activity {
+    color: #a5b3ca;
+    font-size: 14px;
+  }
+
+  .activity.playing {
+    color: #efc078;
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .actions button {
+    margin: 0;
+    padding: 8px 16px;
+  }
+
+  /* Online: green dot. Offline: grey dot, and the row fades a little. */
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #4a5568;
+  }
+
+  li.online .dot {
+    background: #61ce88;
+    box-shadow: 0 0 8px #61ce8888;
+  }
+
+  li.offline .who {
+    opacity: 0.7;
+  }
+}
+
+/* Phones: the buttons go under the name. */
+@media (max-width: 520px) {
+  .play.friends-page {
+    .list li {
+      flex-wrap: wrap;
+    }
+
+    .actions {
+      width: 100%;
+      justify-content: flex-end;
+    }
+  }
+}

@@ -4,8 +4,8 @@ import { socket } from '../socket';
 import { slowReplyAfterMs } from './rtt';
 import { toast } from './toasts';
 
-// Every table request goes through call(): send it, wait for the reply (status code +
-// data or error), and keep a short log of recent requests for the connection panel,
+// Every table and friends request goes through call(): send it, wait for the reply (status
+// code + data or error), and keep a short log of recent requests for the connection panel,
 // a bit like the packet list in Wireshark.
 
 export interface LoggedRequest {
@@ -20,7 +20,10 @@ let log: LoggedRequest[] = [];
 let nextId = 1;
 const listeners = new Set<() => void>();
 
-async function call<T>(event: string, send: () => Promise<TableReply<T>>): Promise<TableReply<T>> {
+export async function call<T>(
+  event: string,
+  send: () => Promise<TableReply<T>>,
+): Promise<TableReply<T>> {
   const started = performance.now();
   // No reply within TCP's TimeoutInterval (Lect4 slide 34)? Say so, but keep waiting:
   // Socket.IO runs over TCP, so the request isn't lost, just slow.
