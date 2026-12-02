@@ -71,6 +71,23 @@ export interface TableOptions {
    * (the older tests), every table is open to anyone with the code.
    */
   friends?: { areFriends(a: UserId, b: UserId): boolean };
+  /**
+   * Called once for every game that ends (won, drawn, forfeited or abandoned), so it can be
+   * saved. The real server saves it to the database; the tests leave it out.
+   */
+  onGameFinished?: (result: GameResult) => void;
+}
+
+/** One game that ended, as handed to onGameFinished. */
+export interface GameResult {
+  game: TableGame;
+  /** The two players who started it (either may have left since). */
+  playerIds: [UserId, UserId];
+  /** null for a draw or an abandoned game. */
+  winnerId: UserId | null;
+  reason: ResultReason;
+  startedAt: number;
+  endedAt: number;
 }
 
 /** A page refresh closes the socket and opens a new one; within this, nobody is told. */
@@ -95,6 +112,9 @@ interface Game {
   winner: Seat | null;
   reason: ResultReason | null;
   timer: unknown;
+  /** Who sat in seat 0 and seat 1 when it started, and when (for saving the result). */
+  playerIds: [UserId, UserId];
+  startedAt: number;
 }
 
 interface Table {
@@ -125,6 +145,7 @@ export class TableManager {
   private readonly engines: (game: TableGame) => AnyEngine | undefined;
   private readonly onActivity: (userId: UserId) => void;
   private readonly friends: TableOptions['friends'];
+  private readonly onGameFinished: (result: GameResult) => void;
   /** userId -> how many of their tabs are looking at the lobby. */
   private readonly lobbyWatchers = new Map<UserId, number>();
   /** userId -> the lobby list last sent to them, so an unchanged list isn't sent again. */
@@ -141,6 +162,7 @@ export class TableManager {
     this.engines = options.engines ?? engineFor;
     this.onActivity = options.onActivity ?? (() => {});
     this.friends = options.friends;
+    this.onGameFinished = options.onGameFinished ?? (() => {});
   }
 
   // ---- connections -----------------------------------------------------------------------
@@ -508,6 +530,8 @@ export class TableManager {
   private startGame(table: Table, game: TableGame) {
     const engine = this.engines(game);
     if (!engine) throw new TableError(400, `${TABLE_GAMES[game].name} isn't ready yet.`);
+    const [first, second] = table.players;
+    if (!first || !second) throw new TableError(409, 'Wait for a second player to sit down.');
     table.gamesStarted += 1;
     table.game = {
       game,
@@ -517,6 +541,8 @@ export class TableManager {
       winner: null,
       reason: null,
       timer: null,
+      playerIds: [first.user.id, second.user.id],
+      startedAt: this.clock.now(),
     };
     this.scheduleDeadline(table);
     this.tableActivity(table);
@@ -542,6 +568,7 @@ export class TableManager {
     const points = winnerPlayer && reason !== 'abandoned' ? TABLE_GAMES[game.game].points : 0;
     if (winnerPlayer) winnerPlayer.points += points;
     table.history.push({ game: game.game, winner, points, reason });
+    this.saveResult(game);
 
     for (const player of table.players) {
       if (!player) continue;
@@ -549,6 +576,25 @@ export class TableManager {
       player.dropTimer = null;
     }
     this.tableActivity(table);
+  }
+
+  /**
+   * Hand the result over for saving. A failed save is logged but never stops the game:
+   * the players still see their result and points.
+   */
+  private saveResult(game: Game) {
+    try {
+      this.onGameFinished({
+        game: game.game,
+        playerIds: game.playerIds,
+        winnerId: game.winner === null ? null : game.playerIds[game.winner],
+        reason: game.reason!,
+        startedAt: game.startedAt,
+        endedAt: this.clock.now(),
+      });
+    } catch (err) {
+      console.error('[tables] could not save a game result:', err);
+    }
   }
 
   private endSeries(table: Table) {

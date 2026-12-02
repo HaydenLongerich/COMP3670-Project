@@ -7,11 +7,100 @@
 // (String(id)) to match the UserId / RoomId types in @group22/shared.
 // Times are ISO-8601 text in UTC, the same format as ChatMessage.sentAt.
 //
-// Changing the schema: bump SCHEMA_VERSION and add a migration in ./index.ts.
+// Changing the schema: bump SCHEMA_VERSION, change `schema` below (used for new databases)
+// and add a migration step in ./connection.ts (used for databases made by older code).
+//
+// Version history:
+//   1  first version
+//   2  all five table games in `games`; a finished match can be a draw (decided_by = 'draw',
+//      no winner); v_win_record counts draws
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const NOW = `(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`;
+
+// The parts below are shared by `schema` (new databases) and the version 2 migration in
+// ./connection.ts, so both end up with exactly the same tables and views.
+
+/** Every game. Slugs match GameType in shared/src/models.ts. */
+export const GAMES_SEED = /* sql */ `
+INSERT OR IGNORE INTO games (slug, name) VALUES
+    ('connect4', 'Connect 4'), ('chess', 'Chess'), ('tictactoe', 'Tic Tac Toe'),
+    ('hangman', 'Hangman'), ('battleship', 'Battleship'), ('trivia', 'Trivia Royale');
+`;
+
+/** The matches table, under the given name (the migration builds it as a copy first). */
+export const matchesTable = (name: string) => /* sql */ `
+CREATE TABLE ${name} (
+    match_id       INTEGER PRIMARY KEY,
+    slot_id        INTEGER REFERENCES bracket_slots(slot_id),    -- null = casual match
+    room_id        INTEGER REFERENCES chat_rooms(room_id) ON DELETE SET NULL, -- lobby it was played from
+    game_id        INTEGER REFERENCES games(game_id),            -- casual only
+    points_to_win  INTEGER CHECK (points_to_win > 0),            -- casual only
+    max_rounds     INTEGER CHECK (max_rounds >= points_to_win),  -- casual only
+    is_ranked      INTEGER NOT NULL DEFAULT 0 CHECK (is_ranked IN (0, 1)),
+    status         TEXT NOT NULL DEFAULT 'waiting'
+                   CHECK (status IN ('waiting', 'in_progress', 'finished', 'abandoned', 'voided')),
+    winner_id      INTEGER,
+    decided_by     TEXT CHECK (decided_by IN ('normal', 'tiebreaker', 'forfeit', 'draw')),
+    started_at     TEXT,
+    ended_at       TEXT,
+    -- the winner must be one of this match's players
+    FOREIGN KEY (match_id, winner_id) REFERENCES match_players (match_id, user_id)
+        DEFERRABLE INITIALLY DEFERRED,
+    -- 3NF: tournament matches take their game and rules from the tournament
+    CHECK (slot_id IS NULL OR (game_id IS NULL AND points_to_win IS NULL AND max_rounds IS NULL)),
+    CHECK (slot_id IS NOT NULL OR (game_id IS NOT NULL AND points_to_win IS NOT NULL)),
+    -- a finished match is a draw (no winner) or was won by someone
+    CHECK (status <> 'finished'
+           OR (decided_by IS 'draw' AND winner_id IS NULL)
+           OR (decided_by IS NOT NULL AND decided_by IS NOT 'draw' AND winner_id IS NOT NULL))
+);
+`;
+
+/** Index on the matches table (made after it, since the migration renames the table). */
+export const MATCHES_INDEX = /* sql */ `
+-- a bracket slot can have many matches (replays) but only one that isn't voided
+CREATE UNIQUE INDEX uq_one_live_match_per_slot
+    ON matches (slot_id) WHERE slot_id IS NOT NULL AND status <> 'voided';
+`;
+
+/** The views that read the matches table (the migration drops and remakes them). */
+export const MATCH_VIEWS = /* sql */ `
+CREATE VIEW v_match_points AS
+SELECT mp.match_id,
+       mp.user_id,
+       COUNT(r.round_id) FILTER (WHERE r.is_tiebreaker = 0) AS points,
+       COUNT(r.round_id) FILTER (WHERE r.is_tiebreaker = 1) AS tiebreakers_won
+FROM match_players mp
+LEFT JOIN match_rounds r ON r.match_id = mp.match_id AND r.winner_id = mp.user_id
+GROUP BY mp.match_id, mp.user_id;
+
+CREATE VIEW v_match_rules AS
+SELECT m.match_id,
+       COALESCE(m.game_id, t.game_id)             AS game_id,
+       COALESCE(m.points_to_win, t.points_to_win) AS points_to_win,
+       COALESCE(m.max_rounds, t.max_rounds)       AS max_rounds,
+       t.tournament_id,
+       bs.round    AS bracket_round,
+       bs.position AS bracket_position
+FROM matches m
+LEFT JOIN bracket_slots bs ON bs.slot_id = m.slot_id
+LEFT JOIN tournaments  t  ON t.tournament_id = bs.tournament_id;
+
+-- Wins, losses and draws per player per game, from finished matches
+CREATE VIEW v_win_record AS
+SELECT mp.user_id, r.game_id,
+       -- IS / IS NOT, not = / <>: a draw has no winner, and NULL = x would be NULL, not 0
+       SUM(m.winner_id IS mp.user_id)                                AS wins,
+       SUM(m.winner_id IS NOT NULL AND m.winner_id IS NOT mp.user_id) AS losses,
+       SUM(m.winner_id IS NULL)                                      AS draws
+FROM matches m
+JOIN v_match_rules r  ON r.match_id = m.match_id
+JOIN match_players mp ON mp.match_id = m.match_id
+WHERE m.status = 'finished'
+GROUP BY mp.user_id, r.game_id;
+`;
 
 export const schema = /* sql */ `
 -- -------------------------------------------------------------------
@@ -48,7 +137,7 @@ CREATE TABLE games (
     tiebreak_rule  TEXT NOT NULL DEFAULT 'sudden_death'
                    CHECK (tiebreak_rule IN ('sudden_death', 'mini_game'))
 );
-INSERT INTO games (slug, name) VALUES ('connect4', 'Connect 4'), ('chess', 'Chess');
+${GAMES_SEED}
 
 -- High scores, for score-based mini games (one row per run)
 CREATE TABLE scores (
@@ -151,32 +240,8 @@ CREATE TABLE bracket_slots (
 -- -------------------------------------------------------------------
 -- Matches (casual from an invite, or a bracket slot), players, rounds, moves
 -- -------------------------------------------------------------------
-CREATE TABLE matches (
-    match_id       INTEGER PRIMARY KEY,
-    slot_id        INTEGER REFERENCES bracket_slots(slot_id),    -- null = casual match
-    room_id        INTEGER REFERENCES chat_rooms(room_id) ON DELETE SET NULL, -- lobby it was played from
-    game_id        INTEGER REFERENCES games(game_id),            -- casual only
-    points_to_win  INTEGER CHECK (points_to_win > 0),            -- casual only
-    max_rounds     INTEGER CHECK (max_rounds >= points_to_win),  -- casual only
-    is_ranked      INTEGER NOT NULL DEFAULT 0 CHECK (is_ranked IN (0, 1)),
-    status         TEXT NOT NULL DEFAULT 'waiting'
-                   CHECK (status IN ('waiting', 'in_progress', 'finished', 'abandoned', 'voided')),
-    winner_id      INTEGER,
-    decided_by     TEXT CHECK (decided_by IN ('normal', 'tiebreaker', 'forfeit')),
-    started_at     TEXT,
-    ended_at       TEXT,
-    -- the winner must be one of this match's players
-    FOREIGN KEY (match_id, winner_id) REFERENCES match_players (match_id, user_id)
-        DEFERRABLE INITIALLY DEFERRED,
-    -- 3NF: tournament matches take their game and rules from the tournament
-    CHECK (slot_id IS NULL OR (game_id IS NULL AND points_to_win IS NULL AND max_rounds IS NULL)),
-    CHECK (slot_id IS NOT NULL OR (game_id IS NOT NULL AND points_to_win IS NOT NULL)),
-    CHECK (status <> 'finished' OR (winner_id IS NOT NULL AND decided_by IS NOT NULL))
-);
--- a bracket slot can have many matches (replays) but only one that isn't voided
-CREATE UNIQUE INDEX uq_one_live_match_per_slot
-    ON matches (slot_id) WHERE slot_id IS NOT NULL AND status <> 'voided';
-
+${matchesTable('matches')}
+${MATCHES_INDEX}
 CREATE TABLE match_players (
     match_id       INTEGER NOT NULL REFERENCES matches(match_id) ON DELETE CASCADE,
     user_id        INTEGER NOT NULL REFERENCES users(user_id),
@@ -242,27 +307,7 @@ CREATE INDEX idx_messages_room_time ON messages (room_id, sent_at DESC);
 -- -------------------------------------------------------------------
 -- Views: derived data, calculated instead of stored
 -- -------------------------------------------------------------------
-CREATE VIEW v_match_points AS
-SELECT mp.match_id,
-       mp.user_id,
-       COUNT(r.round_id) FILTER (WHERE r.is_tiebreaker = 0) AS points,
-       COUNT(r.round_id) FILTER (WHERE r.is_tiebreaker = 1) AS tiebreakers_won
-FROM match_players mp
-LEFT JOIN match_rounds r ON r.match_id = mp.match_id AND r.winner_id = mp.user_id
-GROUP BY mp.match_id, mp.user_id;
-
-CREATE VIEW v_match_rules AS
-SELECT m.match_id,
-       COALESCE(m.game_id, t.game_id)             AS game_id,
-       COALESCE(m.points_to_win, t.points_to_win) AS points_to_win,
-       COALESCE(m.max_rounds, t.max_rounds)       AS max_rounds,
-       t.tournament_id,
-       bs.round    AS bracket_round,
-       bs.position AS bracket_position
-FROM matches m
-LEFT JOIN bracket_slots bs ON bs.slot_id = m.slot_id
-LEFT JOIN tournaments  t  ON t.tournament_id = bs.tournament_id;
-
+${MATCH_VIEWS}
 CREATE VIEW v_leaderboard AS
 WITH best AS (
     SELECT s.game_id, s.user_id,
@@ -278,17 +323,6 @@ SELECT b.game_id, g.slug AS game, u.user_id, u.username, b.best_score,
 FROM best b
 JOIN games g ON g.game_id = b.game_id
 JOIN users u ON u.user_id = b.user_id;
-
--- Wins and losses per player per game, from finished matches
-CREATE VIEW v_win_record AS
-SELECT mp.user_id, r.game_id,
-       SUM(m.winner_id = mp.user_id)  AS wins,
-       SUM(m.winner_id <> mp.user_id) AS losses
-FROM matches m
-JOIN v_match_rules r  ON r.match_id = m.match_id
-JOIN match_players mp ON mp.match_id = m.match_id
-WHERE m.status = 'finished'
-GROUP BY mp.user_id, r.game_id;
 
 CREATE VIEW v_friends AS
 SELECT user_id_1 AS user_id, user_id_2 AS friend_id, created_at

@@ -1,0 +1,125 @@
+// Run with: npm test. Uses a fresh in-memory database (memory-db must be imported first).
+import '../friends/memory-db';
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { TABLE_GAME_ORDER, type PublicUser } from '@group22/shared';
+import { createUser, db, saveGameResult, winRecordOf, type FinishedGame } from '.';
+
+const ayush = createUser('ayush_m', 'hash') as PublicUser;
+const mimi = createUser('mimi_m', 'hash') as PublicUser;
+
+const game = (over: Partial<FinishedGame>): FinishedGame => ({
+  game: 'connect4',
+  playerIds: [ayush.id, mimi.id],
+  winnerId: ayush.id,
+  reason: 'win',
+  startedAt: Date.UTC(2026, 11, 2, 18, 0, 0),
+  endedAt: Date.UTC(2026, 11, 2, 18, 3, 0),
+  ...over,
+});
+
+const matchRow = (matchId: number) =>
+  db.prepare('SELECT * FROM matches WHERE match_id = ?').get(matchId) as Record<string, unknown>;
+// node:sqlite rows have no prototype, so copy them into plain objects before deepEqual.
+const roundsOf = (matchId: number) =>
+  db
+    .prepare('SELECT round_number, winner_id FROM match_rounds WHERE match_id = ?')
+    .all(matchId)
+    .map((row) => ({ ...row }));
+
+test('every table game is in the games table', () => {
+  for (const slug of TABLE_GAME_ORDER) {
+    assert.ok(db.prepare('SELECT 1 FROM games WHERE slug = ?').get(slug), slug);
+  }
+});
+
+test('a win is saved as a finished match with both players and one round', () => {
+  const id = saveGameResult(game({}));
+  const row = matchRow(id);
+  assert.equal(row.status, 'finished');
+  assert.equal(row.decided_by, 'normal');
+  assert.equal(row.winner_id, Number(ayush.id));
+  assert.equal(row.points_to_win, 1);
+  assert.equal(row.started_at, '2026-12-02T18:00:00.000Z');
+  assert.equal(row.ended_at, '2026-12-02T18:03:00.000Z');
+  const players = db
+    .prepare('SELECT user_id FROM match_players WHERE match_id = ? ORDER BY user_id')
+    .all(id)
+    .map((r) => (r as { user_id: number }).user_id);
+  assert.deepEqual(players, [Number(ayush.id), Number(mimi.id)]);
+  assert.deepEqual(roundsOf(id), [{ round_number: 1, winner_id: Number(ayush.id) }]);
+
+  const points = db
+    .prepare('SELECT points FROM v_match_points WHERE match_id = ? AND user_id = ?')
+    .get(id, Number(ayush.id)) as { points: number };
+  assert.equal(points.points, 1);
+});
+
+test('a draw is a finished match with no winner', () => {
+  const id = saveGameResult(game({ game: 'tictactoe', winnerId: null, reason: 'draw' }));
+  const row = matchRow(id);
+  assert.equal(row.status, 'finished');
+  assert.equal(row.decided_by, 'draw');
+  assert.equal(row.winner_id, null);
+  assert.deepEqual(roundsOf(id), [{ round_number: 1, winner_id: null }]);
+});
+
+test('forfeits and disconnects are saved as forfeits', () => {
+  for (const reason of ['forfeit', 'disconnect'] as const) {
+    const row = matchRow(saveGameResult(game({ game: 'hangman', winnerId: mimi.id, reason })));
+    assert.equal(row.decided_by, 'forfeit');
+    assert.equal(row.winner_id, Number(mimi.id));
+  }
+});
+
+test('an abandoned game is kept, but has no winner, no round and counts for nobody', () => {
+  const id = saveGameResult(game({ game: 'battleship', winnerId: null, reason: 'abandoned' }));
+  const row = matchRow(id);
+  assert.equal(row.status, 'abandoned');
+  assert.equal(row.decided_by, null);
+  assert.deepEqual(roundsOf(id), []);
+  assert.equal(
+    winRecordOf(ayush.id).some((r) => r.game === 'battleship'),
+    false,
+  );
+});
+
+test('v_win_record adds it all up per game, including draws', () => {
+  // So far (tests run in order): connect4 win for ayush, tictactoe draw, two hangman losses.
+  saveGameResult(game({ game: 'trivia', winnerId: mimi.id }));
+  assert.deepEqual(
+    winRecordOf(ayush.id).map((r) => ({ ...r })),
+    [
+      { game: 'connect4', wins: 1, losses: 0, draws: 0 },
+      { game: 'hangman', wins: 0, losses: 2, draws: 0 },
+      { game: 'tictactoe', wins: 0, losses: 0, draws: 1 },
+      { game: 'trivia', wins: 0, losses: 1, draws: 0 },
+    ],
+  );
+});
+
+test('a win without a winner is refused, and nothing is half-saved', () => {
+  const before = db.prepare('SELECT COUNT(*) AS n FROM matches').get() as { n: number };
+  assert.throws(() => saveGameResult(game({ winnerId: null, reason: 'win' })), /needs a winner/);
+  // The database itself also refuses a finished, non-draw match with no winner.
+  assert.throws(
+    () =>
+      db
+        .prepare(
+          `INSERT INTO matches (game_id, points_to_win, status, decided_by)
+           VALUES (1, 1, 'finished', 'normal')`,
+        )
+        .run(),
+    /CHECK constraint failed/,
+  );
+  const after = db.prepare('SELECT COUNT(*) AS n FROM matches').get() as { n: number };
+  assert.equal(after.n, before.n);
+});
+
+test('the winner has to be one of the players', () => {
+  const stranger = createUser('stranger_m', 'hash') as PublicUser;
+  assert.throws(
+    () => saveGameResult(game({ winnerId: stranger.id })),
+    /FOREIGN KEY constraint failed/,
+  );
+});

@@ -4,7 +4,14 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { config } from '../config';
-import { schema, SCHEMA_VERSION } from './schema';
+import {
+  GAMES_SEED,
+  MATCH_VIEWS,
+  MATCHES_INDEX,
+  matchesTable,
+  schema,
+  SCHEMA_VERSION,
+} from './schema';
 
 function open(file: string): DatabaseSync {
   if (file !== ':memory:') {
@@ -42,10 +49,51 @@ function migrate(conn: DatabaseSync): void {
       throw err;
     }
     console.log(`[db] created schema v${SCHEMA_VERSION} in ${config.dbPath}`);
+    return;
   }
 
-  // Future changes go here, one step per version:
-  // if (current < 2) { conn.exec('ALTER TABLE ...'); conn.exec('PRAGMA user_version = 2'); }
+  // One step per version, for databases made by older code.
+  if (current < 2) migrateToV2(conn);
+}
+
+/**
+ * Version 2: add the other table games, and let a finished match be a draw.
+ * SQLite can't change a CHECK constraint in place, so `matches` is rebuilt the standard way
+ * (https://www.sqlite.org/lang_altertable.html#otheralter): copy it into a new table, drop the
+ * old one and rename the copy. Foreign keys must be off during the swap (and that pragma only
+ * works outside a transaction); foreign_key_check confirms nothing broke before committing.
+ */
+function migrateToV2(conn: DatabaseSync): void {
+  conn.exec('PRAGMA foreign_keys = OFF;');
+  conn.exec('BEGIN');
+  try {
+    conn.exec(`
+      DROP VIEW v_win_record;
+      DROP VIEW v_match_rules;
+      DROP VIEW v_match_points;
+      ${matchesTable('matches_v2')}
+      INSERT INTO matches_v2 SELECT * FROM matches;
+      DROP TABLE matches;
+      ALTER TABLE matches_v2 RENAME TO matches;
+      ${MATCHES_INDEX}
+      ${MATCH_VIEWS}
+      ${GAMES_SEED}
+    `);
+    const broken = conn.prepare('PRAGMA foreign_key_check').all();
+    if (broken.length > 0) {
+      throw new Error(
+        `Migration to v2 broke ${broken.length} foreign key(s); nothing was changed.`,
+      );
+    }
+    conn.exec('PRAGMA user_version = 2');
+    conn.exec('COMMIT');
+  } catch (err) {
+    conn.exec('ROLLBACK');
+    throw err;
+  } finally {
+    conn.exec('PRAGMA foreign_keys = ON;');
+  }
+  console.log(`[db] upgraded ${config.dbPath} to schema v2`);
 }
 
 export const db = open(config.dbPath);

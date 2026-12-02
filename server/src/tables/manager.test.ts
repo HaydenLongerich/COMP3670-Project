@@ -23,6 +23,7 @@ import {
   TableError,
   TableManager,
   type Clock,
+  type GameResult,
   type TableOutbox,
 } from './manager';
 import { pickQuestions } from './games/trivia';
@@ -584,4 +585,108 @@ test("presence says whether a friend's table has a free seat", () => {
   assert.equal(tables.presence(ayush.id).table?.open, true);
   tables.join(mimi, code);
   assert.equal(tables.presence(ayush.id).table?.open, false);
+});
+
+// ---- saving results ------------------------------------------------------------------------
+
+/** Like playing(), but every finished game is also collected, as the database would get it. */
+function recorded(game: TableGame = 'connect4') {
+  const clock = new FakeClock();
+  const inbox = new Inbox();
+  const saved: GameResult[] = [];
+  const tables = new TableManager(inbox, {
+    clock,
+    random: () => 0.1,
+    engines,
+    onGameFinished: (result) => saved.push(result),
+  });
+  for (const user of [ayush, mimi, drew]) tables.connected(user);
+  const { code } = tables.host(ayush);
+  tables.join(mimi, code);
+  tables.propose(ayush, { kind: 'play', game });
+  tables.respond(mimi, true);
+  return { clock, inbox, tables, saved, code };
+}
+
+test('every finished game is handed over for saving, with its players, winner and times', () => {
+  const { tables, inbox, clock, saved } = recorded('connect4');
+  const started = clock.now();
+  clock.advance(5_000);
+  tables.move(ayush, move(inbox.last(ayush), 'win'));
+  assert.deepEqual(saved, [
+    {
+      game: 'connect4',
+      playerIds: [ayush.id, mimi.id],
+      winnerId: ayush.id,
+      reason: 'win',
+      startedAt: started,
+      endedAt: started + 5_000,
+    },
+  ]);
+});
+
+test('draws, forfeits, leaving and End Series are saved too, once each', () => {
+  let ctx = recorded();
+  ctx.tables.move(ayush, move(ctx.inbox.last(ayush), 'draw'));
+  assert.deepEqual(
+    ctx.saved.map((r) => [r.reason, r.winnerId]),
+    [['draw', null]],
+  );
+
+  ctx = recorded();
+  ctx.tables.forfeit(ayush);
+  assert.deepEqual(
+    ctx.saved.map((r) => [r.reason, r.winnerId]),
+    [['forfeit', mimi.id]],
+  );
+
+  // mimi leaves mid-game: she's gone from the table, but still saved as a player who lost
+  ctx = recorded();
+  ctx.tables.leave(mimi);
+  assert.deepEqual(ctx.saved[0]?.playerIds, [ayush.id, mimi.id]);
+  assert.deepEqual(
+    ctx.saved.map((r) => [r.reason, r.winnerId]),
+    [['forfeit', ayush.id]],
+  );
+
+  ctx = recorded();
+  ctx.tables.propose(mimi, { kind: 'end' });
+  ctx.tables.respond(ayush, true);
+  assert.deepEqual(
+    ctx.saved.map((r) => [r.reason, r.winnerId]),
+    [['abandoned', null]],
+  );
+});
+
+test('a dropped player who never comes back is saved as a disconnect loss', () => {
+  const { tables, clock, saved } = recorded();
+  tables.disconnected(mimi);
+  clock.advance(OFFLINE_GRACE_MS + DISCONNECT_FORFEIT_MS);
+  assert.deepEqual(
+    saved.map((r) => [r.reason, r.winnerId]),
+    [['disconnect', ayush.id]],
+  );
+});
+
+test('if saving fails, the game still ends normally for the players', (t) => {
+  t.mock.method(console, 'error', () => {}); // keep the expected error out of the test output
+  const clock = new FakeClock();
+  const inbox = new Inbox();
+  const tables = new TableManager(inbox, {
+    clock,
+    random: () => 0.1,
+    engines,
+    onGameFinished: () => {
+      throw new Error('database is locked');
+    },
+  });
+  tables.connected(ayush);
+  tables.connected(mimi);
+  const { code } = tables.host(ayush);
+  tables.join(mimi, code);
+  tables.propose(ayush, { kind: 'play', game: 'connect4' });
+  tables.respond(mimi, true);
+  tables.move(ayush, move(inbox.last(ayush), 'win'));
+  assert.equal(inbox.last(mimi).players[0]?.points, 3);
+  assert.equal(inbox.last(mimi).status, 'choosing');
 });
