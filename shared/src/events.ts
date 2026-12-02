@@ -7,7 +7,9 @@ import type {
   GameType,
   PublicUser,
   RoomId,
+  UserId,
 } from './models';
+import type { FriendsView } from './friends';
 import type {
   ConnectionInfo,
   GameMove,
@@ -58,6 +60,20 @@ export interface ClientToServerEvents {
   'table:forfeit': (ack: TableAck) => void;
   /** Your connection's 4-tuple and the server's LAN addresses. */
   'net:info': (ack: (info: ConnectionInfo) => void) => void;
+
+  /** Your friends, and the friend requests you sent and received. */
+  'friends:list': (ack: TableAck<FriendsView>) => void;
+  /** Ask a player to be friends, by username (accepts theirs if they already asked you). */
+  'friends:request': (username: string, ack: TableAck<FriendsView>) => void;
+  /** Accept or decline a request someone sent you. */
+  'friends:respond': (
+    answer: { userId: UserId; accept: boolean },
+    ack: TableAck<FriendsView>,
+  ) => void;
+  /** Take back a request you sent. */
+  'friends:cancel': (userId: UserId, ack: TableAck<FriendsView>) => void;
+  /** Stop being friends. */
+  'friends:remove': (userId: UserId, ack: TableAck<FriendsView>) => void;
 }
 
 /** Events the server pushes to clients. */
@@ -74,6 +90,11 @@ export interface ServerToClientEvents {
   'table:state': (view: TableView) => void;
   /** Short message for a toast, e.g. "Mimi said no to Battleship". */
   'table:notice': (notice: Notice) => void;
+
+  /** Your friends list changed: a request, an answer, or a friend came online or sat down. */
+  'friends:update': (view: FriendsView) => void;
+  /** Short message for a toast, e.g. "Mimi sent you a friend request". */
+  'friends:notice': (notice: Notice) => void;
 
   'system:error': (message: string) => void;
 }

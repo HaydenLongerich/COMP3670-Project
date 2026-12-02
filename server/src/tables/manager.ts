@@ -4,8 +4,8 @@
 // so it can be unit-tested with a fake clock.
 import {
   TABLE_GAMES,
+  type FriendPresence,
   type CurrentGame,
-  type ErrorStatus,
   type Notice,
   type PendingProposal,
   type Proposal,
@@ -21,6 +21,7 @@ import {
   type UserId,
 } from '@group22/shared';
 import { newTableCode, normalizeTableCode } from './codes';
+import { RequestError } from '../replies';
 import { isRecord, otherSeat, type EngineContext } from './engine';
 import { engineFor, type AnyEngine } from './registry';
 
@@ -28,14 +29,7 @@ import { engineFor, type AnyEngine } from './registry';
  * A request was refused. `status` follows HTTP (Lect2 slide 23); the message is shown to the
  * player.
  */
-export class TableError extends Error {
-  constructor(
-    readonly status: ErrorStatus,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+export class TableError extends RequestError {}
 
 export interface Clock {
   now(): number;
@@ -63,6 +57,11 @@ export interface TableOptions {
   random?: () => number;
   /** Which games exist. Tests pass fake games; the real server uses the registry. */
   engines?: (game: TableGame) => AnyEngine | undefined;
+  /**
+   * Called when what a player's friends see of them changes: they came online, went
+   * offline, sat down, left a table, or a game at their table started or ended.
+   */
+  onActivity?: (userId: UserId) => void;
 }
 
 /** A page refresh closes the socket and opens a new one; within this, nobody is told. */
@@ -113,6 +112,7 @@ export class TableManager {
   private readonly clock: Clock;
   private readonly random: () => number;
   private readonly engines: (game: TableGame) => AnyEngine | undefined;
+  private readonly onActivity: (userId: UserId) => void;
   private lastLobby = '';
 
   constructor(
@@ -122,6 +122,7 @@ export class TableManager {
     this.clock = options.clock ?? realClock;
     this.random = options.random ?? Math.random;
     this.engines = options.engines ?? engineFor;
+    this.onActivity = options.onActivity ?? (() => {});
   }
 
   // ---- connections -----------------------------------------------------------------------
@@ -139,6 +140,7 @@ export class TableManager {
       return;
     }
     if (count > 1) return;
+    this.onActivity(user.id); // came online
 
     const found = this.find(user.id);
     if (!found) return;
@@ -166,6 +168,7 @@ export class TableManager {
   }
 
   private wentOffline(user: PublicUser): void {
+    this.onActivity(user.id);
     const found = this.find(user.id);
     if (!found) return;
     const { table, player } = found;
@@ -247,6 +250,7 @@ export class TableManager {
     this.clockClear(player.dropTimer);
     table.players[player.seat] = null;
     table.proposal = null;
+    this.onActivity(user.id);
 
     if (!other) {
       this.deleteTable(table);
@@ -365,12 +369,23 @@ export class TableManager {
     return this.seatOf.get(userId) ?? null;
   }
 
+  /** What a player's friends see of them: online or not, and the table and game they're at. */
+  presence(userId: UserId): FriendPresence {
+    const found = this.find(userId);
+    const game = found && this.isPlaying(found.table) ? found.table.game!.game : null;
+    return {
+      online: this.isOnline(userId),
+      table: found ? { code: found.table.code, game } : null,
+    };
+  }
+
   // ---- internals -------------------------------------------------------------------------
 
   private sit(table: Table, seat: Seat, user: PublicUser) {
     table.players[seat] = { seat, user, points: 0, dropTimer: null };
     this.seatOf.set(user.id, table.code);
     this.cancelCleanup(table);
+    this.onActivity(user.id);
   }
 
   /** Before hosting or joining: get up from your current table, unless you're mid-game there. */
@@ -408,6 +423,7 @@ export class TableManager {
       timer: null,
     };
     this.scheduleDeadline(table);
+    this.tableActivity(table);
   }
 
   private afterGameChange(table: Table) {
@@ -436,6 +452,7 @@ export class TableManager {
       this.clockClear(player.dropTimer);
       player.dropTimer = null;
     }
+    this.tableActivity(table);
   }
 
   private endSeries(table: Table) {
@@ -496,7 +513,13 @@ export class TableManager {
       if (this.seatOf.get(player.user.id) === table.code) this.seatOf.delete(player.user.id);
     }
     this.tables.delete(table.code);
+    this.tableActivity(table);
     this.publishLobby();
+  }
+
+  /** Something at this table changed what both players' friends see. */
+  private tableActivity(table: Table) {
+    for (const player of table.players) if (player) this.onActivity(player.user.id);
   }
 
   private status(table: Table): TableStatus {
