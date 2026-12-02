@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
 <defs>
 <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#121318"/><stop offset=".6" stop-color="#0c0d11"/><stop offset="1" stop-color="#08090b"/></linearGradient>
+<stop offset="0" stop-color="#191116"/><stop offset=".6" stop-color="#130a12"/><stop offset="1" stop-color="#0b080a"/></linearGradient>
 <filter id="grain" x="0" y="0" width="100%" height="100%">
 <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/>
 <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .06 0 0 0 0"/></filter>
@@ -10,17 +10,17 @@
 </defs>
 <rect width="1920" height="1080" fill="url(#base)"/>
 <g transform="translate(560 580)"><radialGradient id="w15" cx="0" cy="0" r="620" gradientUnits="userSpaceOnUse">
-<stop offset="0" stop-color="#8b9cf7" stop-opacity="0.2"/>
-<stop offset=".55" stop-color="#8b9cf7" stop-opacity="0.07"/>
-<stop offset="1" stop-color="#8b9cf7" stop-opacity="0"/></radialGradient>
-<rect x="-620" y="-620" width="1240" height="1240" fill="url(#w15)"/><line x1="-110" y1="-330" x2="-110" y2="330" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/><line x1="-330" y1="-110" x2="330" y2="-110" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/><line x1="110" y1="-330" x2="110" y2="330" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/><line x1="-330" y1="110" x2="330" y2="110" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/><circle r="70" fill="none" stroke="#8b9cf7" stroke-opacity="0.95" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M165 -275L275 -165M275 -275L165 -165" fill="none" stroke="#e8a0b4" stroke-opacity="0.95" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-275 165L-165 275M-165 165L-275 275" fill="none" stroke="#e8a0b4" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="220" cy="220" r="55" fill="none" stroke="#8b9cf7" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<stop offset="0" stop-color="#fa88ed" stop-opacity="0.2"/>
+<stop offset=".55" stop-color="#fa88ed" stop-opacity="0.07"/>
+<stop offset="1" stop-color="#fa88ed" stop-opacity="0"/></radialGradient>
+<rect x="-620" y="-620" width="1240" height="1240" fill="url(#w15)"/><line x1="-110" y1="-330" x2="-110" y2="330" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/><line x1="-330" y1="-110" x2="330" y2="-110" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/><line x1="110" y1="-330" x2="110" y2="330" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/><line x1="-330" y1="110" x2="330" y2="110" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/><circle r="70" fill="none" stroke="#fa88ed" stroke-opacity="0.95" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M165 -275L275 -165M275 -275L165 -165" fill="none" stroke="#fa8ec8" stroke-opacity="0.95" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-275 165L-165 275M-165 165L-275 275" fill="none" stroke="#fa8ec8" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="220" cy="220" r="55" fill="none" stroke="#fa88ed" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
 <g transform="translate(1660 560)"><radialGradient id="w16" cx="0" cy="0" r="420" gradientUnits="userSpaceOnUse">
-<stop offset="0" stop-color="#e8a0b4" stop-opacity="0.14"/>
-<stop offset=".55" stop-color="#e8a0b4" stop-opacity="0.05"/>
-<stop offset="1" stop-color="#e8a0b4" stop-opacity="0"/></radialGradient>
-<rect x="-420" y="-420" width="840" height="840" fill="url(#w16)"/><path d="M-130 -130L20 20M20 -130L-130 20" fill="none" stroke="#e8a0b4" stroke-opacity="0.75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="60" r="80" fill="none" stroke="#8b9cf7" stroke-opacity="0.75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<stop offset="0" stop-color="#fa8ec8" stop-opacity="0.14"/>
+<stop offset=".55" stop-color="#fa8ec8" stop-opacity="0.05"/>
+<stop offset="1" stop-color="#fa8ec8" stop-opacity="0"/></radialGradient>
+<rect x="-420" y="-420" width="840" height="840" fill="url(#w16)"/><path d="M-130 -130L20 20M20 -130L-130 20" fill="none" stroke="#fa8ec8" stroke-opacity="0.75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="60" r="80" fill="none" stroke="#fa88ed" stroke-opacity="0.75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
 <g font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" letter-spacing="6" text-anchor="end">
-<line x1="1690" y1="1026" x2="1720" y2="1026" stroke="#8b9cf7" stroke-opacity=".8" stroke-width="1.5"/>
+<line x1="1690" y1="1026" x2="1720" y2="1026" stroke="#fa88ed" stroke-opacity=".8" stroke-width="1.5"/>
 <text x="1860" y="1031" fill="#ffffff" fill-opacity=".35">TIC TAC TOE  —  01</text></g>
 <rect width="1920" height="1080" filter="url(#grain)"/>
 <rect width="1920" height="1080" fill="url(#vig)"/>

@@ -10,8 +10,8 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: #0f0f12;
-  color: #ececf1;
+  background: #130e11;
+  color: #f1ecef;
   font-family:
     Inter,
     'Segoe UI',
@@ -27,7 +27,7 @@ body {
 
 header {
   height: 75px;
-  background: #0f0f12b3;
+  background: #130e11b3;
   backdrop-filter: blur(14px);
   border-bottom: 1px solid #ffffff12;
   padding: 0 35px;
@@ -37,7 +37,7 @@ header {
 }
 
 header h2 {
-  color: #e7d0b0;
+  color: #fbcc9c;
   font-size: 20px;
   letter-spacing: 1px;
   margin: 0;
@@ -56,7 +56,7 @@ nav {
 nav a {
   background: transparent;
   border: 1px solid transparent;
-  color: #a1a3ad;
+  color: #b39baa;
   padding: 9px 18px;
   border-radius: 999px;
   font-size: 14px;
@@ -65,12 +65,12 @@ nav a {
 }
 
 nav a:hover {
-  color: #ececf1;
+  color: #f1ecef;
   background: #ffffff0a;
 }
 
 nav a.active {
-  color: #ececf1;
+  color: #f1ecef;
   background: #ffffff12;
   border-color: #ffffff1a;
 }
@@ -83,7 +83,7 @@ nav a.active {
   left: 0;
   bottom: 0;
   width: 220px;
-  background: #0f0f12b3;
+  background: #130e11b3;
   backdrop-filter: blur(14px);
   border-right: 1px solid #ffffff12;
   padding: 30px 20px;
@@ -92,7 +92,7 @@ nav a.active {
 }
 
 .sidebar h3 {
-  color: #6e717c;
+  color: #836779;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 2px;
@@ -109,7 +109,7 @@ nav a.active {
   border-radius: 9px;
   padding: 15px;
   margin-bottom: 10px;
-  color: #a1a3ad;
+  color: #b39baa;
   text-align: left;
   font-size: 15px;
   text-decoration: none;
@@ -119,13 +119,13 @@ nav a.active {
 
 .sidebar > a:hover {
   background: #ffffff0a;
-  color: #ececf1;
+  color: #f1ecef;
 }
 
 .sidebar > a.active {
   background: #ffffff10;
-  color: #ececf1;
-  box-shadow: inset 3px 0 0 #8b9cf7;
+  color: #f1ecef;
+  box-shadow: inset 3px 0 0 #fa88ed;
 }
 
 .sidebar-bottom {
@@ -134,12 +134,12 @@ nav a.active {
 
 .sidebar-bottom .end-btn {
   text-align: center;
-  border: 1px solid #e8a0b466;
-  color: #e8a0b4;
+  border: 1px solid #fa8ec866;
+  color: #fa8ec8;
 }
 
 .sidebar-bottom .end-btn:hover {
-  background: #3f242b;
+  background: #402332;
 }
 
 /* Main */
@@ -158,7 +158,7 @@ main {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: #0c0c0f center / cover no-repeat;
+  background: #100b0e center / cover no-repeat;
   animation: bgFadeIn 0.6s ease-out;
 }
 
@@ -214,12 +214,12 @@ h1 {
 }
 
 h1 span {
-  color: #eaaabc;
+  color: #fb99cd;
 }
 
 .subtitle,
 .muted {
-  color: #a1a3ad;
+  color: #b39baa;
 }
 
 .subtitle {
@@ -232,7 +232,7 @@ h1 span {
 
 :where(main) input {
   background: #ffffff08;
-  color: #ececf1;
+  color: #f1ecef;
   border: 1px solid #ffffff1f;
   border-radius: 8px;
   padding: 12px;
@@ -241,7 +241,7 @@ h1 span {
 
 :where(main) button {
   background: #ffffff0a;
-  color: #ececf1;
+  color: #f1ecef;
   border: 1px solid #ffffff24;
   border-radius: 8px;
   padding: 12px 20px;
@@ -251,17 +251,17 @@ h1 span {
 
 :where(main) button:hover:not(:disabled) {
   background: #ffffff14;
-  border-color: #8b9cf7;
+  border-color: #fa88ed;
 }
 
 :where(main) a {
-  color: #7d90f6;
+  color: #f97aeb;
 }
 
 /* Card look (Home account box, Games list, placeholder pages) */
 
 .card {
-  background: #16171bd9;
+  background: #1d141ad9;
   backdrop-filter: blur(10px);
   border: 1px solid #ffffff14;
   border-radius: 16px;
@@ -285,8 +285,8 @@ h1 span {
 .game-panel {
   flex: 1;
   min-height: 480px;
-  background: #16171b;
-  border: 1px solid #7d90f699;
+  background: #1d141a;
+  border: 1px solid #f97aeb99;
   border-radius: 20px;
   box-shadow:
     0 1px 2px #0000004d,
@@ -300,7 +300,7 @@ h1 span {
 }
 
 .panel-label {
-  color: #7d90f6;
+  color: #f97aeb;
   font-size: 14px;
   letter-spacing: 3px;
   font-weight: bold;
@@ -313,7 +313,7 @@ h1 span {
 }
 
 .game-description {
-  color: #b2b4c3;
+  color: #c4b1bd;
   font-size: 16px;
   max-width: 400px;
   line-height: 1.6;
@@ -328,15 +328,15 @@ h1 span {
 }
 
 :where(main) .game-picker button {
-  border: 1px solid #424450;
-  color: #d2d3dc;
+  border: 1px solid #52404b;
+  color: #ddd1d8;
   padding: 10px 16px;
   font-size: 14px;
 }
 
 :where(main) .game-picker button.selected {
-  background: #29223d;
-  border-color: #eaaabc;
+  background: #3e213a;
+  border-color: #fb99cd;
   color: white;
   box-shadow:
     0 1px 2px #0000004d,
@@ -344,7 +344,7 @@ h1 span {
 }
 
 .points-label {
-  color: #e7d0b0;
+  color: #fbcc9c;
   font-weight: bold;
   margin: 25px 0;
   min-height: 1.2em;
@@ -374,28 +374,28 @@ h1 span {
 
 .lobby .player-card {
   flex: 1;
-  background: #16171b;
+  background: #1d141a;
   border-radius: 18px;
   padding: 25px 15px;
   text-align: center;
 }
 
 .lobby .player-one {
-  border: 1px solid #7d90f699;
+  border: 1px solid #ff69eb99;
   box-shadow:
     0 1px 2px #0000004d,
     0 10px 30px #00000040;
 }
 
 .lobby .player-two {
-  border: 1px solid #eaaabc99;
+  border: 1px solid #ffdc5e99;
   box-shadow:
     0 1px 2px #0000004d,
     0 10px 30px #00000040;
 }
 
 .lobby .player-card p {
-  color: #b2b4c3;
+  color: #c4b1bd;
   font-size: 13px;
   letter-spacing: 2px;
 }
@@ -411,20 +411,20 @@ h1 span {
 }
 
 .lobby .player-one .score {
-  color: #7d90f6;
+  color: #ff69eb;
 }
 
 .lobby .player-two .score {
-  color: #eaaabc;
+  color: #ffdc5e;
 }
 
 .lobby .player-card span {
-  color: #b2b4c3;
+  color: #c4b1bd;
   font-size: 13px;
 }
 
 :where(main) .next-btn {
-  border-color: #c5b5f3;
+  border-color: #fcacf2;
   border-radius: 10px;
   padding: 13px;
 }
@@ -432,7 +432,7 @@ h1 span {
 .bottom-info {
   text-align: center;
   margin-top: 30px;
-  color: #e7d0b0;
+  color: #fbcc9c;
 }
 
 /* Home: account box (login form + connection status) */
@@ -459,7 +459,7 @@ h1 span {
 }
 
 .status-table th {
-  color: #b2b4c3;
+  color: #c4b1bd;
   font-weight: normal;
   padding: 4px 25px 4px 0;
 }
@@ -471,8 +471,8 @@ h1 span {
   margin: 0 auto 25px;
   text-align: center;
   padding: 30px;
-  background: #16171b;
-  border: 1px solid #eaaabc99;
+  background: #1d141a;
+  border: 1px solid #fb99cd99;
   border-radius: 18px;
   box-shadow:
     0 1px 2px #0000004d,
@@ -509,31 +509,31 @@ h1 span {
 }
 
 .stat-card {
-  background: #16171b;
+  background: #1d141a;
   padding: 25px;
   border-radius: 15px;
   text-align: center;
 }
 
 .stat-card.cyan {
-  border: 1px solid #7d90f699;
+  border: 1px solid #f97aeb99;
 }
 
 .stat-card.pink {
-  border: 1px solid #eaaabc99;
+  border: 1px solid #fb99cd99;
 }
 
 .stat-card.purple {
-  border: 1px solid #c5b5f399;
+  border: 1px solid #fcacf299;
 }
 
 .stat-card p {
-  color: #b2b4c3;
+  color: #c4b1bd;
 }
 
 .stat-card h2 {
   font-size: 35px;
-  color: #e7d0b0;
+  color: #fbcc9c;
 }
 
 .profile-details {
@@ -546,14 +546,14 @@ h1 span {
 }
 
 .detail-card {
-  background: #16171b;
-  border: 1px solid #424450;
+  background: #1d141a;
+  border: 1px solid #52404b;
   border-radius: 15px;
   padding: 25px;
 }
 
 .detail-card h2 {
-  color: #7d90f6;
+  color: #f97aeb;
   font-size: 20px;
   margin-top: 0;
 }
@@ -585,7 +585,7 @@ h1 span {
 
 .game-card:hover {
   transform: translateY(-3px);
-  border-color: #eaaabc;
+  border-color: #fb99cd;
   box-shadow:
     0 1px 2px #0000004d,
     0 10px 30px #00000040;
@@ -596,12 +596,12 @@ h1 span {
 }
 
 .game-card h2 {
-  color: #7d90f6;
+  color: #f97aeb;
   margin: 10px 0 5px;
 }
 
 .game-card .points {
-  color: #e7d0b0;
+  color: #fbcc9c;
 }
 
 /* Smaller screens (from the design) */
@@ -689,7 +689,7 @@ h1 span {
 
 .chat-timestamp {
   margin-inline-start: 0.5rem;
-  color: #b2b4c3;
+  color: #c4b1bd;
   font-size: 0.8rem;
 }
 
@@ -697,9 +697,9 @@ h1 span {
   display: flex;
   flex-direction: column;
   height: clamp(20rem, 60vh, 36rem);
-  border: 1px solid #424450;
+  border: 1px solid #52404b;
   border-radius: 12px;
-  background: #16171b;
+  background: #1d141a;
   text-align: left;
 }
 
@@ -722,7 +722,7 @@ h1 span {
   flex-wrap: wrap;
   gap: 0.5rem;
   padding: 0.75rem;
-  border-top: 1px solid #424450;
+  border-top: 1px solid #52404b;
 }
 
 .chat-composer label {
@@ -753,17 +753,17 @@ h1 span {
 .chat-back {
   display: inline-block;
   padding: 0.4rem 0.7rem;
-  border: 1px solid #424450;
+  border: 1px solid #52404b;
   border-radius: 8px;
-  background: #1c1d22;
+  background: #251920;
   font-size: 0.85rem;
   text-decoration: none;
 }
 
 .chat-back:hover,
 .chat-back:focus-visible {
-  border-color: #7d90f6;
-  background: #272830;
+  border-color: #f97aeb;
+  background: #33242e;
 }
 .chat-room-list {
   display: grid;
@@ -778,9 +778,9 @@ h1 span {
   display: grid;
   gap: 0.3rem;
   padding: 1rem;
-  border: 1px solid #424450;
+  border: 1px solid #52404b;
   border-radius: 10px;
-  background: #16171b;
+  background: #1d141a;
   color: white;
   text-align: left;
   text-decoration: none;
@@ -788,15 +788,15 @@ h1 span {
 
 .chat-room-row:hover,
 .chat-room-row:focus-visible {
-  border-color: #7d90f6;
-  background: #1c1d22;
+  border-color: #f97aeb;
+  background: #251920;
 }
 
 .chat-room-preview {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: #b2b4c3;
+  color: #c4b1bd;
   font-size: 0.9rem;
 }
 .chat-inbox {
@@ -811,15 +811,15 @@ h1 span {
   align-items: end;
   gap: 0.75rem;
   padding: 1rem;
-  border: 1px solid #424450;
+  border: 1px solid #52404b;
   border-radius: 12px;
-  background: #16171b;
+  background: #1d141a;
 }
 
 .chat-create-room label {
   display: grid;
   gap: 0.4rem;
-  color: #d2d3dc;
+  color: #ddd1d8;
   font-size: 0.85rem;
 }
 
@@ -831,11 +831,57 @@ h1 span {
 .chat-create-room [role='alert'] {
   grid-column: 1 / -1;
   margin: 0;
-  color: #f4afa4;
+  color: #fb9d9f;
 }
 
 @media (max-width: 700px) {
   .chat-create-room {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------- Sunset palette ----------
+   Bright Peony #FF69EB, Pink Carnation #FF86C8, Cotton Candy #FFA3A5,
+   Light Caramel #FFBF81, Mustard #FFDC5E. Colours across the site were moved onto
+   these by hue; the named values below are for new styles and the signature gradient. */
+
+:root {
+  --peony: #ff69eb;
+  --carnation: #ff86c8;
+  --cotton-candy: #ffa3a5;
+  --caramel: #ffbf81;
+  --mustard: #ffdc5e;
+  --sunset: linear-gradient(
+    90deg,
+    var(--peony),
+    var(--carnation),
+    var(--cotton-candy),
+    var(--caramel),
+    var(--mustard)
+  );
+}
+
+/* Wordmark and the highlighted word in page titles use the full sunset. */
+header h2 a,
+h1 span {
+  background: var(--sunset);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* A thin sunset strip under the top bar. */
+header {
+  position: relative;
+}
+
+header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--sunset);
+  opacity: 0.85;
 }

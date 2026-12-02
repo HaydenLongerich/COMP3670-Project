@@ -29,7 +29,7 @@
 
   .note.gold,
   #status.gold {
-    color: #f3cd85;
+    color: #fadf7e;
   }
 
   .note.good,
@@ -42,8 +42,8 @@
   .note.bad,
   #status.bad,
   .timer.bad {
-    color: #f1988a;
-    border-color: #f1988a;
+    color: #fa8183;
+    border-color: #fa8183;
   }
 
   /* Undo the general .play button look for the answers. */
@@ -59,7 +59,7 @@
 
   /* Your answer, locked in until the reveal. The others fade a little. */
   .answer-button.picked {
-    border-color: #f3cd85;
+    border-color: #fadf7e;
     box-shadow:
       0 1px 2px #0000004d,
       0 10px 30px #00000040;
@@ -85,23 +85,23 @@
     padding: 2px 8px;
     border-radius: 10px;
     font-size: 12px;
-    background: #16171b;
+    background: #1d141a;
   }
 
   .tag.seat0 {
-    color: #7d90f6;
-    border: 1px solid #7d90f6;
+    color: #ff69eb;
+    border: 1px solid #ff69eb;
   }
 
   .tag.seat1 {
-    color: #eaaabc;
-    border: 1px solid #eaaabc;
+    color: #ffdc5e;
+    border: 1px solid #ffdc5e;
   }
 
   .quiz-result {
     grid-column: 1 / -1;
     font-size: 18px;
-    color: #d2d3dc;
+    color: #ddd1d8;
   }
 
   /* Adam's Next button: here the server moves both players on, so it only counts down. */
@@ -112,7 +112,7 @@
 
   #nextButton.idle {
     opacity: 0.35;
-    border-color: #545666;
+    border-color: #685260;
   }
 }
 

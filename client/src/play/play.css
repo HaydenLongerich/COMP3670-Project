@@ -6,7 +6,7 @@
   margin: 0 auto;
 
   h2 {
-    color: #e7d0b0;
+    color: #fbcc9c;
   }
 
   .small {
@@ -14,11 +14,11 @@
   }
 
   .error {
-    color: #f1988a;
+    color: #fa8183;
   }
 
   code {
-    background: #1a1b20;
+    background: #22181e;
     border-radius: 5px;
     padding: 2px 6px;
   }
@@ -26,9 +26,9 @@
   button,
   .button-link {
     display: inline-block;
-    background: #18181d;
+    background: #1f161c;
     color: white;
-    border: 1px solid #96c9e2;
+    border: 1px solid #fa7eeb;
     padding: 11px 22px;
     margin: 6px;
     border-radius: 8px;
@@ -39,7 +39,7 @@
 
   button:hover:not(:disabled),
   .button-link:hover {
-    background: #30323b;
+    background: #3f2c38;
   }
 
   button:disabled {
@@ -48,11 +48,11 @@
   }
 
   button.gold {
-    border-color: #e7d0b0;
+    border-color: #fbcc9c;
   }
 
   button.red {
-    border-color: #f1988a;
+    border-color: #fa8183;
   }
 
   button.green {
@@ -65,9 +65,9 @@
     box-sizing: border-box;
     margin: 10px 0;
     padding: 12px;
-    background: #1a1b20;
+    background: #22181e;
     color: white;
-    border: 1px solid #484a58;
+    border: 1px solid #5a4653;
     border-radius: 8px;
     font-size: 18px;
     letter-spacing: 3px;
@@ -77,7 +77,7 @@
   .code {
     font-family: 'Courier New', monospace;
     font-weight: bold;
-    color: #e7d0b0;
+    color: #fbcc9c;
     letter-spacing: 3px;
   }
 
@@ -92,24 +92,24 @@
     max-width: 760px;
     padding: 12px 18px;
     border-radius: 12px;
-    background: #121316;
-    border: 1px solid #373843;
+    background: #181015;
+    border: 1px solid #483240;
   }
 
   .banner.incoming {
-    border-color: #e7d0b0;
+    border-color: #fbcc9c;
     box-shadow:
       0 1px 2px #0000004d,
       0 10px 30px #00000040;
   }
 
   .banner.outgoing {
-    border-color: #96c9e2;
+    border-color: #fa7eeb;
   }
 
   .banner.offline {
-    border-color: #f1988a;
-    color: #f5b8af;
+    border-color: #fa8183;
+    color: #fba9aa;
   }
 
   /* A friend invited you to their table. */
@@ -147,7 +147,7 @@
   }
 
   .banner a {
-    color: #e7d0b0;
+    color: #fbcc9c;
   }
 
   /* Lobby */
@@ -176,16 +176,16 @@
       gap: 15px;
       align-items: center;
       padding: 10px 6px;
-      border-top: 1px solid #27282f;
+      border-top: 1px solid #33232d;
       text-align: left;
     }
 
     a {
-      color: #e7d0b0;
+      color: #fbcc9c;
     }
 
     .state {
-      color: #afb1c0;
+      color: #c2adba;
     }
 
     .state.waiting {
@@ -204,7 +204,7 @@
   }
 
   .seat-card {
-    background: #121316;
+    background: #181015;
     width: 190px;
     padding: 18px;
     border-radius: 15px;
@@ -217,7 +217,7 @@
     }
 
     .you {
-      color: #afb1c0;
+      color: #c2adba;
       font-size: 14px;
       font-weight: normal;
     }
@@ -229,7 +229,7 @@
       border-radius: 50%;
       margin: auto;
       font-size: 34px;
-      background: #1f2026;
+      background: #291c24;
       font-family: Georgia, serif;
     }
 
@@ -241,34 +241,34 @@
   }
 
   .seat-card.seat0 {
-    border: 1px solid #90c6e1;
+    border: 1px solid #ff69eb;
     box-shadow:
       0 1px 2px #0000004d,
       0 10px 30px #00000040;
 
     .avatar {
-      color: #90c6e1;
-      border: 1px solid #90c6e199;
+      color: #ff69eb;
+      border: 1px solid #ff69eb99;
     }
 
     .points {
-      color: #96c9e2;
+      color: #ff69eb;
     }
   }
 
   .seat-card.seat1 {
-    border: 1px solid #e7d0b0;
+    border: 1px solid #ffdc5e;
     box-shadow:
       0 1px 2px #0000004d,
       0 10px 30px #00000040;
 
     .avatar {
-      color: #e7d0b0;
-      border: 1px solid #e7d0b099;
+      color: #ffdc5e;
+      border: 1px solid #ffdc5e99;
     }
 
     .points {
-      color: #e7d0b0;
+      color: #ffdc5e;
     }
   }
 
@@ -287,11 +287,11 @@
   }
 
   .presence.offline {
-    color: #f1988a;
+    color: #fa8183;
   }
 
   .status-line {
-    color: #a5d1e6;
+    color: #fa91ee;
     font-size: 18px;
     min-height: 22px;
   }
@@ -344,7 +344,7 @@
       align-items: center;
       gap: 10px;
       padding: 6px 4px;
-      border-top: 1px solid #252c38;
+      border-top: 1px solid #3c2139;
       text-align: left;
     }
 
@@ -375,13 +375,13 @@
   }
 
   .pick {
-    background: #121316;
-    border: 1px solid #d2b893;
+    background: #181015;
+    border: 1px solid #f9b36c;
     border-radius: 15px;
     padding: 16px;
 
     h3 {
-      color: #e7d0b0;
+      color: #fbcc9c;
       margin: 4px 0;
     }
 
@@ -398,7 +398,7 @@
   }
 
   .pick.soon {
-    border-color: #373843;
+    border-color: #483240;
     opacity: 0.6;
   }
 
@@ -420,12 +420,12 @@
     text-align: left;
 
     h3 {
-      color: #afb1c0;
+      color: #c2adba;
     }
 
     li {
       margin: 4px 0;
-      color: #d6d7df;
+      color: #e0d5dc;
     }
   }
 
@@ -434,7 +434,7 @@
   .overlay {
     position: fixed;
     inset: 0;
-    background: #070809cc;
+    background: #090708cc;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -475,7 +475,7 @@
     }
 
     .name {
-      color: #afb1c0;
+      color: #c2adba;
     }
 
     .score {
@@ -484,16 +484,16 @@
     }
 
     .seat-me {
-      color: #96c9e2;
+      color: #fa7eeb;
     }
 
     .seat-them {
-      color: #e7d0b0;
+      color: #fbcc9c;
     }
 
     .dash {
       font-size: 40px;
-      color: #484a58;
+      color: #5a4653;
     }
   }
 
@@ -512,7 +512,7 @@
     }
 
     dt {
-      color: #afb1c0;
+      color: #c2adba;
     }
 
     dd {
@@ -522,13 +522,13 @@
 
     small {
       display: block;
-      color: #82869d;
+      color: #9d8293;
       font-size: 12px;
       margin-top: 3px;
     }
 
     h3 {
-      color: #afb1c0;
+      color: #c2adba;
       margin-top: 18px;
     }
 
@@ -547,11 +547,11 @@
       }
 
       li.err {
-        color: #f4afa4;
+        color: #fb9d9f;
       }
 
       span {
-        color: #82869d;
+        color: #9d8293;
       }
     }
   }
@@ -571,9 +571,9 @@
 }
 
 .toast {
-  background: #121316;
-  border: 1px solid #373843;
-  border-left: 4px solid #a5d1e6;
+  background: #181015;
+  border: 1px solid #483240;
+  border-left: 4px solid #fa91ee;
   border-radius: 10px;
   padding: 12px 14px;
   color: white;
@@ -586,7 +586,7 @@
 }
 
 .toast.bad {
-  border-left-color: #f1988a;
+  border-left-color: #fa8183;
 }
 
 @media (max-width: 800px) {

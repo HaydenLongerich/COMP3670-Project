@@ -3,22 +3,22 @@
 .trivia {
   nav a:hover,
   nav a.active-nav {
-    color: #7d90f6;
+    color: #f97aeb;
   }
 
   h1 {
     font-size: 43px;
     letter-spacing: 3px;
     margin: 0 0 10px;
-    color: #d4e9f3;
+    color: #fdcaf7;
   }
 
   h1 span {
-    color: #eaaabc;
+    color: #fb99cd;
   }
 
   .reward {
-    color: #e7d0b0;
+    color: #fbcc9c;
     font-size: 14px;
     margin-bottom: 30px;
   }
@@ -39,7 +39,7 @@
     min-width: 150px;
     min-height: 320px;
     padding: 25px 15px;
-    background: #16171b;
+    background: #1d141a;
     border-radius: 20px;
     display: flex;
     flex-direction: column;
@@ -48,14 +48,14 @@
   }
 
   .player-one {
-    border: 2px solid #7d90f699;
+    border: 2px solid #ff69eb99;
     box-shadow:
       0 1px 2px #0000004d,
       0 10px 30px #00000040;
   }
 
   .player-two {
-    border: 2px solid #eaaabc99;
+    border: 2px solid #ffdc5e99;
     box-shadow:
       0 1px 2px #0000004d,
       0 10px 30px #00000040;
@@ -72,7 +72,7 @@
   }
 
   .player-card p {
-    color: #d2d3dc;
+    color: #ddd1d8;
     font-size: 16px;
   }
 
@@ -83,11 +83,11 @@
   }
 
   .player-one .score {
-    color: #7d90f6;
+    color: #ff69eb;
   }
 
   .player-two .score {
-    color: #eaaabc;
+    color: #ffdc5e;
   }
 
   /* Quiz panel */
@@ -96,8 +96,8 @@
     max-width: 620px;
     min-height: 590px;
     padding: 35px 30px;
-    background: #16171b;
-    border: 2px solid #eaaabc99;
+    background: #1d141a;
+    border: 2px solid #fb99cd99;
     border-radius: 22px;
     box-shadow:
       0 1px 2px #0000004d,
@@ -105,7 +105,7 @@
   }
 
   .question-count {
-    color: #d2d3dc;
+    color: #ddd1d8;
     font-size: 16px;
     margin: 0 0 20px;
   }
@@ -115,14 +115,14 @@
     width: 85px;
     height: 85px;
     margin: 0 auto 25px;
-    border: 2px solid #eaaabc99;
+    border: 2px solid #fb99cd99;
     border-radius: 50%;
     display: flex;
     justify-content: center;
     align-items: center;
     font-size: 35px;
     font-weight: bold;
-    color: #f3cd85;
+    color: #fadf7e;
     box-shadow:
       0 1px 2px #0000004d,
       0 10px 30px #00000040;
@@ -131,7 +131,7 @@
   .timer-bar {
     width: 100%;
     height: 10px;
-    background: #30323b;
+    background: #3f2c38;
     border-radius: 10px;
     overflow: hidden;
     margin-bottom: 25px;
@@ -140,7 +140,7 @@
   #timerProgress {
     height: 100%;
     width: 100%;
-    background: #7d90f6;
+    background: #f97aeb;
     border-radius: 10px;
     transition: width 0.3s linear;
     box-shadow:
@@ -150,7 +150,7 @@
 
   /* Question */
   .category {
-    color: #7d90f6;
+    color: #f97aeb;
     font-size: 15px;
     font-weight: bold;
     letter-spacing: 3px;
@@ -173,8 +173,8 @@
 
   .answer-button {
     min-height: 65px;
-    background: #1c1d22;
-    border: 1px solid #7d90f699;
+    background: #251920;
+    border: 1px solid #f97aeb99;
     border-radius: 12px;
     color: white;
     font-size: 15px;
@@ -184,7 +184,7 @@
   }
 
   .answer-button:hover:not(:disabled) {
-    background: #293e49;
+    background: #4a2846;
     box-shadow:
       0 1px 2px #0000004d,
       0 10px 30px #00000040;
@@ -197,9 +197,9 @@
   }
 
   .answer-button.wrong {
-    background: #3f242b;
-    border-color: #f1988a;
-    color: #f6bfb6;
+    background: #402332;
+    border-color: #fa8183;
+    color: #fcb0b2;
   }
 
   .answer-button:disabled {
@@ -208,7 +208,7 @@
 
   /* Status and next button */
   #status {
-    color: #f3cd85;
+    color: #fadf7e;
     font-weight: bold;
     font-size: 17px;
     margin: 25px 0;
@@ -217,8 +217,8 @@
 
   #nextButton {
     padding: 12px 30px;
-    background: #1c1d22;
-    border: 1px solid #7d90f699;
+    background: #251920;
+    border: 1px solid #f97aeb99;
     border-radius: 9px;
     color: white;
     font-size: 15px;
@@ -228,11 +228,11 @@
   #nextButton:disabled {
     opacity: 0.35;
     cursor: default;
-    border-color: #545666;
+    border-color: #685260;
   }
 
   #nextButton:hover:not(:disabled) {
-    background: #353741;
+    background: #46303e;
     box-shadow:
       0 1px 2px #0000004d,
       0 10px 30px #00000040;
@@ -247,7 +247,7 @@
   }
 
   .bottom-controls button {
-    background: #1c1d22;
+    background: #251920;
     color: white;
     padding: 12px 25px;
     border-radius: 10px;
@@ -256,21 +256,21 @@
   }
 
   #restartButton {
-    border: 1px solid #7d90f699;
+    border: 1px solid #f97aeb99;
     box-shadow:
       0 1px 2px #0000004d,
       0 10px 30px #00000040;
   }
 
   #leaveButton {
-    border: 1px solid #eaaabc99;
+    border: 1px solid #fb99cd99;
     box-shadow:
       0 1px 2px #0000004d,
       0 10px 30px #00000040;
   }
 
   .bottom-controls button:hover {
-    background: #353741;
+    background: #46303e;
   }
 
   /* Responsive */

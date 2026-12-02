@@ -11,7 +11,7 @@
 
   #status.hit,
   #status.lose {
-    color: #f1988a;
+    color: #fa8183;
   }
 
   #status.win {
@@ -19,13 +19,13 @@
   }
 
   .turn {
-    color: #afb1c0;
+    color: #c2adba;
     margin: 0 0 20px;
     min-height: 1.2em;
   }
 
   .turn.you {
-    color: #f3cd85;
+    color: #fadf7e;
     font-weight: bold;
   }
 
@@ -37,7 +37,7 @@
 
   /* The board that is being fired at right now. */
   .fleet-panel.active {
-    border-color: #f3cd85;
+    border-color: #fadf7e;
     box-shadow:
       0 1px 2px #0000004d,
       0 10px 30px #00000040;
@@ -82,7 +82,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #747891;
+    color: #917486;
     font-size: 12px;
   }
 
@@ -99,7 +99,7 @@
   }
 
   .cell:hover:not(:disabled) {
-    border-color: #f3cd85;
+    border-color: #fadf7e;
   }
 
   .cell:disabled {
@@ -115,13 +115,13 @@
   }
 
   .cell.preview.bad {
-    background: #5b3833;
-    border-color: #f1988a;
+    background: #5c3232;
+    border-color: #fa8183;
   }
 
   .cell.sunk {
-    background: linear-gradient(#573631, #2d1c19);
-    border-color: #f1988a;
+    background: linear-gradient(#583030, #2e1919);
+    border-color: #fa8183;
     animation: none;
   }
 
@@ -132,7 +132,7 @@
 
   /* The latest shot. */
   .cell.last {
-    outline: 2px solid #f3cd85;
+    outline: 2px solid #fadf7e;
     outline-offset: 1px;
   }
 }
