@@ -3,22 +3,22 @@
 .trivia {
   nav a:hover,
   nav a.active-nav {
-    color: #7d90f6;
+    color: #d70ac0;
   }
 
   h1 {
     font-size: 43px;
     letter-spacing: 3px;
     margin: 0 0 10px;
-    color: #d4e9f3;
+    color: #d808c0;
   }
 
   h1 span {
-    color: #eaaabc;
+    color: #d80877;
   }
 
   .reward {
-    color: #e7d0b0;
+    color: #a75807;
     font-size: 14px;
     margin-bottom: 30px;
   }
@@ -39,7 +39,7 @@
     min-width: 150px;
     min-height: 320px;
     padding: 25px 15px;
-    background: #16171b;
+    background: #f9f4f7;
     border-radius: 20px;
     display: flex;
     flex-direction: column;
@@ -48,17 +48,17 @@
   }
 
   .player-one {
-    border: 2px solid #7d90f699;
+    border: 2px solid #ff69eb99;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .player-two {
-    border: 2px solid #eaaabc99;
+    border: 2px solid #ffdc5e99;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .avatar {
@@ -72,7 +72,7 @@
   }
 
   .player-card p {
-    color: #d2d3dc;
+    color: #4e3b47;
     font-size: 16px;
   }
 
@@ -83,11 +83,11 @@
   }
 
   .player-one .score {
-    color: #7d90f6;
+    color: #e000c2;
   }
 
   .player-two .score {
-    color: #eaaabc;
+    color: #ad8800;
   }
 
   /* Quiz panel */
@@ -96,16 +96,16 @@
     max-width: 620px;
     min-height: 590px;
     padding: 35px 30px;
-    background: #16171b;
-    border: 2px solid #eaaabc99;
+    background: #f9f4f7;
+    border: 2px solid #fb99cd99;
     border-radius: 22px;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .question-count {
-    color: #d2d3dc;
+    color: #4e3b47;
     font-size: 16px;
     margin: 0 0 20px;
   }
@@ -115,23 +115,23 @@
     width: 85px;
     height: 85px;
     margin: 0 auto 25px;
-    border: 2px solid #eaaabc99;
+    border: 2px solid #fb99cd99;
     border-radius: 50%;
     display: flex;
     justify-content: center;
     align-items: center;
     font-size: 35px;
     font-weight: bold;
-    color: #f3cd85;
+    color: #a78406;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .timer-bar {
     width: 100%;
     height: 10px;
-    background: #30323b;
+    background: #eee9ec;
     border-radius: 10px;
     overflow: hidden;
     margin-bottom: 25px;
@@ -140,17 +140,17 @@
   #timerProgress {
     height: 100%;
     width: 100%;
-    background: #7d90f6;
+    background: #f97aeb;
     border-radius: 10px;
     transition: width 0.3s linear;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   /* Question */
   .category {
-    color: #7d90f6;
+    color: #d70ac0;
     font-size: 15px;
     font-weight: bold;
     letter-spacing: 3px;
@@ -173,10 +173,10 @@
 
   .answer-button {
     min-height: 65px;
-    background: #1c1d22;
-    border: 1px solid #7d90f699;
+    background: #f7f1f5;
+    border: 1px solid #f97aeb99;
     border-radius: 12px;
-    color: white;
+    color: #2b1d29;
     font-size: 15px;
     padding: 12px;
     cursor: pointer;
@@ -184,22 +184,22 @@
   }
 
   .answer-button:hover:not(:disabled) {
-    background: #293e49;
+    background: #f4ddf1;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .answer-button.correct {
-    background: #1e3621;
+    background: #e6f7e8;
     border-color: #9dbea1;
-    color: #bdd9c1;
+    color: #1cc434;
   }
 
   .answer-button.wrong {
-    background: #3f242b;
-    border-color: #f1988a;
-    color: #f6bfb6;
+    background: #f5e1ec;
+    border-color: #fa8183;
+    color: #d8080e;
   }
 
   .answer-button:disabled {
@@ -208,7 +208,7 @@
 
   /* Status and next button */
   #status {
-    color: #f3cd85;
+    color: #a78406;
     font-weight: bold;
     font-size: 17px;
     margin: 25px 0;
@@ -217,10 +217,10 @@
 
   #nextButton {
     padding: 12px 30px;
-    background: #1c1d22;
-    border: 1px solid #7d90f699;
+    background: #f7f1f5;
+    border: 1px solid #f97aeb99;
     border-radius: 9px;
-    color: white;
+    color: #2b1d29;
     font-size: 15px;
     cursor: pointer;
   }
@@ -228,14 +228,14 @@
   #nextButton:disabled {
     opacity: 0.35;
     cursor: default;
-    border-color: #545666;
+    border-color: #daced6;
   }
 
   #nextButton:hover:not(:disabled) {
-    background: #353741;
+    background: #ece5e9;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   /* Bottom controls */
@@ -247,8 +247,8 @@
   }
 
   .bottom-controls button {
-    background: #1c1d22;
-    color: white;
+    background: #f7f1f5;
+    color: #2b1d29;
     padding: 12px 25px;
     border-radius: 10px;
     font-size: 15px;
@@ -256,21 +256,21 @@
   }
 
   #restartButton {
-    border: 1px solid #7d90f699;
+    border: 1px solid #f97aeb99;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   #leaveButton {
-    border: 1px solid #eaaabc99;
+    border: 1px solid #fb99cd99;
     box-shadow:
-      0 1px 2px #0000004d,
-      0 10px 30px #00000040;
+      0 1px 2px #5a3a501f,
+      0 10px 30px #5a3a501a;
   }
 
   .bottom-controls button:hover {
-    background: #353741;
+    background: #ece5e9;
   }
 
   /* Responsive */

@@ -1,57 +1,36 @@
-// The games shown in the sidebar, on Home and on the Games page.
-// Pages are visual mockups only for now: no game logic or server calls yet.
-// Descriptions and series points come from the neon "Main menu" design.
+import { TABLE_GAMES, type TableGame } from '@group22/shared';
+
+// The five games as shown on Home and the Play page's game shelf. Names, points and
+// blurbs come from the server's game list (TABLE_GAMES), so they always match what a
+// live table plays. Every game is played at a live table, so every card leads to /play.
 export interface GameInfo {
-  path: string;
+  key: TableGame;
   name: string;
   icon: string;
   players: string;
   description: string;
   points: number;
+  /** Pale card background, and a deeper shade of the same palette colour for text on it. */
+  tint: string;
+  ink: string;
 }
 
-export const GAMES: GameInfo[] = [
-  {
-    path: '/games/tic-tac-toe',
-    name: 'Tic Tac Toe',
-    icon: '❌',
-    players: '2 players',
-    description: 'Get three in a row before your opponent.',
-    points: 1,
-  },
-  {
-    path: '/games/connect-4',
-    name: 'Connect 4',
-    icon: '🔴',
-    players: '2 players',
-    description: 'Connect four pieces in a row to win.',
-    points: 3,
-  },
-  {
-    path: '/games/hangman',
-    name: 'Hangman',
-    icon: '🔤',
-    players: '1+ players',
-    description: 'Guess the hidden word before you run out of attempts.',
-    points: 2,
-  },
-  {
-    path: '/games/battleship',
-    name: 'Battleship',
-    icon: '🚢',
-    players: '2 players',
-    description: 'Find and destroy all enemy ships.',
-    points: 3,
-  },
-  {
-    path: '/games/trivia-royale',
-    name: 'Trivia Royale',
-    icon: '❓',
-    players: '2 players',
-    description: 'Answer trivia questions and beat your opponent.',
-    points: 5,
-  },
-];
+// One palette colour per game: Peony, Carnation, Cotton Candy, Caramel, Mustard.
+const LOOK: Record<TableGame, Pick<GameInfo, 'icon' | 'players' | 'tint' | 'ink'>> = {
+  tictactoe: { icon: '❌', players: '2 players', tint: '#ffe8fb', ink: '#c4129f' },
+  connect4: { icon: '🔴', players: '2 players', tint: '#ffeaf4', ink: '#c2337f' },
+  hangman: { icon: '🔤', players: '2 players', tint: '#ffeded', ink: '#c2334f' },
+  battleship: { icon: '🚢', players: '2 players', tint: '#fff1e3', ink: '#a75807' },
+  trivia: { icon: '❓', players: '2 players', tint: '#fff7d9', ink: '#8a6a00' },
+};
+
+export const GAMES: GameInfo[] = (Object.keys(LOOK) as TableGame[]).map((key) => ({
+  key,
+  name: TABLE_GAMES[key].name,
+  description: TABLE_GAMES[key].blurb,
+  points: TABLE_GAMES[key].points,
+  ...LOOK[key],
+}));
 
 export const pointsLabel = (points: number) =>
   `Winner earns +${points} series point${points === 1 ? '' : 's'}`;

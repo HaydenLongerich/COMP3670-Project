@@ -10,13 +10,13 @@
   }
 
   .letter-box.missed {
-    color: #f1988a;
-    border-bottom-color: #f1988a;
+    color: #d8090c;
+    border-bottom-color: #fa8183;
     text-shadow: none;
   }
 
   #status.done {
-    color: #9dbea1;
+    color: #1cc430;
   }
 
   /* The race: one lane per player, in their seat colour (blue seat 1, gold seat 2). */
@@ -44,7 +44,7 @@
 
   .lane .track {
     height: 12px;
-    background: #2d2e37;
+    background: #f3e8ef;
     border-radius: 10px;
     overflow: hidden;
 
@@ -55,34 +55,34 @@
   }
 
   .lane .count {
-    color: #afb1c0;
+    color: #816175;
     font-size: 14px;
   }
 
   .lane.seat0 {
     .who {
-      color: #96c9e2;
+      color: #e000c2;
     }
     .track div {
-      background: #96c9e2;
+      background: #ff69eb;
     }
   }
 
   .lane.seat1 {
     .who {
-      color: #e7d0b0;
+      color: #ad8800;
     }
     .track div {
-      background: #e7d0b0;
+      background: #ffdc5e;
     }
   }
 
   .lane.out .count {
-    color: #f1988a;
+    color: #d8090c;
   }
 
   .lane.solved .count {
-    color: #9dbea1;
+    color: #1cc430;
   }
 
   .race .small {

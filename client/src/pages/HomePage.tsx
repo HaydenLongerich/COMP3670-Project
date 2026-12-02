@@ -1,207 +1,161 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
-import {
-  TABLE_GAME_ORDER,
-  TABLE_GAMES,
-  type Friend,
-  type PublicUser,
-  type TableSummary,
-} from '@group22/shared';
-import { socket } from '../socket';
+import { TABLE_GAMES, type ChatMessage } from '@group22/shared';
+import { GAMES } from '../games/catalog';
+import GameCard from '../components/GameCard';
+import { useFriends } from '../friends/useFriends';
 import { api, toastError } from '../play/api';
-import { Invitations } from '../play/Invitations';
 import { Toasts } from '../play/toasts';
-import { useFriendsList } from '../friends/useFriendsList';
-import { useProfileStats } from './useProfileStats';
-import '../play/play.css';
 
-// Home: the quickest way into a game.
-// Logged in: host a table in one click, join one by code, invite an online friend (which opens
-// a table for you), jump into a friend's open table, and see your totals at a glance.
-// Logged out: what the site is, and a button to log in on Profile.
-// The live-connection status (transport, round-trip time) stays at the bottom for the demo.
+type RoomSummary = { id: string; name: string | null; latestMessage: ChatMessage | null };
 
-const GAME_ICONS: Record<(typeof TABLE_GAME_ORDER)[number], string> = {
-  tictactoe: '❌',
-  connect4: '🔴',
-  hangman: '🔤',
-  battleship: '🚢',
-  trivia: '❓',
-};
-
-/** The lobby's list of tables, live (the server pushes lobby:tables when it changes). */
-function useTables(signedIn: boolean) {
-  const [tables, setTables] = useState<TableSummary[] | null>(null);
-
-  useEffect(() => {
-    if (!signedIn) return;
-    let active = true;
-    const watch = async () => {
-      const reply = await api.watchLobby();
-      if (active && reply.ok) setTables(reply.data);
-    };
-    socket.on('lobby:tables', setTables);
-    socket.on('connect', watch);
-    if (socket.connected) void watch();
-    return () => {
-      active = false;
-      socket.off('lobby:tables', setTables);
-      socket.off('connect', watch);
-      if (socket.connected) socket.emit('lobby:unwatch');
-    };
-  }, [signedIn]);
-
-  return tables;
-}
-
-/** Who is logged in, with their id (the tables list identifies players by id). */
-function useMe(signedIn: boolean) {
-  const [me, setMe] = useState<PublicUser | null>(null);
-  useEffect(() => {
-    if (!signedIn) return;
-    let active = true;
-    fetch('/api/me')
-      .then((response) => (response.ok ? (response.json() as Promise<PublicUser>) : null))
-      .then((user) => {
-        if (active) setMe(user);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [signedIn]);
-  return signedIn ? me : null;
-}
-
-function friendActivity(friend: Friend): string {
-  if (friend.table?.game) return `Playing ${TABLE_GAMES[friend.table.game].name}`;
-  if (friend.table) return friend.table.open ? 'At a table, seat free' : 'At a table';
-  return 'Online';
-}
-
-/** Server health and the live connection: transport and round-trip time (for the demo). */
-function ConnectionStrip() {
-  const [connected, setConnected] = useState(socket.connected);
-  const [transport, setTransport] = useState('-');
-  const [rttMs, setRttMs] = useState<number | null>(null);
-  const [health, setHealth] = useState('checking...');
-
-  useEffect(() => {
-    const onUpgrade = (t: { name: string }) => setTransport(t.name);
-    const onConnect = () => {
-      setConnected(true);
-      setTransport(socket.io.engine.transport.name);
-      socket.io.engine.on('upgrade', onUpgrade);
-    };
-    const onDisconnect = () => setConnected(false);
-
-    socket.on('connect', onConnect);
-    socket.on('disconnect', onDisconnect);
-    if (socket.connected) onConnect();
-
-    // Measure application-level round-trip time over the socket every 2s.
-    const timer = setInterval(() => {
-      if (!socket.connected) return;
-      const sent = Date.now();
-      socket.emit('system:ping', sent, () => setRttMs(Date.now() - sent));
-    }, 2000);
-
-    fetch('/api/health')
-      .then((r) => r.json())
-      .then((d: { ok: boolean }) => setHealth(d.ok ? 'ok' : 'error'))
-      .catch(() => setHealth('unreachable'));
-
-    return () => {
-      clearInterval(timer);
-      socket.off('connect', onConnect);
-      socket.off('disconnect', onDisconnect);
-      socket.io.engine?.off('upgrade', onUpgrade);
-    };
-  }, []);
-
+/** The pastel sunset sky at the top of Home: gradient sky, a soft sun, rolling hills. */
+function SunsetSky({ children }: { children: ReactNode }) {
   return (
-    <footer className="connection-strip">
-      <span>
-        Server <b className={health === 'ok' ? 'good' : 'bad'}>{health}</b>
-      </span>
-      <span>
-        Live connection{' '}
-        <b className={connected ? 'good' : 'bad'}>{connected ? 'connected' : 'disconnected'}</b>
-      </span>
-      <span>
-        Transport <b>{transport}</b>
-      </span>
-      <span>
-        Round-trip <b>{rttMs === null ? '-' : `${rttMs} ms`}</b>
-      </span>
-    </footer>
-  );
-}
-
-function GamesShowcase() {
-  return (
-    <section className="home-games">
-      <h2>The games</h2>
-      <div className="home-games-grid">
-        {TABLE_GAME_ORDER.map((game) => (
-          <div key={game} className="home-game">
-            <span className="icon" aria-hidden="true">
-              {GAME_ICONS[game]}
-            </span>
-            <span className="name">{TABLE_GAMES[game].name}</span>
-            <span className="blurb">{TABLE_GAMES[game].blurb}</span>
-            <span className="points">
-              +{TABLE_GAMES[game].points} {TABLE_GAMES[game].points === 1 ? 'point' : 'points'}
-            </span>
-          </div>
-        ))}
-      </div>
+    <section className="hero">
+      <span className="hero-sun" aria-hidden="true" />
+      <svg
+        className="hero-hills"
+        viewBox="0 0 1440 300"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M0 170 C 220 90 420 120 640 160 S 1100 80 1440 140 V300 H0Z"
+          fill="#ffd3ee"
+          opacity="0.75"
+        />
+        <path
+          d="M0 210 C 260 150 520 190 760 205 S 1180 150 1440 195 V300 H0Z"
+          fill="#ffc9d6"
+          opacity="0.8"
+        />
+        <path
+          d="M0 250 C 300 215 600 245 900 240 S 1260 225 1440 245 V300 H0Z"
+          fill="#ffe2c4"
+          opacity="0.9"
+        />
+      </svg>
+      {children}
     </section>
   );
 }
 
-function LoggedOutHome() {
+/** Friends row, a "join your friend" banner, and your rooms (needs a login). */
+function SignedInSections() {
+  const { view } = useFriends();
+  const [rooms, setRooms] = useState<RoomSummary[] | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/rooms', { signal: controller.signal })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data: RoomSummary[]) => setRooms(data))
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  const friends = view?.friends ?? [];
+  const joinable = friends.find((f) => f.online && f.table?.open);
+
   return (
     <>
-      <section className="home-hero">
-        <h1>
-          GAME <span>LOUNGE</span>
-        </h1>
-        <p>Chat with friends and challenge them to quick two-player games.</p>
-        <Link to="/profile" className="button-link primary">
-          Log in or create an account
-        </Link>
+      {joinable?.table && (
+        <div className="continue">
+          <span>
+            <strong>{joinable.user.username}</strong> has a free seat at table{' '}
+            <strong>{joinable.table.code}</strong>
+            {joinable.table.game ? ` (${TABLE_GAMES[joinable.table.game].name})` : ''}.
+          </span>
+          <Link to={`/play/${joinable.table.code}`} className="pill dark">
+            Join them
+          </Link>
+        </div>
+      )}
+
+      <section className="section">
+        <div className="section-head">
+          <div>
+            <h2 className="duo">
+              Your friends <span>are around</span>
+            </h2>
+            <p className="muted">See who's online and jump into their table.</p>
+          </div>
+          <Link to="/friends" className="see-all">
+            All friends →
+          </Link>
+        </div>
+        <div className="friend-row">
+          <Link to="/friends" className="friend-chip add">
+            <span className="ring">+</span>
+            Add friends
+          </Link>
+          {friends.map((f) => (
+            <Link key={f.user.id} to="/friends" className="friend-chip">
+              <span className="ring">
+                {f.user.username[0].toUpperCase()}
+                {f.online && <span className="online" aria-label="online" />}
+              </span>
+              {f.user.username}
+              <small>
+                {f.table?.game ? TABLE_GAMES[f.table.game].name : f.online ? 'Online' : 'Offline'}
+              </small>
+            </Link>
+          ))}
+        </div>
       </section>
-      <GamesShowcase />
+
+      <GamesSection />
+
+      <section className="section">
+        <div className="section-head">
+          <div>
+            <h2 className="duo">
+              Your rooms <span>double as lobbies</span>
+            </h2>
+            <p className="muted">Chat with your group, then start a game right from the room.</p>
+          </div>
+          <Link to="/chats" className="see-all">
+            All rooms →
+          </Link>
+        </div>
+        {rooms === null ? (
+          <p className="muted">Loading rooms...</p>
+        ) : rooms.length === 0 ? (
+          <div className="empty">
+            No rooms yet. <Link to="/chats">Create one</Link> and invite your group.
+          </div>
+        ) : (
+          <div className="room-grid">
+            {rooms.slice(0, 6).map((room) => (
+              <Link key={room.id} to={`/chats/${room.id}`} className="room-card">
+                <strong>{room.name ?? `Room #${room.id}`}</strong>
+                <span>
+                  {room.latestMessage
+                    ? `${room.latestMessage.sender.username}: ${room.latestMessage.body}`
+                    : 'No messages yet'}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
     </>
   );
 }
 
-function LoggedInHome({ username }: { username: string | null }) {
+/**
+ * The quickest way into a game: host a table in one click (you get the code to share), or
+ * type a friend's code to sit at theirs.
+ */
+function QuickPlay() {
   const navigate = useNavigate();
-  const me = useMe(true);
-  const tables = useTables(true);
-  const friends = useFriendsList();
-  const { stats } = useProfileStats(true);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-
-  const mine = me ? tables?.find((t) => t.players.some((p) => p.id === me.id)) : undefined;
-  const online = friends?.friends.filter((f) => f.online) ?? [];
-  // Friends' tables with a free seat that you could sit down at right now.
-  const openTables = (tables ?? []).filter((t) => t.status === 'waiting' && t !== mine);
 
   async function host() {
     setBusy(true);
     const reply = await api.host();
-    setBusy(false);
-    toastError(reply);
-    if (reply.ok) void navigate(`/play/${reply.data.code}`);
-  }
-
-  async function invite(friend: Friend) {
-    setBusy(true);
-    const reply = await api.invite(friend.user.id);
     setBusy(false);
     toastError(reply);
     if (reply.ok) void navigate(`/play/${reply.data.code}`);
@@ -214,139 +168,108 @@ function LoggedInHome({ username }: { username: string | null }) {
   }
 
   return (
-    <>
-      <section className="home-hero compact">
-        <h1>
-          Hey, <span>{username}</span>
-        </h1>
-        <p>Ready for a game?</p>
-      </section>
-
-      <div className="play">
-        <Invitations />
-      </div>
-
-      <section className="home-play">
-        <div className="home-card primary">
-          {mine ? (
-            <>
-              <h2>You're at table {mine.code}</h2>
-              <p className="muted">
-                {mine.players.length < 2 ? 'Waiting for someone to sit down.' : 'Your game is on.'}
-              </p>
-              <Link to={`/play/${mine.code}`} className="button-link primary">
-                Go to your table
-              </Link>
-            </>
-          ) : (
-            <>
-              <h2>Start a game</h2>
-              <p className="muted">Host a table and give a friend the 4-letter code.</p>
-              <button type="button" className="primary" disabled={busy} onClick={host}>
-                Host a table
-              </button>
-            </>
-          )}
-          <form className="home-join" onSubmit={join}>
-            <input
-              aria-label="Table code"
-              placeholder="Got a code? e.g. K7QD"
-              value={code}
-              maxLength={4}
-              onChange={(event) => setCode(event.target.value.toUpperCase())}
-            />
-            <button type="submit" disabled={code.trim().length !== 4}>
-              Join
-            </button>
-          </form>
-        </div>
-
-        <div className="home-card">
-          <h2>Friends online</h2>
-          {!friends ? (
-            <p className="muted">Loading...</p>
-          ) : online.length === 0 ? (
-            <p className="muted">
-              {friends.friends.length === 0 ? (
-                <>
-                  No friends yet. <Link to="/friends">Add some</Link> to invite them here.
-                </>
-              ) : (
-                'None of your friends are online right now.'
-              )}
-            </p>
-          ) : (
-            <ul className="home-friends">
-              {online.map((friend) => (
-                <li key={friend.user.id}>
-                  <span className="dot" aria-hidden="true" />
-                  <span className="who">
-                    <span className="name">{friend.user.username}</span>
-                    <span className="muted">{friendActivity(friend)}</span>
-                  </span>
-                  {friend.table?.open ? (
-                    <Link to={`/play/${friend.table.code}`} className="button-link small">
-                      Join
-                    </Link>
-                  ) : friend.table ? null : (
-                    <button
-                      type="button"
-                      className="small"
-                      disabled={busy}
-                      onClick={() => invite(friend)}
-                    >
-                      Invite
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-          {openTables.length > 0 && (
-            <p className="muted home-open">
-              {openTables.length === 1 ? '1 open table' : `${openTables.length} open tables`} you
-              can join. <Link to="/play">See all tables</Link>
-            </p>
-          )}
-        </div>
-
-        <Link to="/profile" className="home-card home-stats">
-          <h2>Your stats</h2>
-          <div className="home-stats-row">
-            <span>
-              <b>{stats ? stats.points : '–'}</b>
-              points
-            </span>
-            <span>
-              <b>{stats ? stats.wins : '–'}</b>
-              wins
-            </span>
-            <span>
-              <b>{stats ? stats.gamesPlayed : '–'}</b>
-              played
-            </span>
-          </div>
-          <span className="muted">See your profile →</span>
-        </Link>
-      </section>
-
-      <GamesShowcase />
+    <div className="hero-actions">
+      <button type="button" className="pill light" disabled={busy} onClick={host}>
+        Host a table
+      </button>
+      <form className="quick-join" onSubmit={join}>
+        <input
+          aria-label="Table code"
+          placeholder="Got a code?"
+          value={code}
+          maxLength={4}
+          onChange={(event) => setCode(event.target.value.toUpperCase())}
+        />
+        <button type="submit" className="pill dark" disabled={code.trim().length !== 4}>
+          Join
+        </button>
+      </form>
+      <Link to="/chats" className="pill ghost">
+        Open your rooms
+      </Link>
       <Toasts />
-    </>
+    </div>
   );
 }
 
-export default function HomePage({
-  signedIn,
-  username,
-}: {
-  signedIn: boolean;
-  username: string | null;
-}) {
+function GamesSection() {
   return (
-    <div className="home-page">
-      {signedIn ? <LoggedInHome username={username} /> : <LoggedOutHome />}
-      <ConnectionStrip />
-    </div>
+    <section className="section">
+      <div className="section-head">
+        <div>
+          <h2 className="duo">
+            Five games, <span>one series</span>
+          </h2>
+          <p className="muted">Every win adds series points. Pick a game and host a table.</p>
+        </div>
+        <Link to="/play" className="see-all">
+          Go to Play →
+        </Link>
+      </div>
+      <div className="game-grid">
+        {GAMES.map((game) => (
+          <GameCard key={game.key} game={game} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// Home: a sunset-sky hero (host a table or join by code), then friends, games and rooms.
+// Signed-out visitors get a card over the bottom of the sky pointing to Profile to log in,
+// and a short "how it works".
+export default function HomePage({ signedIn }: { signedIn: boolean }) {
+  return (
+    <>
+      <SunsetSky>
+        <h1>
+          Game night, <em>anywhere</em> you are
+        </h1>
+        <p>
+          Chat with your group, challenge friends, and rack up series points across five quick
+          games.
+        </p>
+        {signedIn && <QuickPlay />}
+      </SunsetSky>
+
+      <div className="page" style={{ paddingTop: signedIn ? 24 : 0 }}>
+        {signedIn ? (
+          <SignedInSections />
+        ) : (
+          <>
+            {/* Logging in happens on Profile; Home just points there. */}
+            <div className="panel home-login home-cta">
+              <h2>Ready when you are</h2>
+              <p className="muted">Log in or make an account to chat and play with friends.</p>
+              <Link to="/profile" className="pill dark">
+                Log in or create an account
+              </Link>
+            </div>
+
+            <section className="section">
+              <h2 className="duo" style={{ textAlign: 'center' }}>
+                Three steps <span>to game night</span>
+              </h2>
+              <div className="stats" style={{ marginTop: 28 }}>
+                <div className="panel">
+                  <h2>1. Make an account</h2>
+                  <p className="muted">Pick a username. That's all it takes.</p>
+                </div>
+                <div className="panel">
+                  <h2>2. Find your group</h2>
+                  <p className="muted">Add friends and open a chat room together.</p>
+                </div>
+                <div className="panel">
+                  <h2>3. Play a series</h2>
+                  <p className="muted">Start a game from the room. Wins earn series points.</p>
+                </div>
+              </div>
+            </section>
+
+            <GamesSection />
+          </>
+        )}
+      </div>
+    </>
   );
 }

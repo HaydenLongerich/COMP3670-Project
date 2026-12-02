@@ -43,7 +43,7 @@
     align-items: center;
     gap: 12px;
     padding: 10px 6px;
-    border-top: 1px solid #252c38;
+    border-top: 1px solid #f6e3f4;
     text-align: left;
   }
 
@@ -62,12 +62,12 @@
   }
 
   .activity {
-    color: #a5b3ca;
+    color: #d709bf;
     font-size: 14px;
   }
 
   .activity.playing {
-    color: #efc078;
+    color: #d76f09;
   }
 
   .actions {
@@ -87,7 +87,7 @@
     height: 10px;
     border-radius: 50%;
     flex-shrink: 0;
-    background: #4a5568;
+    background: #edcae9;
   }
 
   li.online .dot {
