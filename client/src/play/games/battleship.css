@@ -6,26 +6,26 @@
   }
 
   #status.miss {
-    color: #79baff;
+    color: #a5d1e6;
   }
 
   #status.hit,
   #status.lose {
-    color: #ff6262;
+    color: #f1988a;
   }
 
   #status.win {
-    color: #61ce88;
+    color: #9dbea1;
   }
 
   .turn {
-    color: #a5b3ca;
+    color: #afb1c0;
     margin: 0 0 20px;
     min-height: 1.2em;
   }
 
   .turn.you {
-    color: #ffdd58;
+    color: #f3cd85;
     font-weight: bold;
   }
 
@@ -37,8 +37,10 @@
 
   /* The board that is being fired at right now. */
   .fleet-panel.active {
-    border-color: #ffdd58;
-    box-shadow: 0 0 24px #ffdd5866;
+    border-color: #f3cd85;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   .fleet-panel.waiting .board {
@@ -80,7 +82,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #6f7f96;
+    color: #747891;
     font-size: 12px;
   }
 
@@ -97,7 +99,7 @@
   }
 
   .cell:hover:not(:disabled) {
-    border-color: #ffdd58;
+    border-color: #f3cd85;
   }
 
   .cell:disabled {
@@ -108,18 +110,18 @@
 
   /* Where the ship you're placing would go: green if it fits, red if not. */
   .cell.preview {
-    background: #2f6f4f;
-    border-color: #61ce88;
+    background: #36603b;
+    border-color: #9dbea1;
   }
 
   .cell.preview.bad {
-    background: #6b2a2a;
-    border-color: #ff6262;
+    background: #5b3833;
+    border-color: #f1988a;
   }
 
   .cell.sunk {
-    background: linear-gradient(#6d2a22, #3a1410);
-    border-color: #ff6262;
+    background: linear-gradient(#573631, #2d1c19);
+    border-color: #f1988a;
     animation: none;
   }
 
@@ -130,7 +132,7 @@
 
   /* The latest shot. */
   .cell.last {
-    outline: 2px solid #ffdd58;
+    outline: 2px solid #f3cd85;
     outline-offset: 1px;
   }
 }

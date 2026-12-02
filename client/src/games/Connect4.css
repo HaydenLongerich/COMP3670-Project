@@ -22,7 +22,7 @@
   }
 
   to {
-    box-shadow: 0 0 22px #fff;
+    box-shadow: 0 0 22px #ffffff;
   }
 }
 
@@ -31,16 +31,14 @@
     font-size: 48px;
     letter-spacing: 4px;
     margin: 10px 0;
-    text-shadow: 0 0 16px #8455ff;
   }
 
   h1 span {
-    color: #ff55d8;
-    text-shadow: 0 0 15px #ff55d8;
+    color: #eaaabc;
   }
 
   .reward {
-    color: #efc078;
+    color: #e7d0b0;
     font-size: 14px;
   }
 
@@ -56,18 +54,22 @@
   .player-card {
     width: 155px;
     padding: 25px 15px;
-    background: #10172b;
+    background: #18191e;
     border-radius: 12px;
   }
 
   .red-card {
-    border: 2px solid #f044b4;
-    box-shadow: 0 0 18px #f044b455;
+    border: 1px solid #e49fb399;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   .yellow-card {
-    border: 2px solid #20d9ff;
-    box-shadow: 0 0 18px #20d9ff55;
+    border: 1px solid #7d90f699;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   .player-card h3 {
@@ -75,7 +77,7 @@
   }
 
   .player-card p {
-    color: #a9b5cc;
+    color: #b2b4c3;
   }
 
   .player-card h2 {
@@ -84,11 +86,11 @@
   }
 
   .red-card h2 {
-    color: #ff65ca;
+    color: #ecb0c1;
   }
 
   .yellow-card h2 {
-    color: #20d9ff;
+    color: #7d90f6;
   }
 
   .player-piece {
@@ -99,13 +101,17 @@
   }
 
   .red {
-    background: radial-gradient(circle at 30% 25%, #ff8585, #e01836 70%);
-    box-shadow: 0 0 12px #ff365a;
+    background: radial-gradient(circle at 30% 25%, #f3a69a, #e47463 70%);
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   .yellow {
-    background: radial-gradient(circle at 30% 25%, #fff59a, #e9ad00 70%);
-    box-shadow: 0 0 12px #ffdc45;
+    background: radial-gradient(circle at 30% 25%, #f6d9a3, #deb47b 70%);
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   /* Center section */
@@ -117,16 +123,18 @@
   #status {
     display: inline-block;
     padding: 10px 30px;
-    background: #15142c;
-    border: 1px solid #ff55d8;
+    background: #1a1b20;
+    border: 1px solid #eaaabc;
     border-radius: 20px;
-    color: #ffdd58;
+    color: #f3cd85;
     font-weight: bold;
-    box-shadow: 0 0 12px #ff55d855;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   .instructions {
-    color: #9caac5;
+    color: #a7aaba;
     font-size: 13px;
     margin: 15px 0;
   }
@@ -135,12 +143,12 @@
   .board-frame {
     display: inline-block;
     padding: 12px;
-    border: 3px solid #16d9ff;
+    border: 2px solid #798cf699;
     border-radius: 14px;
-    background: #102e60;
+    background: #263a44;
     box-shadow:
-      0 0 12px #16d9ff,
-      0 0 28px #16d9ff55;
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   #board {
@@ -154,41 +162,43 @@
     width: 50px;
     height: 50px;
     border-radius: 50%;
-    background: #081428;
-    border: 2px solid #174a86;
+    background: #141418;
+    border: 2px solid #36525f;
     cursor: pointer;
     position: relative;
     transition: border-color 0.15s;
   }
 
   .cell:hover {
-    border-color: #73eaff;
+    border-color: #a4b1f9;
   }
 
   .cell.red-piece {
-    background: radial-gradient(circle at 30% 25%, #ff9b9b, #ed2446 65%, #9b0927);
-    border-color: #ff5269;
-    box-shadow: inset 0 0 7px #ffbbbb;
+    background: radial-gradient(circle at 30% 25%, #f4afa4, #e87d6c 65%, #e2523b);
+    border-color: #f09283;
+    box-shadow: inset 0 0 7px #f6bbb2;
   }
 
   .cell.yellow-piece {
-    background: radial-gradient(circle at 30% 25%, #fff6a1, #ffcc16 65%, #b67b00);
-    border-color: #ffdf56;
-    box-shadow: inset 0 0 7px #fff2b0;
+    background: radial-gradient(circle at 30% 25%, #f6dba6, #f0c167 65%, #d8a966);
+    border-color: #f3cd84;
+    box-shadow: inset 0 0 7px #f7ddad;
   }
 
   /* Selected column */
   .cell.selected {
-    border-color: #d85cff;
-    box-shadow: 0 0 9px #d85cff;
+    border-color: #c2b1f2;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   .cell.preview-red {
-    background: #8b243e;
+    background: #ce738c;
   }
 
   .cell.preview-yellow {
-    background: #88701c;
+    background: #dca743;
   }
 
   /* Piece dropping */
@@ -210,7 +220,7 @@
   }
 
   .controls button {
-    background: #111b32;
+    background: #1c1d22;
     color: white;
     padding: 12px 25px;
     font-size: 15px;
@@ -219,17 +229,21 @@
   }
 
   #reset {
-    border: 2px solid #20d9ff;
-    box-shadow: 0 0 10px #20d9ff55;
+    border: 1px solid #7d90f699;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   #leave {
-    border: 2px solid #ff55d8;
-    box-shadow: 0 0 10px #ff55d855;
+    border: 1px solid #eaaabc99;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   .controls button:hover {
-    background: #293957;
+    background: #353741;
   }
 
   @media (max-width: 850px) {

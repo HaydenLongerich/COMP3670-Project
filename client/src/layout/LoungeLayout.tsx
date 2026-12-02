@@ -1,11 +1,14 @@
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { GAMES } from '../games/catalog';
+import PageBackground, { backgroundFor } from './PageBackground';
 
 // Page frame from the GameDesign mockups: top bar with the main sections,
 // games list on the left, and the current page in the middle.
 export default function LoungeLayout() {
+  const { pathname } = useLocation();
   return (
     <>
+      <PageBackground name={backgroundFor(pathname)} />
       <header>
         <h2>
           <Link to="/">🎮 GAME LOUNGE</Link>

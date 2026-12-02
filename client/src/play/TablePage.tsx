@@ -14,6 +14,7 @@ import {
   describeResult,
   other,
 } from './TableParts';
+import PageBackground, { TABLE_GAME_BACKGROUNDS } from '../layout/PageBackground';
 import { Toasts } from './toasts';
 import { useTable } from './useTable';
 import './play.css';
@@ -107,8 +108,12 @@ function TableScreen({ code }: { code: string }) {
     />
   );
 
+  const game = gameOf(view);
+
   return (
     <div className="play table-page">
+      {/* While a game is on the table, show that game's background. */}
+      {game && <PageBackground name={TABLE_GAME_BACKGROUNDS[game.game]} />}
       <h1>
         TABLE <span>{view.code}</span>
       </h1>

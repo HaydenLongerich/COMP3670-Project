@@ -14,11 +14,11 @@
 
 @keyframes tttWinningGlow {
   from {
-    box-shadow: 0 0 6px #ffdd58;
+    box-shadow: 0 0 6px #f3cd85;
   }
 
   to {
-    box-shadow: 0 0 22px #ffdd58;
+    box-shadow: 0 0 22px #f3cd85;
   }
 }
 
@@ -27,16 +27,14 @@
     font-size: 48px;
     letter-spacing: 4px;
     margin: 10px 0;
-    text-shadow: 0 0 16px #8455ff;
   }
 
   h1 span {
-    color: #ff55d8;
-    text-shadow: 0 0 15px #ff55d8;
+    color: #eaaabc;
   }
 
   .reward {
-    color: #efc078;
+    color: #e7d0b0;
     font-size: 14px;
   }
 
@@ -52,18 +50,22 @@
   .player-card {
     width: 155px;
     padding: 25px 15px;
-    background: #10172b;
+    background: #18191e;
     border-radius: 12px;
   }
 
   .x-card {
-    border: 2px solid #f044b4;
-    box-shadow: 0 0 18px #f044b455;
+    border: 1px solid #e49fb399;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   .o-card {
-    border: 2px solid #20d9ff;
-    box-shadow: 0 0 18px #20d9ff55;
+    border: 1px solid #7d90f699;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   .player-card h3 {
@@ -71,7 +73,7 @@
   }
 
   .player-card p {
-    color: #a9b5cc;
+    color: #b2b4c3;
   }
 
   .player-card h2 {
@@ -80,11 +82,11 @@
   }
 
   .x-card h2 {
-    color: #ff65ca;
+    color: #ecb0c1;
   }
 
   .o-card h2 {
-    color: #20d9ff;
+    color: #7d90f6;
   }
 
   .player-symbol {
@@ -94,13 +96,11 @@
   }
 
   .x-symbol {
-    color: #20d9ff;
-    text-shadow: 0 0 15px #20d9ff;
+    color: #7d90f6;
   }
 
   .o-symbol {
-    color: #ff55d8;
-    text-shadow: 0 0 15px #ff55d8;
+    color: #eaaabc;
   }
 
   /* Center section */
@@ -112,16 +112,18 @@
   #status {
     display: inline-block;
     padding: 10px 30px;
-    background: #15142c;
-    border: 1px solid #ff55d8;
+    background: #1a1b20;
+    border: 1px solid #eaaabc;
     border-radius: 20px;
-    color: #ffdd58;
+    color: #f3cd85;
     font-weight: bold;
-    box-shadow: 0 0 12px #ff55d855;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   .instructions {
-    color: #9caac5;
+    color: #a7aaba;
     font-size: 13px;
     margin: 15px 0;
   }
@@ -130,12 +132,12 @@
   .board-frame {
     display: inline-block;
     padding: 14px;
-    border: 3px solid #16d9ff;
+    border: 2px solid #798cf699;
     border-radius: 14px;
-    background: #102044;
+    background: #23242b;
     box-shadow:
-      0 0 12px #16d9ff,
-      0 0 28px #16d9ff55;
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   #board {
@@ -148,8 +150,8 @@
   .cell {
     width: 100px;
     height: 100px;
-    background: #081428;
-    border: 2px solid #174a86;
+    background: #141418;
+    border: 2px solid #36525f;
     border-radius: 10px;
     color: white;
     font-size: 65px;
@@ -159,19 +161,19 @@
   }
 
   .cell:hover:not(:disabled) {
-    border-color: #73eaff;
-    box-shadow: 0 0 12px #20d9ff66;
-    background: #122445;
+    border-color: #a4b1f9;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
+    background: #24252c;
   }
 
   .cell.x {
-    color: #20d9ff;
-    text-shadow: 0 0 15px #20d9ff;
+    color: #7d90f6;
   }
 
   .cell.o {
-    color: #ff55d8;
-    text-shadow: 0 0 15px #ff55d8;
+    color: #eaaabc;
   }
 
   .cell:disabled {
@@ -185,7 +187,7 @@
 
   /* Winning squares */
   .cell.winning {
-    border-color: #ffdd58;
+    border-color: #f3cd85;
     animation: tttWinningGlow 0.8s infinite alternate;
   }
 
@@ -198,7 +200,7 @@
   }
 
   .controls button {
-    background: #111b32;
+    background: #1c1d22;
     color: white;
     padding: 12px 25px;
     font-size: 15px;
@@ -207,17 +209,21 @@
   }
 
   #reset {
-    border: 2px solid #20d9ff;
-    box-shadow: 0 0 10px #20d9ff55;
+    border: 1px solid #7d90f699;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   #leave {
-    border: 2px solid #ff55d8;
-    box-shadow: 0 0 10px #ff55d855;
+    border: 1px solid #eaaabc99;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   .controls button:hover {
-    background: #293957;
+    background: #353741;
   }
 
   @media (max-width: 850px) {

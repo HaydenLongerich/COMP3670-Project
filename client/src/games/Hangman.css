@@ -5,17 +5,15 @@
     font-size: 48px;
     letter-spacing: 4px;
     margin: 0 0 10px;
-    color: #f0f4ff;
-    text-shadow: 0 0 16px #8455ff;
+    color: #d4e9f3;
   }
 
   h1 span {
-    color: #ff55d8;
-    text-shadow: 0 0 15px #ff55d8;
+    color: #eaaabc;
   }
 
   .reward {
-    color: #efc078;
+    color: #e7d0b0;
     font-size: 15px;
     margin-bottom: 35px;
   }
@@ -32,7 +30,7 @@
 
   .drawing-panel,
   .word-panel {
-    background: #0c1529;
+    background: #16171b;
     border-radius: 20px;
     padding: 25px;
   }
@@ -40,10 +38,10 @@
   .drawing-panel {
     width: 42%;
     min-height: 470px;
-    border: 3px solid #20d9ff;
+    border: 2px solid #7d90f699;
     box-shadow:
-      0 0 12px #20d9ff,
-      0 0 25px #20d9ff44;
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
 
     display: flex;
     justify-content: center;
@@ -53,22 +51,21 @@
   .word-panel {
     width: 58%;
     min-height: 470px;
-    border: 3px solid #ff55d8;
+    border: 2px solid #eaaabc99;
     box-shadow:
-      0 0 12px #ff55d8,
-      0 0 25px #ff55d844;
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   .word-panel h2 {
     font-size: 25px;
     letter-spacing: 2px;
-    color: #ff79e1;
+    color: #eeb8c7;
     margin: 5px 0 20px;
-    text-shadow: 0 0 10px #ff55d866;
   }
 
   .category {
-    color: #b6c7e8;
+    color: #bbd6e4;
     font-size: 16px;
     margin-bottom: 45px;
   }
@@ -80,24 +77,22 @@
   }
 
   .gallows {
-    stroke: #20d9ff;
+    stroke: #7d90f6;
     stroke-width: 10;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 5px #20d9ff);
   }
 
   .rope {
-    stroke: #9af0ff;
+    stroke: #b6c1fa;
     stroke-width: 4;
     stroke-linecap: round;
   }
 
   .body-part {
     fill: none;
-    stroke: #ff55d8;
+    stroke: #eaaabc;
     stroke-width: 5;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 4px #ff55d8);
     visibility: hidden;
   }
 
@@ -117,24 +112,23 @@
   .letter-box {
     width: 30px;
     height: 42px;
-    border-bottom: 4px solid #20d9ff;
+    border-bottom: 4px solid #7d90f6;
     display: flex;
     justify-content: center;
     align-items: center;
     font-size: 25px;
     font-weight: bold;
-    color: #20d9ff;
-    text-shadow: 0 0 8px #20d9ff88;
+    color: #7d90f6;
   }
 
   .attempts {
-    color: #e1e7f5;
+    color: #cfe2ec;
     font-size: 16px;
     margin: 30px 0;
   }
 
   .attempts span {
-    color: #ff55d8;
+    color: #eaaabc;
     font-weight: bold;
     font-size: 20px;
   }
@@ -152,31 +146,35 @@
   .key {
     width: 40px;
     height: 42px;
-    background: #111b32;
+    background: #1c1d22;
     color: white;
-    border: 1px solid #20d9ff;
+    border: 1px solid #7d90f6;
     border-radius: 7px;
     font-size: 17px;
     cursor: pointer;
-    box-shadow: 0 0 6px #20d9ff44;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
     transition: 0.2s;
   }
 
   .key:hover:not(:disabled) {
-    background: #1d3a5b;
-    box-shadow: 0 0 12px #20d9ff88;
+    background: #293e49;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   .key.correct {
-    background: #17422f;
-    border-color: #61ce88;
-    color: #8affb4;
+    background: #1e3621;
+    border-color: #9dbea1;
+    color: #b4d3b8;
   }
 
   .key.wrong {
-    background: #48203e;
-    border-color: #ff55d8;
-    color: #ff8ae4;
+    background: #3f242b;
+    border-color: #eaaabc;
+    color: #efbfcc;
   }
 
   .key:disabled {
@@ -185,7 +183,7 @@
   }
 
   #status {
-    color: #efc078;
+    color: #e7d0b0;
     font-size: 17px;
     font-weight: bold;
     margin-top: 30px;
@@ -202,7 +200,7 @@
 
   .controls button {
     min-width: 200px;
-    background: #111b32;
+    background: #1c1d22;
     color: white;
     padding: 13px 25px;
     font-size: 16px;
@@ -213,17 +211,21 @@
   }
 
   #newGame {
-    border: 2px solid #20d9ff;
-    box-shadow: 0 0 12px #20d9ff88;
+    border: 1px solid #7d90f699;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   #leave {
-    border: 2px solid #ff55d8;
-    box-shadow: 0 0 12px #ff55d888;
+    border: 1px solid #eaaabc99;
+    box-shadow:
+      0 1px 2px #0000004d,
+      0 10px 30px #00000040;
   }
 
   .controls button:hover {
-    background: #293957;
+    background: #353741;
     transform: translateY(-2px);
   }
 
