@@ -30,11 +30,11 @@
   }
 
   h1 span {
-    color: #d80877;
+    color: var(--text-mid, #d80877);
   }
 
   .reward {
-    color: #a75807;
+    color: var(--text-mid, #a75807);
     font-size: 14px;
   }
 
@@ -50,7 +50,7 @@
   .player-card {
     width: 155px;
     padding: 25px 15px;
-    background: #f8f3f6;
+    background: var(--surface-soft, #f8f3f6);
     border-radius: 12px;
   }
 
@@ -73,7 +73,7 @@
   }
 
   .player-card p {
-    color: #7c5d71;
+    color: var(--text-mid, #7c5d71);
   }
 
   .player-card h2 {
@@ -82,7 +82,7 @@
   }
 
   .x-card h2 {
-    color: #e000c2;
+    color: var(--text-mid, #e000c2);
   }
 
   .o-card h2 {
@@ -96,7 +96,7 @@
   }
 
   .x-symbol {
-    color: #e000c2;
+    color: var(--text-mid, #e000c2);
   }
 
   .o-symbol {
@@ -112,7 +112,7 @@
   #status {
     display: inline-block;
     padding: 10px 30px;
-    background: #f8f2f6;
+    background: var(--surface-soft, #f8f2f6);
     border: 1px solid #fb99cd;
     border-radius: 20px;
     color: #a78406;
@@ -134,7 +134,7 @@
     padding: 14px;
     border: 2px solid #f976ea99;
     border-radius: 14px;
-    background: #f5edf2;
+    background: var(--surface-soft, #f5edf2);
     box-shadow:
       0 1px 2px #5a3a501f,
       0 10px 30px #5a3a501a;
@@ -150,10 +150,10 @@
   .cell {
     width: 100px;
     height: 100px;
-    background: #faf5f8;
-    border: 2px solid #f0d2ed;
+    background: var(--surface-soft, #faf5f8);
+    border: 2px solid var(--line-soft, #f0d2ed);
     border-radius: 10px;
-    color: #2b1d29;
+    color: var(--text-mid, #2b1d29);
     font-size: 65px;
     font-weight: bold;
     cursor: pointer;
@@ -165,11 +165,11 @@
     box-shadow:
       0 1px 2px #5a3a501f,
       0 10px 30px #5a3a501a;
-    background: #f5edf2;
+    background: var(--surface-soft, #f5edf2);
   }
 
   .cell.x {
-    color: #e000c2;
+    color: var(--text-mid, #e000c2);
   }
 
   .cell.o {
@@ -200,8 +200,8 @@
   }
 
   .controls button {
-    background: #f7f1f5;
-    color: #2b1d29;
+    background: var(--surface-soft, #f7f1f5);
+    color: var(--text-mid, #2b1d29);
     padding: 12px 25px;
     font-size: 15px;
     border-radius: 8px;
@@ -223,7 +223,7 @@
   }
 
   .controls button:hover {
-    background: #ece5e9;
+    background: var(--surface-soft, #ece5e9);
   }
 
   @media (max-width: 850px) {

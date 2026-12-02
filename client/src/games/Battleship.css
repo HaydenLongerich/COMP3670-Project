@@ -30,18 +30,18 @@
   }
 
   h1 span {
-    color: #d80877;
+    color: var(--text-mid, #d80877);
   }
 
   .reward {
-    color: #a75807;
+    color: var(--text-mid, #a75807);
     font-size: 14px;
     margin-bottom: 25px;
   }
 
   #status {
     display: inline-block;
-    background: #f8f2f6;
+    background: var(--surface-soft, #f8f2f6);
     border: 1px solid #fb99cd;
     border-radius: 20px;
     padding: 11px 30px;
@@ -63,7 +63,7 @@
   }
 
   .fleet-panel {
-    background: #f8f3f6;
+    background: var(--surface-soft, #f8f3f6);
     border-radius: 15px;
     padding: 20px;
     width: max-content;
@@ -91,27 +91,27 @@
   }
 
   .player-panel h2 {
-    color: #0f2dd2;
+    color: var(--text-mid, #0f2dd2);
   }
 
   .enemy-panel h2 {
-    color: #d80877;
+    color: var(--text-mid, #d80877);
   }
 
   .panel-heading p {
-    color: #7c5d71;
+    color: var(--text-mid, #7c5d71);
     font-size: 14px;
   }
 
   .panel-heading span {
-    color: #2b1d29;
+    color: var(--text-mid, #2b1d29);
     font-weight: bold;
   }
 
   /* Ocean boards */
   .board-frame {
     padding: 10px;
-    background: #f9f4f7;
+    background: var(--surface-soft, #f9f4f7);
     border-radius: 10px;
     margin-top: 18px;
   }
@@ -145,7 +145,7 @@
     background: linear-gradient(145deg, #d8e9f2, #f5edf2);
     border: 1px solid #64a5c5;
     border-radius: 4px;
-    color: #2b1d29;
+    color: var(--text-mid, #2b1d29);
     font-size: 22px;
     font-weight: bold;
     cursor: pointer;
@@ -178,7 +178,7 @@
   .cell.miss {
     background: radial-gradient(circle, #94c8e2, #d2e6f0 75%);
     border-color: #a7b4f9;
-    color: #0e2bd2;
+    color: var(--text-mid, #0e2bd2);
     animation: missEffect 0.35s ease-out;
   }
 
@@ -188,7 +188,7 @@
     justify-content: center;
     gap: 25px;
     margin-top: 25px;
-    color: #624a59;
+    color: var(--text-mid, #624a59);
     font-size: 14px;
   }
 
@@ -227,8 +227,8 @@
   }
 
   .controls button {
-    background: #f7f1f5;
-    color: #2b1d29;
+    background: var(--surface-soft, #f7f1f5);
+    color: var(--text-mid, #2b1d29);
     padding: 12px 18px;
     font-size: 14px;
     border: 1px solid #7d90f699;
@@ -262,7 +262,7 @@
   }
 
   .controls button:hover:not(:disabled) {
-    background: #ece5e9;
+    background: var(--surface-soft, #ece5e9);
     transform: translateY(-2px);
   }
 

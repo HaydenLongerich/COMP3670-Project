@@ -1,0 +1,241 @@
+/* Dark mode: a warm night version of the sunset palette. Turned on by data-theme="dark" on
+   <html> (layout/ThemeToggle.tsx; index.html applies the saved choice before the page draws).
+
+   Most colours already go through variables. The stylesheets' hard-coded light colours are
+   written as var(--surface-soft, #f8f2f6) and similar: light mode never sets those variables,
+   so it keeps the original colours, and this block sets them for dark mode. The rest of this
+   file covers what a variable can't: the sky, the hills, the footer and a few gradients. */
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #151117;
+  --bg-soft: #1c171f;
+  --line: #2d2531;
+  --line-strong: #3c3241;
+  --ink: #f4edf3;
+  --ink-2: #c9bbc8;
+  --ink-3: #908190;
+  --shadow: 0 1px 2px #00000066, 0 12px 32px #00000059;
+
+  /* The pinks and golds as text: lighter, so they read on a dark page. */
+  --peony-ink: #ff8eea;
+  --carnation-ink: #ff9fcf;
+  --caramel-ink: #ffb877;
+  --mustard-ink: #ffd95c;
+
+  /* What the hard-coded light colours turn into. */
+  --surface: #1e1821;
+  --surface-soft: #251e29;
+  --surface-glass: #1e1821d9;
+  --text-strong: #f4edf3;
+  --text-mid: #c9bbc8;
+  --line-soft: #2d2531;
+
+  /* Frosted tiles, at night. */
+  --tile: radial-gradient(92% 126% at 50% 100%, #231b26 58%, #34223a 100%);
+  --tile-hover: radial-gradient(92% 126% at 50% 100%, #281f2c 58%, #3d2744 100%);
+  --tile-ring: inset 0 0 0 1px #ffffff12, inset 0 1px 0 #ffffff1a;
+}
+
+/* Home: the sky turns to dusk, the sun to a soft moon, the hills to shadows. */
+[data-theme='dark'] .hero {
+  background: linear-gradient(
+    180deg,
+    #2b0f3d 0%,
+    #4d1a5c 26%,
+    #85306f 48%,
+    #c4587a 66%,
+    #e98a6b 80%,
+    #3a1f2c 94%
+  );
+}
+
+[data-theme='dark'] .hero-sun {
+  background: radial-gradient(circle, #fff6e0 30%, #ffe3b8 55%, #ffd58a00 72%);
+  opacity: 0.85;
+}
+
+[data-theme='dark'] .hero-hills path:nth-child(1) {
+  fill: #5a2a52;
+}
+
+[data-theme='dark'] .hero-hills path:nth-child(2) {
+  fill: #3d1f3c;
+}
+
+[data-theme='dark'] .hero-hills path:nth-child(3) {
+  fill: #261827;
+}
+
+[data-theme='dark'] .hero::after {
+  background: linear-gradient(180deg, #15111700, var(--bg));
+}
+
+[data-theme='dark'] .game-orb .orb {
+  background: #2a2130e6;
+}
+
+[data-theme='dark'] .orb-points {
+  background: #00000033;
+}
+
+/* Pills and the light button style. */
+[data-theme='dark'] .pill.light {
+  background: radial-gradient(101% 101% at 65% 82%, #2d2432 0, #1e1821 100%);
+  box-shadow: 0 10px 24px #00000066;
+}
+
+[data-theme='dark'] .pill.ghost {
+  border-color: #ffffff26;
+}
+
+/* Profile stat tiles carry a pastel tint inline; at night they share one dark tile. */
+[data-theme='dark'] .stat {
+  --tint: #231b26;
+  --deep: #34223a;
+  background: var(--tile) !important;
+}
+
+/* Footer: from the page into a deep plum instead of pale pink. */
+[data-theme='dark'] .site-footer {
+  background: linear-gradient(180deg, var(--bg) 0%, #1d1320 45%, #2a1527 100%);
+}
+
+/* Soft glows behind headings: a little stronger, so they still show on dark. */
+[data-theme='dark'] .page::before {
+  opacity: 0.18;
+}
+
+/* Inputs: a dark field with a light caret. */
+[data-theme='dark'] :where(.content) input,
+[data-theme='dark'] :where(.content) textarea {
+  color: var(--ink);
+}
+
+/* The light/dark switch in the top bar. */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface, white);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  color: var(--peony-ink);
+  border-color: var(--line-strong);
+}
+
+/* "You're still at a table" strip under the top bar (layout/TableReminder.tsx). */
+.table-reminder {
+  position: sticky;
+  top: 64px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px max(24px, calc((100vw - 1160px) / 2));
+  background: linear-gradient(90deg, #ffe8fb, #fff1e3);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.table-reminder.urgent {
+  background: linear-gradient(90deg, #ffd6f5, #ffe2c4);
+}
+
+[data-theme='dark'] .table-reminder {
+  background: linear-gradient(90deg, #3a1d38, #3a2620);
+}
+
+[data-theme='dark'] .table-reminder.urgent {
+  background: linear-gradient(90deg, #4f1f4a, #4a2c1f);
+}
+
+.reminder-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--peony);
+  box-shadow: 0 0 0 4px #ff69eb33;
+  animation: reminder-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes reminder-pulse {
+  50% {
+    box-shadow: 0 0 0 8px #ff69eb00;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reminder-dot {
+    animation: none;
+  }
+}
+
+.reminder-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.table-reminder .pill {
+  padding: 7px 16px;
+  font-size: 13px;
+}
+
+.reminder-leave {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reminder-leave:hover:not(:disabled) {
+  color: var(--carnation-ink);
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .table-reminder {
+    flex-wrap: wrap;
+    top: 56px;
+  }
+}
+
+/* Game cards (Play): each card's pastel becomes the night tile, so the name stays readable. */
+[data-theme='dark'] .game-card {
+  background: radial-gradient(92% 126% at 50% 100%, #231b26 58%, #34223a 100%);
+  box-shadow: var(--tile-ring);
+}
+
+[data-theme='dark'] .game-art {
+  filter: saturate(0.85) brightness(0.85);
+}
+
+/* Wins in green: a brighter green on dark. */
+[data-theme='dark'] .plain-list .result.win,
+[data-theme='dark'] .record-numbers .w,
+[data-theme='dark'] .dash-list li.online .dash-text span {
+  color: #6fdc9b;
+}
+
+[data-theme='dark'] .history-row.win .history-result {
+  background: #1d3a2a;
+  color: #6fdc9b;
+}
+
+[data-theme='dark'] .history-row.loss .history-result {
+  background: #3a1d2c;
+}

@@ -3,22 +3,22 @@
 .trivia {
   nav a:hover,
   nav a.active-nav {
-    color: #d70ac0;
+    color: var(--text-mid, #d70ac0);
   }
 
   h1 {
     font-size: 43px;
     letter-spacing: 3px;
     margin: 0 0 10px;
-    color: #d808c0;
+    color: var(--text-mid, #d808c0);
   }
 
   h1 span {
-    color: #d80877;
+    color: var(--text-mid, #d80877);
   }
 
   .reward {
-    color: #a75807;
+    color: var(--text-mid, #a75807);
     font-size: 14px;
     margin-bottom: 30px;
   }
@@ -39,7 +39,7 @@
     min-width: 150px;
     min-height: 320px;
     padding: 25px 15px;
-    background: #f9f4f7;
+    background: var(--surface-soft, #f9f4f7);
     border-radius: 20px;
     display: flex;
     flex-direction: column;
@@ -72,7 +72,7 @@
   }
 
   .player-card p {
-    color: #4e3b47;
+    color: var(--text-mid, #4e3b47);
     font-size: 16px;
   }
 
@@ -83,7 +83,7 @@
   }
 
   .player-one .score {
-    color: #e000c2;
+    color: var(--text-mid, #e000c2);
   }
 
   .player-two .score {
@@ -96,7 +96,7 @@
     max-width: 620px;
     min-height: 590px;
     padding: 35px 30px;
-    background: #f9f4f7;
+    background: var(--surface-soft, #f9f4f7);
     border: 2px solid #fb99cd99;
     border-radius: 22px;
     box-shadow:
@@ -105,7 +105,7 @@
   }
 
   .question-count {
-    color: #4e3b47;
+    color: var(--text-mid, #4e3b47);
     font-size: 16px;
     margin: 0 0 20px;
   }
@@ -131,7 +131,7 @@
   .timer-bar {
     width: 100%;
     height: 10px;
-    background: #eee9ec;
+    background: var(--surface-soft, #eee9ec);
     border-radius: 10px;
     overflow: hidden;
     margin-bottom: 25px;
@@ -150,7 +150,7 @@
 
   /* Question */
   .category {
-    color: #d70ac0;
+    color: var(--text-mid, #d70ac0);
     font-size: 15px;
     font-weight: bold;
     letter-spacing: 3px;
@@ -173,10 +173,10 @@
 
   .answer-button {
     min-height: 65px;
-    background: #f7f1f5;
+    background: var(--surface-soft, #f7f1f5);
     border: 1px solid #f97aeb99;
     border-radius: 12px;
-    color: #2b1d29;
+    color: var(--text-mid, #2b1d29);
     font-size: 15px;
     padding: 12px;
     cursor: pointer;
@@ -184,22 +184,22 @@
   }
 
   .answer-button:hover:not(:disabled) {
-    background: #f4ddf1;
+    background: var(--surface-soft, #f4ddf1);
     box-shadow:
       0 1px 2px #5a3a501f,
       0 10px 30px #5a3a501a;
   }
 
   .answer-button.correct {
-    background: #e6f7e8;
+    background: var(--surface-soft, #e6f7e8);
     border-color: #9dbea1;
     color: #1cc434;
   }
 
   .answer-button.wrong {
-    background: #f5e1ec;
+    background: var(--surface-soft, #f5e1ec);
     border-color: #fa8183;
-    color: #d8080e;
+    color: var(--text-mid, #d8080e);
   }
 
   .answer-button:disabled {
@@ -217,10 +217,10 @@
 
   #nextButton {
     padding: 12px 30px;
-    background: #f7f1f5;
+    background: var(--surface-soft, #f7f1f5);
     border: 1px solid #f97aeb99;
     border-radius: 9px;
-    color: #2b1d29;
+    color: var(--text-mid, #2b1d29);
     font-size: 15px;
     cursor: pointer;
   }
@@ -232,7 +232,7 @@
   }
 
   #nextButton:hover:not(:disabled) {
-    background: #ece5e9;
+    background: var(--surface-soft, #ece5e9);
     box-shadow:
       0 1px 2px #5a3a501f,
       0 10px 30px #5a3a501a;
@@ -247,8 +247,8 @@
   }
 
   .bottom-controls button {
-    background: #f7f1f5;
-    color: #2b1d29;
+    background: var(--surface-soft, #f7f1f5);
+    color: var(--text-mid, #2b1d29);
     padding: 12px 25px;
     border-radius: 10px;
     font-size: 15px;
@@ -270,7 +270,7 @@
   }
 
   .bottom-controls button:hover {
-    background: #ece5e9;
+    background: var(--surface-soft, #ece5e9);
   }
 
   /* Responsive */

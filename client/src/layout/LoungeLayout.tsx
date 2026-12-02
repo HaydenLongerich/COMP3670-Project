@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
 import type { PublicUser } from '@group22/shared';
 import { useFriends } from '../friends/useFriends';
+import TableReminder from './TableReminder';
+import ThemeToggle from './ThemeToggle';
 
 /** Who is logged in (from the session cookie). Checked again whenever sign-in changes. */
 function useMe(signedIn: boolean): PublicUser | null {
@@ -108,6 +110,7 @@ export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
         </div>
 
         <div className="topbar-right">
+          <ThemeToggle />
           {signedIn && <NotificationsBell />}
           {me ? (
             <NavLink to="/profile" className="me" aria-label="Your profile">
@@ -121,6 +124,8 @@ export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
           )}
         </div>
       </header>
+
+      <TableReminder signedIn={signedIn} />
 
       <main className="content">
         <Outlet />

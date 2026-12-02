@@ -110,7 +110,7 @@ h1 span {
   align-items: center;
   justify-content: space-between;
   padding: 0 max(24px, calc((100vw - 1160px) / 2));
-  background: #ffffffd9;
+  background: var(--surface-glass, #ffffffd9);
   backdrop-filter: blur(14px) saturate(1.4);
   border-bottom: 1px solid var(--line);
 }
@@ -306,14 +306,14 @@ h1 span {
 }
 
 .pill.ghost {
-  background: #ffffff80;
+  background: var(--surface-glass, #ffffff80);
   color: var(--ink);
   border-color: #ffffffcc;
   backdrop-filter: blur(8px);
 }
 
 .pill.outline {
-  background: white;
+  background: var(--surface, white);
   color: var(--ink);
   border-color: var(--line-strong);
 }
@@ -411,9 +411,9 @@ h1 span {
 /* Plain inputs and buttons (forms, chat). :where() keeps these weaker than any page's own. */
 
 :where(.content) input {
-  background: #ffffffd9;
+  background: var(--surface-glass, #ffffffd9);
   color: var(--ink);
-  border: 1px solid #ffffff;
+  border: 1px solid var(--line-soft, #ffffff);
   box-shadow: inset 0 0 0 1px var(--line-strong);
   border-radius: 12px;
   padding: 11px 14px;
@@ -467,7 +467,7 @@ h1 span {
 }
 
 .login-panel button[type='button'] {
-  background: #ffffffcc;
+  background: var(--surface-glass, #ffffffcc);
   color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
@@ -588,7 +588,7 @@ h1 span {
   gap: 6px;
   padding: 4px;
   border-radius: 999px;
-  background: #ffffff80;
+  background: var(--surface-glass, #ffffff80);
   border: 1px solid #ffffffcc;
   backdrop-filter: blur(8px);
 }
@@ -598,7 +598,7 @@ h1 span {
   border: none;
   border-radius: 999px;
   padding: 8px 14px;
-  background: white;
+  background: var(--surface, white);
   text-transform: uppercase;
   text-shadow: none;
 }
@@ -651,7 +651,7 @@ h1 span {
   width: 74px;
   height: 74px;
   border-radius: 50%;
-  background: #ffffffe6;
+  background: var(--surface-glass, #ffffffe6);
   box-shadow: 0 8px 24px #b0287e33;
   transition:
     transform 0.18s,
@@ -671,7 +671,7 @@ h1 span {
 .orb-points {
   padding: 1px 8px;
   border-radius: 999px;
-  background: #ffffff40;
+  background: var(--surface-glass, #ffffff40);
   font-size: 12px;
   font-weight: 700;
 }
@@ -856,7 +856,7 @@ h1 span {
 }
 
 .plain-list .result.win {
-  color: #1d7a46;
+  color: var(--text-mid, #1d7a46);
 }
 
 .plain-list .result.loss {
@@ -912,7 +912,7 @@ h1 span {
 }
 
 .continue .pill.dark {
-  background: white;
+  background: var(--surface, white);
   color: var(--peony-ink);
   text-shadow: none;
 }
@@ -972,7 +972,7 @@ h1 span {
   z-index: 1;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #ffffffb3;
+  background: var(--surface-glass, #ffffffb3);
   backdrop-filter: blur(6px);
   box-shadow: inset 0 0 0 1px #ffffffcc;
   font-size: 12px;
@@ -1020,7 +1020,7 @@ h1 span {
   border-radius: 50%;
   border: 3px solid transparent;
   background:
-    linear-gradient(white, white) padding-box,
+    linear-gradient(var(--surface, white), var(--surface, white)) padding-box,
     var(--sunset) border-box;
   font-size: 26px;
   font-weight: 700;
@@ -1216,12 +1216,12 @@ h1 span {
 }
 
 .history-row.win .history-result {
-  background: #e3f6ea;
-  color: #1d7a46;
+  background: var(--surface-soft, #e3f6ea);
+  color: var(--text-mid, #1d7a46);
 }
 
 .history-row.loss .history-result {
-  background: #ffe4f0;
+  background: var(--surface-soft, #ffe4f0);
   color: var(--carnation-ink);
 }
 
@@ -1266,7 +1266,7 @@ h1 span {
 }
 
 .record-numbers .w {
-  color: #1d7a46;
+  color: var(--text-mid, #1d7a46);
 }
 
 .record-numbers .d {
@@ -1341,7 +1341,7 @@ h1 span {
 .chat-create-room [role='alert'] {
   grid-column: 1 / -1;
   margin: 0;
-  color: #c2334f;
+  color: var(--text-mid, #c2334f);
 }
 
 .chat-room-list {
@@ -1450,7 +1450,7 @@ h1 span {
   margin: 0 10px 10px;
   padding: 12px;
   border-radius: 20px;
-  background: #ffffffb3;
+  background: var(--surface-glass, #ffffffb3);
   box-shadow: inset 0 0 0 1px #ffffff;
 }
 
@@ -1519,7 +1519,7 @@ h1 span {
   height: 70%;
   left: -12%;
   bottom: -25%;
-  background: #ffffff;
+  background: var(--surface, #ffffff);
   opacity: 0.45;
 }
 
@@ -1547,7 +1547,7 @@ h1 span {
   width: 64px;
   height: 64px;
   border-radius: 18px;
-  background: #ffffff59;
+  background: var(--surface-glass, #ffffff59);
   backdrop-filter: blur(10px);
   box-shadow:
     inset 0 0 0 1px #ffffffb3,

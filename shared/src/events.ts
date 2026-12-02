@@ -9,7 +9,7 @@ import type {
   RoomId,
   UserId,
 } from './models';
-import type { FriendsView } from './friends';
+import type { FriendPresence, FriendsView } from './friends';
 import type {
   ConnectionInfo,
   GameMove,
@@ -63,6 +63,8 @@ export interface ClientToServerEvents {
   'table:privacy': (friendsOnly: boolean, ack: TableAck) => void;
   /** Invite a friend to your table. Not at a table yet? One is opened for you first. */
   'table:invite': (userId: UserId, ack: TableAck<TableView>) => void;
+  /** The table you're sitting at (code, game, free seat), or null. Lets every page remind you. */
+  'table:mine': (ack: TableAck<FriendPresence['table']>) => void;
   /** Your connection's 4-tuple and the server's LAN addresses. */
   'net:info': (ack: (info: ConnectionInfo) => void) => void;
 

@@ -126,11 +126,16 @@ function GameOrb({ game, onPick }: { game: (typeof GAMES)[number]; onPick?: () =
     </>
   );
   return onPick ? (
-    <button type="button" className="game-orb" onClick={onPick} title="Open a table">
+    <button
+      type="button"
+      className="game-orb"
+      onClick={onPick}
+      aria-label={`Open a table to play ${game.name}`}
+    >
       {inside}
     </button>
   ) : (
-    <Link to="/profile" className="game-orb" title="Log in to play">
+    <Link to="/profile" className="game-orb" aria-label={`Log in to play ${game.name}`}>
       {inside}
     </Link>
   );

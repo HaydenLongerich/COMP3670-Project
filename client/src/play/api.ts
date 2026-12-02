@@ -62,6 +62,7 @@ export const api = {
   forfeit: () => call('table:forfeit', () => socket.emitWithAck('table:forfeit')),
   privacy: (friendsOnly: boolean) =>
     call('table:privacy', () => socket.emitWithAck('table:privacy', friendsOnly)),
+  mine: () => call('table:mine', () => socket.emitWithAck('table:mine')),
   invite: (userId: UserId) =>
     call('table:invite', () => socket.emitWithAck('table:invite', userId)),
 };

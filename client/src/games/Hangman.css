@@ -5,15 +5,15 @@
     font-size: 48px;
     letter-spacing: 4px;
     margin: 0 0 10px;
-    color: #d808c0;
+    color: var(--text-mid, #d808c0);
   }
 
   h1 span {
-    color: #d80877;
+    color: var(--text-mid, #d80877);
   }
 
   .reward {
-    color: #a75807;
+    color: var(--text-mid, #a75807);
     font-size: 15px;
     margin-bottom: 35px;
   }
@@ -30,7 +30,7 @@
 
   .drawing-panel,
   .word-panel {
-    background: #f9f4f7;
+    background: var(--surface-soft, #f9f4f7);
     border-radius: 20px;
     padding: 25px;
   }
@@ -60,12 +60,12 @@
   .word-panel h2 {
     font-size: 25px;
     letter-spacing: 2px;
-    color: #d60a78;
+    color: var(--text-mid, #d60a78);
     margin: 5px 0 20px;
   }
 
   .category {
-    color: #d709bf;
+    color: var(--text-mid, #d709bf);
     font-size: 16px;
     margin-bottom: 45px;
   }
@@ -118,17 +118,17 @@
     align-items: center;
     font-size: 25px;
     font-weight: bold;
-    color: #d70ac0;
+    color: var(--text-mid, #d70ac0);
   }
 
   .attempts {
-    color: #d60abf;
+    color: var(--text-mid, #d60abf);
     font-size: 16px;
     margin: 30px 0;
   }
 
   .attempts span {
-    color: #d80877;
+    color: var(--text-mid, #d80877);
     font-weight: bold;
     font-size: 20px;
   }
@@ -146,8 +146,8 @@
   .key {
     width: 40px;
     height: 42px;
-    background: #f7f1f5;
-    color: #2b1d29;
+    background: var(--surface-soft, #f7f1f5);
+    color: var(--text-mid, #2b1d29);
     border: 1px solid #f97aeb;
     border-radius: 7px;
     font-size: 17px;
@@ -159,22 +159,22 @@
   }
 
   .key:hover:not(:disabled) {
-    background: #f4ddf1;
+    background: var(--surface-soft, #f4ddf1);
     box-shadow:
       0 1px 2px #5a3a501f,
       0 10px 30px #5a3a501a;
   }
 
   .key.correct {
-    background: #e6f7e8;
+    background: var(--surface-soft, #e6f7e8);
     border-color: #9dbea1;
     color: #1cc432;
   }
 
   .key.wrong {
-    background: #f5e1ec;
+    background: var(--surface-soft, #f5e1ec);
     border-color: #fb99cd;
-    color: #d80876;
+    color: var(--text-mid, #d80876);
   }
 
   .key:disabled {
@@ -183,7 +183,7 @@
   }
 
   #status {
-    color: #a75807;
+    color: var(--text-mid, #a75807);
     font-size: 17px;
     font-weight: bold;
     margin-top: 30px;
@@ -200,8 +200,8 @@
 
   .controls button {
     min-width: 200px;
-    background: #f7f1f5;
-    color: #2b1d29;
+    background: var(--surface-soft, #f7f1f5);
+    color: var(--text-mid, #2b1d29);
     padding: 13px 25px;
     font-size: 16px;
     font-weight: bold;
@@ -225,7 +225,7 @@
   }
 
   .controls button:hover {
-    background: #ece5e9;
+    background: var(--surface-soft, #ece5e9);
     transform: translateY(-2px);
   }
 

@@ -1,115 +1,256 @@
-/* The Friends page, on top of the Play pages' look (play/play.css: cards, buttons, inputs). */
+/* The Friends page, laid out like Home: no cards. A header with the add-a-friend line, requests
+   as one strip, then friends grouped by what they're doing: ringed bubbles for playing now and
+   online, a quiet list for offline, and one line for sent requests. */
 
-.play.friends-page {
-  .add-friend,
-  .list {
-    max-width: 760px;
-    margin: 0 auto 20px;
-  }
+.friends-b .friends-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
 
-  .add-friend .row {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
+.friends-b .friends-head h1 {
+  margin: 0;
+}
 
-  /* The Play pages space inputs out for table codes; a username reads better normally. */
-  .add-friend input {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    font-size: 16px;
-    letter-spacing: normal;
-    text-align: left;
-  }
+.friends-b .friends-head p {
+  margin: 6px 0 0;
+}
 
-  .add-friend button {
-    margin: 0;
-    white-space: nowrap;
-  }
+/* Add a friend: an underlined line and a pill, not a box. */
+.friends-b .add-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
-  .add-friend .error {
-    margin: 10px 0 0;
-  }
+:where(.content) .friends-b .add-line input {
+  width: 240px;
+  padding: 10px 2px;
+  border: none;
+  border-bottom: 2px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+}
 
-  .list ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
+:where(.content) .friends-b .add-line input:focus {
+  outline: none;
+  border-bottom-color: var(--peony);
+}
 
-  .list li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 6px;
-    border-top: 1px solid #f6e3f4;
-    text-align: left;
-  }
+.friends-b .add-error {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin: 6px 0 0;
+  color: var(--carnation-ink);
+  font-size: 13px;
+}
 
-  .who {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-  }
+/* Text-only actions (Accept, Decline, Remove, cancel). */
+:where(.content) .friends-b button.text-action,
+:where(.content) .friends-b button.bubble-action,
+:where(.content) .friends-b button.quiet-remove {
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
 
-  .name {
-    font-weight: bold;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+:where(.content) .friends-b button.text-action,
+.friends-b .bubble-action {
+  color: var(--peony-ink);
+  text-decoration: none;
+}
 
-  .activity {
-    color: #d709bf;
-    font-size: 14px;
-  }
+:where(.content) .friends-b button.text-action.quiet,
+:where(.content) .friends-b button.quiet-remove {
+  color: var(--ink-3);
+  font-weight: 500;
+}
 
-  .activity.playing {
-    color: #d76f09;
-  }
+.friends-b button.text-action:hover:not(:disabled),
+.friends-b .bubble-action:hover,
+.friends-b button.quiet-remove:hover:not(:disabled) {
+  text-decoration: underline;
+  opacity: 1;
+}
 
-  .actions {
-    display: flex;
-    gap: 8px;
-  }
+/* Requests: one strip between thin lines. */
+.friends-b .request-strip {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
 
-  .actions button,
-  .actions .button-link {
-    margin: 0;
-    padding: 8px 16px;
-  }
+.friends-b .request-strip li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
 
-  /* Online: green dot. Offline: grey dot, and the row fades a little. */
-  .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    background: #edcae9;
-  }
+.friends-b .strip-label {
+  color: var(--peony-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
 
-  li.online .dot {
-    background: #61ce88;
-    box-shadow: 0 0 8px #61ce8888;
-  }
+.friends-b .grow {
+  flex: 1;
+  min-width: 0;
+}
 
-  li.offline .who {
-    opacity: 0.7;
+.friends-b .friends-empty {
+  max-width: 520px;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Groups. */
+.friends-b .friend-group {
+  margin-top: 36px;
+}
+
+.friends-b .group-title {
+  margin: 0 0 16px;
+  color: var(--ink-3);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.friends-b .bubble-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.friends-b .bubble {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 104px;
+  text-align: center;
+}
+
+.friends-b .ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(var(--surface, white), var(--surface, white)) padding-box,
+    var(--sunset) border-box;
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--carnation-ink);
+}
+
+.friends-b .ring .online {
+  position: absolute;
+  right: 2px;
+  bottom: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #3cc47a;
+  border: 2px solid white;
+}
+
+.friends-b .bubble-name {
+  font-weight: 600;
+}
+
+.friends-b .bubble small {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+/* Remove stays out of the way until you point at a friend. */
+.friends-b .quiet-remove {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.friends-b .bubble:hover .quiet-remove,
+.friends-b .bubble:focus-within .quiet-remove {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .friends-b .quiet-remove {
+    opacity: 1;
   }
 }
 
-/* Phones: the buttons go under the name. */
-@media (max-width: 520px) {
-  .play.friends-page {
-    .list li {
-      flex-wrap: wrap;
-    }
+/* Offline: a quiet list. */
+.friends-b .offline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 560px;
+}
 
-    .actions {
-      width: 100%;
-      justify-content: flex-end;
-    }
+.friends-b .offline-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+}
+
+.friends-b .offline-list li:last-child {
+  border-bottom: none;
+}
+
+.friends-b .ring.small {
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  border-width: 2px;
+  background:
+    linear-gradient(var(--surface, white), var(--surface, white)) padding-box,
+    linear-gradient(var(--line-strong), var(--line-strong)) border-box;
+  color: var(--ink-3);
+  font-size: 16px;
+}
+
+.friends-b .sent-line {
+  margin-top: 36px;
+  color: var(--ink-3);
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .friends-b .add-line,
+  :where(.content) .friends-b .add-line input {
+    width: 100%;
   }
 }

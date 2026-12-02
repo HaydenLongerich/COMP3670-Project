@@ -11,7 +11,7 @@
 
   #status.hit,
   #status.lose {
-    color: #d8090c;
+    color: var(--text-mid, #d8090c);
   }
 
   #status.win {
@@ -110,12 +110,12 @@
 
   /* Where the ship you're placing would go: green if it fits, red if not. */
   .cell.preview {
-    background: #d2f0d6;
+    background: var(--surface-soft, #d2f0d6);
     border-color: #9dbea1;
   }
 
   .cell.preview.bad {
-    background: #f1d4d4;
+    background: var(--surface-soft, #f1d4d4);
     border-color: #fa8183;
   }
 

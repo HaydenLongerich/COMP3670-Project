@@ -10,7 +10,7 @@
   }
 
   .letter-box.missed {
-    color: #d8090c;
+    color: var(--text-mid, #d8090c);
     border-bottom-color: #fa8183;
     text-shadow: none;
   }
@@ -44,7 +44,7 @@
 
   .lane .track {
     height: 12px;
-    background: #f3e8ef;
+    background: var(--surface-soft, #f3e8ef);
     border-radius: 10px;
     overflow: hidden;
 
@@ -61,7 +61,7 @@
 
   .lane.seat0 {
     .who {
-      color: #e000c2;
+      color: var(--text-mid, #e000c2);
     }
     .track div {
       background: #ff69eb;
@@ -73,12 +73,12 @@
       color: #ad8800;
     }
     .track div {
-      background: #ffdc5e;
+      background: var(--surface-soft, #ffdc5e);
     }
   }
 
   .lane.out .count {
-    color: #d8090c;
+    color: var(--text-mid, #d8090c);
   }
 
   .lane.solved .count {

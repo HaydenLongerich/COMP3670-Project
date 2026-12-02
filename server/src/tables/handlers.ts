@@ -72,6 +72,7 @@ export function registerTableHandlers(socket: AppSocket, tables: TableManager): 
   socket.on('table:privacy', (friendsOnly, ack) =>
     handle('table:privacy', ack, () => tables.setFriendsOnly(user, friendsOnly)),
   );
+  socket.on('table:mine', (ack) => handle('table:mine', ack, () => tables.presence(user.id).table));
   socket.on('table:invite', (userId, ack) =>
     handle('table:invite', ack, () => tables.invite(user, userId)),
   );

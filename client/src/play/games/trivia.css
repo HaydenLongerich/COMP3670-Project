@@ -42,7 +42,7 @@
   .note.bad,
   #status.bad,
   .timer.bad {
-    color: #d8090c;
+    color: var(--text-mid, #d8090c);
     border-color: #fa8183;
   }
 
@@ -85,23 +85,23 @@
     padding: 2px 8px;
     border-radius: 10px;
     font-size: 12px;
-    background: #f9f4f7;
+    background: var(--surface-soft, #f9f4f7);
   }
 
   .tag.seat0 {
-    color: #e000c2;
+    color: var(--text-mid, #e000c2);
     border: 1px solid #ff69eb;
   }
 
   .tag.seat1 {
     color: #ad8800;
-    border: 1px solid #ffdc5e;
+    border: 1px solid var(--line-soft, #ffdc5e);
   }
 
   .quiz-result {
     grid-column: 1 / -1;
     font-size: 18px;
-    color: #4e3b47;
+    color: var(--text-mid, #4e3b47);
   }
 
   /* Adam's Next button: here the server moves both players on, so it only counts down. */
