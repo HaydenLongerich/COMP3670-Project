@@ -5,7 +5,7 @@ import Rooms from './Rooms';
 import LoungeLayout from './layout/LoungeLayout';
 import HomePage from './pages/HomePage';
 import GamesPage from './pages/GamesPage';
-import PlaceholderPage from './pages/PlaceholderPage';
+import FriendsPage from './friends/FriendsPage';
 import ProfilePage from './pages/ProfilePage';
 import TicTacToe from './games/TicTacToe';
 import Connect4 from './games/Connect4';
@@ -37,7 +37,7 @@ export default function App() {
               <Route path="play" element={<LobbyPage />} />
               <Route path="play/:code" element={<TablePage />} />
             </Route>
-            <Route path="friends" element={<PlaceholderPage title="YOUR" accent="FRIENDS" />} />
+            <Route path="friends" element={<FriendsPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

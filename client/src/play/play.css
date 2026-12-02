@@ -112,6 +112,35 @@
     color: #f5b8af;
   }
 
+  /* A friend invited you to their table. */
+  .banner.invited {
+    border-color: #61ce88;
+    box-shadow: 0 0 18px #61ce8844;
+  }
+
+  .banner.invited .actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .banner.invited button {
+    margin: 0;
+    padding: 6px 14px;
+  }
+
+  /* "friends only" next to a table in the lobby list. */
+  .badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 8px;
+    border: 1px solid #61ce88;
+    border-radius: 10px;
+    color: #61ce88;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
   .banner .actions {
     display: inline-block;
     margin-left: 8px;
@@ -273,6 +302,63 @@
 
     .link {
       word-break: break-all;
+    }
+
+    /* Who can join: friends only, or anyone with the code. */
+    .choice {
+      display: inline-flex;
+      gap: 0;
+      margin: 4px 0 10px;
+    }
+
+    .choice button {
+      margin: 0;
+      border-radius: 0;
+      opacity: 1;
+    }
+
+    .choice button:first-child {
+      border-radius: 8px 0 0 8px;
+    }
+
+    .choice button:last-child {
+      border-radius: 0 8px 8px 0;
+    }
+
+    .choice button.chosen {
+      background: #1f3a2b;
+      border-color: #61ce88;
+      color: #a7f0c0;
+    }
+
+    /* Online friends you can invite. */
+    .friend-invites ul {
+      list-style: none;
+      padding: 0;
+      margin: 8px auto 0;
+      max-width: 420px;
+    }
+
+    .friend-invites li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 4px;
+      border-top: 1px solid #252c38;
+      text-align: left;
+    }
+
+    .friend-invites .name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .friend-invites button {
+      margin: 0;
+      padding: 6px 14px;
     }
   }
 

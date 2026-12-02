@@ -4,6 +4,7 @@ import { TABLE_GAMES, type PublicUser, type TableSummary } from '@group22/shared
 import { socket } from '../socket';
 import { api, toastError } from './api';
 import ConnectionPanel from './ConnectionPanel';
+import { Invitations } from './Invitations';
 import { Toasts } from './toasts';
 import './play.css';
 
@@ -89,8 +90,10 @@ export default function LobbyPage() {
       </h1>
       <p className="muted">
         Sit down with a friend on this server: another window, or another device on the same Wi-Fi.
-        Win games for series points.
+        Win games for series points. Tables are for friends only unless the host opens them up.
       </p>
+
+      <Invitations />
 
       {mine && (
         <div className="banner incoming">
@@ -136,7 +139,10 @@ export default function LobbyPage() {
               return (
                 <li key={table.code}>
                   <span className="code">{table.code}</span>
-                  <span className="who">{table.players.map((p) => p.username).join(' vs ')}</span>
+                  <span className="who">
+                    {table.players.map((p) => p.username).join(' vs ')}
+                    {table.friendsOnly && <span className="badge">friends only</span>}
+                  </span>
                   <span className={`state ${table.status}`}>{describeTable(table)}</span>
                   {isMine ? (
                     <Link to={`/play/${table.code}`}>Return</Link>

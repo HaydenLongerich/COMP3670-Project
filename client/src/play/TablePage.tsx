@@ -4,6 +4,7 @@ import { TABLE_GAMES, type GameMove, type TableReply, type TableView } from '@gr
 import { api, toastError } from './api';
 import { gameOf, renderBoard, isPlayable } from './boards';
 import ConnectionPanel from './ConnectionPanel';
+import { Invitations } from './Invitations';
 import {
   FinalScoreboard,
   GamePicker,
@@ -118,6 +119,7 @@ function TableScreen({ code }: { code: string }) {
         TABLE <span>{view.code}</span>
       </h1>
       {!connected && <div className="banner offline">Connection lost. Reconnecting...</div>}
+      <Invitations hideCode={view.code} />
 
       <Scoreboard table={view} />
       <p className="status-line">{statusLine(view)}</p>

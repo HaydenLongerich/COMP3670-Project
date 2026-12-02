@@ -7,13 +7,16 @@ import type {
   GameType,
   PublicUser,
   RoomId,
+  UserId,
 } from './models';
+import type { FriendsView } from './friends';
 import type {
   ConnectionInfo,
   GameMove,
   Notice,
   Proposal,
   TableAck,
+  TableInvite,
   TableSummary,
   TableView,
 } from './tables';
@@ -56,8 +59,26 @@ export interface ClientToServerEvents {
   'table:move': (move: GameMove, ack: TableAck) => void;
   /** Give up the current game (the other player gets its points). */
   'table:forfeit': (ack: TableAck) => void;
+  /** Friends only (true, the default) or anyone with the code (false) can take the free seat. */
+  'table:privacy': (friendsOnly: boolean, ack: TableAck) => void;
+  /** Invite a friend to your table. Not at a table yet? One is opened for you first. */
+  'table:invite': (userId: UserId, ack: TableAck<TableView>) => void;
   /** Your connection's 4-tuple and the server's LAN addresses. */
   'net:info': (ack: (info: ConnectionInfo) => void) => void;
+
+  /** Your friends, and the friend requests you sent and received. */
+  'friends:list': (ack: TableAck<FriendsView>) => void;
+  /** Ask a player to be friends, by username (accepts theirs if they already asked you). */
+  'friends:request': (username: string, ack: TableAck<FriendsView>) => void;
+  /** Accept or decline a request someone sent you. */
+  'friends:respond': (
+    answer: { userId: UserId; accept: boolean },
+    ack: TableAck<FriendsView>,
+  ) => void;
+  /** Take back a request you sent. */
+  'friends:cancel': (userId: UserId, ack: TableAck<FriendsView>) => void;
+  /** Stop being friends. */
+  'friends:remove': (userId: UserId, ack: TableAck<FriendsView>) => void;
 }
 
 /** Events the server pushes to clients. */
@@ -74,6 +95,13 @@ export interface ServerToClientEvents {
   'table:state': (view: TableView) => void;
   /** Short message for a toast, e.g. "Mimi said no to Battleship". */
   'table:notice': (notice: Notice) => void;
+  /** A friend invited you to their table. */
+  'table:invited': (invite: TableInvite) => void;
+
+  /** Your friends list changed: a request, an answer, or a friend came online or sat down. */
+  'friends:update': (view: FriendsView) => void;
+  /** Short message for a toast, e.g. "Mimi sent you a friend request". */
+  'friends:notice': (notice: Notice) => void;
 
   'system:error': (message: string) => void;
 }
