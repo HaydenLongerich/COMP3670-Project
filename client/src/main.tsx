@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router';
 import App from './App';
 import './index.css';
 import './theme-dark.css';
+import './theme-pop.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

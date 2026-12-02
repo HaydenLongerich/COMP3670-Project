@@ -1,0 +1,455 @@
+/* Party pop: a neo-brutal look laid over the base styles. Thick outlines, hard offset shadows
+   with no blur, flat loud colours, and buttons that press down when clicked.
+
+   Most of the site already draws its cards, tiles and buttons from a few shared settings
+   (--tile, --tile-ring, --gloss, --shadow, ...), so changing those here restyles everything at
+   once. The rest of the file adjusts the parts with their own look: the top bar, the sky on
+   Home, the friend rings and the footer. Delete this file (and its import in main.tsx) to go
+   back to the soft pastel look. */
+
+:root {
+  --pop-ink: #111111;
+  --pop-cream: #fff6e5;
+  --pop-pink: #ff5da2;
+  --pop-yellow: #ffd23f;
+  --pop-teal: #3bceac;
+  --pop-blue: #5b8cff;
+  --pop-orange: #ff8a3d;
+  --pop-line: var(--pop-ink); /* outlines */
+  --pop-drop: var(--pop-ink); /* hard shadows */
+
+  --bg: var(--pop-cream);
+  --bg-soft: #ffeccb;
+  --line: var(--pop-line);
+  --line-strong: var(--pop-line);
+  --ink: var(--pop-ink);
+  --ink-2: #3b3440;
+  --ink-3: #6e6575;
+  --peony-ink: #d6247a;
+  --carnation-ink: #d6247a;
+
+  --surface: #ffffff;
+  --surface-soft: #fffaf0;
+  --surface-glass: #fffffff2;
+  --line-soft: #11111126;
+
+  --radius: 14px;
+  --tile-radius: 16px;
+  --shadow: 4px 4px 0 var(--pop-drop);
+  --tile: var(--surface);
+  --tile-hover: #fff1d1;
+  --tile-ring: 0 0 0 2px var(--pop-line), 5px 5px 0 var(--pop-drop);
+  --gloss: var(--pop-pink);
+  --gloss-shadow: 0 0 0 2px var(--pop-line), 3px 3px 0 var(--pop-drop);
+  --sunset: linear-gradient(var(--pop-line), var(--pop-line));
+}
+
+/* Dark: a deep purple night, cream outlines and pink shadows (black ones would vanish). */
+:root[data-theme='dark'] {
+  --pop-line: var(--pop-cream);
+  --pop-drop: var(--pop-pink);
+
+  --bg: #1a1625;
+  --bg-soft: #241e36;
+  --ink: var(--pop-cream);
+  --ink-2: #ddd3e6;
+  --ink-3: #a99fb8;
+  --peony-ink: #ff86c1;
+  --carnation-ink: #ff86c1;
+
+  --surface: #26203a;
+  --surface-soft: #2d2644;
+  --surface-glass: #26203af2;
+  --text-strong: var(--pop-cream);
+  --text-mid: #ddd3e6;
+  --line-soft: #fff6e526;
+
+  --tile: var(--surface);
+  --tile-hover: #302850;
+}
+
+/* ---------- Type ---------- */
+
+/* Mona Sans is variable: headlines go extra bold and a little wide (font-stretch), which
+   gives the chunky poster look; body text stays at normal width. */
+h1,
+.duo,
+.list-head h3 {
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.5px;
+}
+
+h2,
+h3,
+.wordmark,
+.stat strong,
+.orb-name,
+.plain-list .code {
+  font-stretch: 108%;
+}
+
+.stat strong {
+  font-weight: 800;
+}
+
+h1 span,
+.duo span {
+  color: var(--pop-pink);
+}
+
+/* ---------- Buttons: flat colour, outline, hard shadow, press down ---------- */
+
+:where(.content) button,
+.pill.dark {
+  color: var(--pop-ink);
+  text-shadow: none;
+  border-radius: 12px;
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s;
+}
+
+:where(.content) button:hover:not(:disabled),
+.pill:hover {
+  opacity: 1;
+  transform: translate(-1px, -1px);
+  box-shadow:
+    0 0 0 2px var(--pop-line),
+    4px 4px 0 var(--pop-drop);
+}
+
+:where(.content) button:active:not(:disabled),
+.pill:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 2px var(--pop-line);
+}
+
+.pill {
+  border-radius: 12px;
+}
+
+.pill.light,
+.pill.outline,
+.pill.ghost {
+  background: var(--surface);
+  color: var(--ink);
+  border: none;
+  box-shadow:
+    0 0 0 2px var(--pop-line),
+    3px 3px 0 var(--pop-drop);
+  backdrop-filter: none;
+}
+
+:where(.content) button:disabled {
+  opacity: 0.5;
+}
+
+/* Inputs: thick outline, no glow. */
+:where(.content) input,
+:where(.content) textarea {
+  border: 2px solid var(--pop-line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+:where(.content) input:focus,
+:where(.content) textarea:focus {
+  outline: none;
+  box-shadow: 3px 3px 0 var(--pop-pink);
+}
+
+/* ---------- Top bar ---------- */
+
+.topbar {
+  background: var(--bg);
+  backdrop-filter: none;
+  border-bottom: 3px solid var(--pop-line);
+}
+
+.wordmark {
+  font-family: var(--display);
+  font-weight: 700;
+}
+
+.wordmark-dot {
+  background: var(--pop-pink);
+  border: 2px solid var(--pop-line);
+}
+
+.topbar nav a {
+  font-weight: 700;
+  color: var(--ink);
+  border: 2px solid transparent;
+}
+
+.topbar nav a.active,
+.topbar nav a:hover {
+  background: var(--pop-yellow);
+  color: var(--pop-ink);
+  border-color: var(--pop-line);
+}
+
+.theme-toggle,
+.icon-button {
+  border: 2px solid var(--pop-line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.me {
+  border: 2px solid var(--pop-line);
+  background: var(--surface);
+  font-weight: 700;
+}
+
+.avatar {
+  background: var(--pop-teal);
+  color: var(--pop-ink);
+  border: 2px solid var(--pop-line);
+}
+
+/* "Still at a table" strip: hot pink. */
+.table-reminder,
+.table-reminder.urgent,
+[data-theme='dark'] .table-reminder,
+[data-theme='dark'] .table-reminder.urgent {
+  background: var(--pop-pink);
+  color: var(--pop-ink);
+  border-bottom: 3px solid var(--pop-line);
+  font-weight: 600;
+}
+
+.table-reminder .reminder-dot {
+  background: var(--pop-yellow);
+  border: 2px solid var(--pop-ink);
+  box-shadow: none;
+}
+
+.table-reminder .pill.dark {
+  background: var(--pop-yellow);
+}
+
+.table-reminder .reminder-leave {
+  color: var(--pop-ink);
+}
+
+/* No soft blurred glows anywhere: this look is flat. */
+.page::before,
+.game-grid::before,
+.site-footer::before {
+  display: none;
+}
+
+/* ---------- Home: the sky becomes a striped yellow banner ---------- */
+
+.hero,
+[data-theme='dark'] .hero {
+  min-height: 0;
+  padding-bottom: 64px;
+  background: repeating-linear-gradient(-45deg, #ffd23f 0 26px, #ffca1f 26px 52px);
+  border-bottom: 3px solid var(--pop-line);
+  color: var(--pop-ink);
+}
+
+[data-theme='dark'] .hero {
+  background: repeating-linear-gradient(-45deg, #3a2a6b 0 26px, #33255f 26px 52px);
+  color: var(--pop-cream);
+}
+
+.hero-sun,
+.hero-hills,
+.hero::after {
+  display: none;
+}
+
+.hero h1,
+.hero p {
+  text-shadow: none;
+}
+
+.hero h1 {
+  font-weight: 900;
+  font-stretch: 118%;
+}
+
+.hero h1 em,
+[data-theme='dark'] .hero h1 em {
+  font-style: italic;
+  color: var(--pop-pink);
+  -webkit-text-stroke: 2px var(--pop-ink);
+  paint-order: stroke fill;
+}
+
+/* Game buttons: chunky outlined tiles, each in its own colour. */
+.game-orb {
+  color: inherit;
+  text-shadow: none;
+}
+
+.game-orb .orb,
+[data-theme='dark'] .game-orb .orb {
+  border-radius: 18px;
+  border: 3px solid var(--pop-ink);
+  box-shadow: 5px 5px 0 var(--pop-ink);
+}
+
+.orb-row .game-orb:nth-child(1) .orb {
+  background: var(--pop-pink);
+}
+.orb-row .game-orb:nth-child(2) .orb {
+  background: var(--pop-teal);
+}
+.orb-row .game-orb:nth-child(3) .orb {
+  background: #ffffff;
+}
+.orb-row .game-orb:nth-child(4) .orb {
+  background: var(--pop-blue);
+}
+.orb-row .game-orb:nth-child(5) .orb {
+  background: var(--pop-orange);
+}
+
+.game-orb .orb svg {
+  color: var(--pop-ink);
+}
+
+.game-orb:hover .orb {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--pop-ink);
+}
+
+.game-orb:active .orb {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--pop-ink);
+}
+
+.orb-name {
+  font-weight: 800;
+}
+
+.orb-points,
+[data-theme='dark'] .orb-points {
+  background: var(--pop-ink);
+  color: var(--pop-cream);
+}
+
+.quick-join {
+  background: var(--surface);
+  border: 2px solid var(--pop-ink);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--pop-ink);
+  backdrop-filter: none;
+}
+
+.quick-join-label {
+  color: var(--ink);
+}
+
+:where(.content) .quick-join input {
+  border: 2px solid var(--pop-line);
+  border-radius: 10px;
+}
+
+/* Friend rings: solid outlines, filled with a flat colour. */
+.friend-chip .ring,
+.friends-b .ring {
+  border: 3px solid var(--pop-line);
+  background: var(--pop-yellow);
+  color: var(--pop-ink);
+  box-shadow: 4px 4px 0 var(--pop-drop);
+}
+
+.friend-chip:nth-child(3n + 1) .ring,
+.friends-b .bubble:nth-child(3n + 1) .ring {
+  background: var(--pop-pink);
+}
+
+.friend-chip:nth-child(3n + 2) .ring,
+.friends-b .bubble:nth-child(3n + 2) .ring {
+  background: var(--pop-teal);
+}
+
+.friend-chip.add .ring {
+  background: var(--surface);
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.friend-chip.away .ring,
+.friends-b .ring.small {
+  background: var(--surface-soft);
+  box-shadow: none;
+  filter: none;
+  opacity: 0.7;
+}
+
+.friend-chip .online,
+.friends-b .ring .online {
+  border: 2px solid var(--pop-ink);
+  background: #2ee06f;
+}
+
+/* Lists: bold dividers and a black code chip. */
+.home-lists {
+  border-top: 3px solid var(--pop-line);
+}
+
+.plain-list li {
+  border-bottom: 2px solid var(--line-soft);
+}
+
+.plain-list .code {
+  padding: 2px 8px;
+  border: 2px solid var(--pop-line);
+  border-radius: 8px;
+  background: var(--pop-yellow);
+  color: var(--pop-ink);
+}
+
+.plain-list a,
+.chip-action,
+:where(.content) button.chip-action,
+.friends-b .bubble-action,
+:where(.content) .friends-b button.text-action {
+  color: var(--peony-ink);
+}
+
+/* Profile tiles: each stat in its own loud colour. */
+.stat,
+[data-theme='dark'] .stat {
+  background: var(--pop-yellow) !important;
+  color: var(--pop-ink);
+}
+
+.stats .stat:nth-child(2) {
+  background: var(--pop-pink) !important;
+}
+
+.stats .stat:nth-child(3) {
+  background: var(--pop-teal) !important;
+}
+
+.stat span,
+.stat small {
+  color: var(--pop-ink);
+}
+
+/* ---------- Footer: a solid block ---------- */
+
+.site-footer,
+[data-theme='dark'] .site-footer {
+  background: var(--pop-ink);
+  color: var(--pop-cream);
+  border-top: 3px solid var(--pop-line);
+}
+
+[data-theme='dark'] .site-footer {
+  background: #0f0c17;
+}
+
+.site-footer .wordmark,
+.site-footer a,
+.site-footer p {
+  color: var(--pop-cream);
+}

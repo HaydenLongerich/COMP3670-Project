@@ -48,7 +48,7 @@
   --gloss-shadow:
     10px 12px 24px #ff69eb40, inset -3px -3px 4px #ffffff66, inset 3px 3px 4px #c4129f1f;
   /* Rounded display font for headlines and big numbers. */
-  --display: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --display: 'Mona Sans', system-ui, sans-serif;
 }
 
 * {
@@ -61,7 +61,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family:
-    'Nunito',
+    'Mona Sans',
     system-ui,
     -apple-system,
     'Segoe UI',
@@ -535,7 +535,7 @@ h1 span {
   text-shadow: 0 2px 24px #b0287e40;
 }
 
-/* Fredoka has no italic, so the emphasised word is a warm yellow instead of slanted. */
+/* The emphasised word in the headline: a warm yellow. */
 .hero h1 em {
   font-style: normal;
   color: #fff3b0;
