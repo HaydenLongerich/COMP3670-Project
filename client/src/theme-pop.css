@@ -136,8 +136,8 @@ h1 span,
 :where(.content) button.chip-action:active:not(:disabled),
 :where(.content) .friends-b button.text-action:hover:not(:disabled),
 :where(.content) .friends-b button.text-action:active:not(:disabled),
-:where(.content) .friends-b button.bubble-action:hover:not(:disabled),
-:where(.content) .friends-b button.bubble-action:active:not(:disabled),
+:where(.content) .friends-b button.text-action.quiet:hover:not(:disabled),
+:where(.content) .friends-b button.text-action.quiet:active:not(:disabled),
 :where(.content) .friends-b button.quiet-remove:hover:not(:disabled),
 :where(.content) .friends-b button.quiet-remove:active:not(:disabled) {
   transform: none;
@@ -408,12 +408,12 @@ h1 span,
 }
 
 .friend-chip:nth-child(3n + 1) .ring,
-.friends-b .bubble:nth-child(3n + 1) .ring {
+.friends-b .friend-row:not(.away):nth-child(3n + 1) .ring {
   background: var(--pop-pink);
 }
 
 .friend-chip:nth-child(3n + 2) .ring,
-.friends-b .bubble:nth-child(3n + 2) .ring {
+.friends-b .friend-row:not(.away):nth-child(3n + 2) .ring {
   background: var(--pop-teal);
 }
 
@@ -457,7 +457,6 @@ h1 span,
 .plain-list a,
 .chip-action,
 :where(.content) button.chip-action,
-.friends-b .bubble-action,
 :where(.content) .friends-b button.text-action {
   color: var(--peony-ink);
 }
