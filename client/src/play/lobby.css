@@ -123,6 +123,22 @@
   background: var(--peony);
 }
 
+/* Disabled (Join before a full code is typed): see-through like everywhere else looks pale
+   and pastel on light mode's cream, but muddy on dark. So in dark mode the button is drawn as
+   that same pale pastel (its colour mixed with cream) instead of being made see-through. */
+[data-theme='dark'] .play.lobby .console-btn:disabled {
+  opacity: 1;
+  color: #11111180;
+}
+
+[data-theme='dark'] .play.lobby .console-btn.join:disabled {
+  background: color-mix(in srgb, var(--peony) 50%, var(--pop-cream, #fff6e5));
+}
+
+[data-theme='dark'] .play.lobby .console-btn.host:disabled {
+  background: color-mix(in srgb, var(--mustard) 50%, var(--pop-cream, #fff6e5));
+}
+
 /* ---------- The hand of cards ---------- */
 
 .play.lobby .card-fan {
