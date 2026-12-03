@@ -12,15 +12,36 @@ import {
   type ShipPlacement,
 } from '@group22/shared';
 import type { BoardProps } from '../boards';
+import { ToyShip } from './ToyShip';
 // Hayden's styles from the Battleship mockup, so the live boards look the same.
 import '../../games/Battleship.css';
 import './battleship.css';
 
 const keyOf = (row: number, col: number) => `${row},${col}`;
 
-/** What to draw on each square: CSS classes and a mark (× hit, • miss). */
+/** How a ship is drawn: afloat, sunk, an enemy ship shown at the end, or one being placed. */
+type ShipLook = 'afloat' | 'sunk' | 'revealed' | 'fit' | 'bad';
+
+interface DrawnShip extends ShipPlacement {
+  length: number;
+  look: ShipLook;
+}
+
+const LOOKS: Record<string, ShipLook> = {
+  ship: 'afloat',
+  'ship sunk': 'sunk',
+  'ship revealed': 'revealed',
+  preview: 'fit',
+  'preview bad': 'bad',
+};
+
+/**
+ * What to draw on each square (CSS classes and a mark: × hit, • miss), and the ships drawn
+ * over the squares.
+ */
 class Paint {
   readonly squares = new Map<string, { classes: string[]; mark?: string }>();
+  readonly ships: DrawnShip[] = [];
   constructor(readonly rules: BattleshipRules) {}
 
   add(row: number, col: number, className: string, mark?: string) {
@@ -33,8 +54,11 @@ class Paint {
   }
 
   ship(ship: ShipPlacement & { ship: number }, className: string) {
-    for (const [row, col] of shipSquares(ship, this.rules.fleet[ship.ship].size))
-      this.add(row, col, className);
+    const length = this.rules.fleet[ship.ship].size;
+    // The squares under a ship keep a class (they go see-through so the ship shows).
+    for (const [row, col] of shipSquares(ship, length)) this.add(row, col, className);
+    const { row, col, horizontal } = ship;
+    this.ships.push({ row, col, horizontal, length, look: LOOKS[className] ?? 'afloat' });
   }
 
   /** The one-square gap around a ship, where no other ship may go. */
@@ -78,6 +102,15 @@ function Sea({ id, label, squares, canClick, onClick, onHover }: SeaProps) {
       </div>
       <div className="board-frame">
         <div id={id} className="board" onMouseLeave={() => onHover?.(null)}>
+          {squares.ships.map((ship) => (
+            <div
+              key={`${ship.row},${ship.col},${ship.horizontal}`}
+              className={`ship-layer ${ship.horizontal ? '' : 'vertical'} ${ship.look}`}
+              style={{ '--r': ship.row, '--c': ship.col, '--len': ship.length } as CSSProperties}
+            >
+              <ToyShip length={ship.length} sunk={ship.look === 'sunk'} />
+            </div>
+          ))}
           {Array.from({ length: size * size }, (_, i) => {
             const row = Math.floor(i / size);
             const col = i % size;
