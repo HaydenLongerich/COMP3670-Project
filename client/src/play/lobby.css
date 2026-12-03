@@ -45,7 +45,8 @@
   height: 88px;
   border: 3px solid var(--line-strong);
   border-radius: 16px;
-  background: var(--surface, #ffffff);
+  background: var(--pop-cream, #fff6e5);
+  box-shadow: 4px 4px 0 var(--pop-drop, var(--line-strong));
   color: var(--ink);
   font-family: var(--display);
   font-size: 56px;
@@ -58,9 +59,9 @@
     transform 0.15s;
 }
 
-/* A box with a letter in it gets the hard shadow, like the other boxes on the site. */
-.play.lobby .code-slots .slot.filled {
-  box-shadow: 4px 4px 0 var(--pop-drop, var(--line-strong));
+/* Dark mode: the cream would hide the cream letters, so the boxes use the dark card colour. */
+:root[data-theme='dark'] .play.lobby .code-slots .slot {
+  background: var(--surface);
 }
 
 /* While typing, the next empty box turns pink and its outline blinks like a caret. */
