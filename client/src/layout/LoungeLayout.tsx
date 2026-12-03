@@ -6,6 +6,7 @@ import TableReminder from './TableReminder';
 import ThemeToggle from './ThemeToggle';
 import { useUnreadChats } from '../useUnreadChats';
 import { initials } from '../initials';
+import SoundToggle from './SoundToggle';
 
 /** Who is logged in (from the session cookie). Checked again whenever sign-in changes. */
 function useMe(signedIn: boolean): PublicUser | null {
@@ -119,6 +120,7 @@ export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
         </div>
 
         <div className="topbar-right">
+          <SoundToggle />
           <ThemeToggle />
           {signedIn && <NotificationsBell />}
           {me ? (

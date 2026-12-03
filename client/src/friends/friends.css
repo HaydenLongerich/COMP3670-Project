@@ -1,6 +1,6 @@
-/* The Friends page, laid out like Home: no cards. A header with the add-a-friend line, requests
-   as one strip, then friends grouped by what they're doing: ringed bubbles for playing now and
-   online, a quiet list for offline, and one line for sent requests. */
+/* The Friends page: the add-a-friend line in the header, then one white box (the site's card
+   look: outline and hard shadow) with requests at the top when there are any, and online and
+   offline friends side by side underneath. */
 
 .friends-b .friends-head {
   display: flex;
@@ -19,26 +19,35 @@
   margin: 6px 0 0;
 }
 
-/* Add a friend: an underlined line and a pill, not a box. */
+/* Add a friend: just an underline and a pill. The site's inputs draw their outline with a
+   box-shadow (and a pink one on focus), so that is switched off here too, not only the border. */
 .friends-b .add-line {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-:where(.content) .friends-b .add-line input {
+:where(.content) .friends-b .add-line input,
+:where(.content) .friends-b .add-line input:focus {
   width: 240px;
+  margin: 0;
   padding: 10px 2px;
   border: none;
   border-bottom: 2px solid var(--line-strong);
   border-radius: 0;
   background: transparent;
+  box-shadow: none;
+  outline: none;
 }
 
 :where(.content) .friends-b .add-line input:focus {
-  outline: none;
-  border-bottom-color: var(--peony);
+  border-bottom-color: var(--pop-pink, var(--peony));
+}
+
+.friends-b .add-line button {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .friends-b .add-error {
@@ -50,23 +59,189 @@
   font-size: 13px;
 }
 
-/* Text-only actions (Accept, Decline, Remove, cancel). */
-:where(.content) .friends-b button.text-action,
-:where(.content) .friends-b button.bubble-action,
-:where(.content) .friends-b button.quiet-remove {
+/* ---------- The box ---------- */
+
+.friends-b .friends-card {
+  padding: 28px 32px;
+}
+
+.friends-b .group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--ink-3);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.friends-b .group-title .count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--ink-2);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+/* Requests: only rendered when there are some; a line under them separates the friends. */
+.friends-b .requests {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--line-soft);
+}
+
+.friends-b .requests ul,
+.friends-b .friend-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
   padding: 0;
-  border: none;
-  background: none;
-  box-shadow: none;
-  border-radius: 0;
-  font-size: 14px;
+  list-style: none;
+}
+
+/* Online | Offline, side by side. Long lists scroll inside their column, so the page itself
+   stays one screen tall. */
+.friends-b .friend-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+.friends-b .friend-list {
+  max-height: 52vh;
+  overflow-y: auto;
+  padding: 4px 8px 8px 4px;
+}
+
+.friends-b .column-empty,
+.friends-b .friends-empty {
+  margin: 4px 0 0;
+  color: var(--ink-3);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* One person per row: ring, name and status, then the actions on the right. */
+.friends-b .friend-row,
+.friends-b .request-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  transition: background 0.15s;
+}
+
+.friends-b .friend-row:hover,
+.friends-b .request-row:hover {
+  background: var(--bg-soft);
+}
+
+.friends-b .who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.friends-b .who strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-weight: 700;
 }
 
-:where(.content) .friends-b button.text-action,
-.friends-b .bubble-action {
-  color: var(--peony-ink);
+.friends-b .who small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+/* Avatar rings. */
+.friends-b .ring {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(var(--surface, white), var(--surface, white)) padding-box,
+    var(--sunset) border-box;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--carnation-ink);
+}
+
+.friends-b .ring.small {
+  width: 40px;
+  height: 40px;
+  border-width: 2px;
+  font-size: 16px;
+}
+
+.friends-b .ring .online {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #3cc47a;
+  border: 2px solid white;
+}
+
+.friends-b .friend-row.away .who strong {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* Actions. Invite / Join / Accept are small pills; Decline, Cancel and Remove are plain text. */
+:where(.content) .friends-b .row-action {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 7px 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--peony);
+  box-shadow: var(--gloss-shadow);
+  color: var(--pop-ink, #1f1720);
+  font-size: 13px;
+  font-weight: 800;
   text-decoration: none;
+  text-shadow: none;
+}
+
+:where(.content) .friends-b .row-action:hover:not(:disabled) {
+  background: var(--peony);
+}
+
+.friends-b .row-note {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+:where(.content) .friends-b button.text-action,
+:where(.content) .friends-b button.quiet-remove {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow: none;
 }
 
 :where(.content) .friends-b button.text-action.quiet,
@@ -76,130 +251,19 @@
 }
 
 .friends-b button.text-action:hover:not(:disabled),
-.friends-b .bubble-action:hover,
 .friends-b button.quiet-remove:hover:not(:disabled) {
   text-decoration: underline;
   opacity: 1;
 }
 
-/* Requests: one strip between thin lines. */
-.friends-b .request-strip {
-  list-style: none;
-  margin: 0 0 12px;
-  padding: 0;
-  border-top: 1px solid var(--line);
-}
-
-.friends-b .request-strip li {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.friends-b .strip-label {
-  color: var(--peony-ink);
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.friends-b .grow {
-  flex: 1;
-  min-width: 0;
-}
-
-.friends-b .friends-empty {
-  max-width: 520px;
-  color: var(--ink-2);
-  font-size: 16px;
-  line-height: 1.6;
-}
-
-/* Groups. */
-.friends-b .friend-group {
-  margin-top: 36px;
-}
-
-.friends-b .group-title {
-  margin: 0 0 16px;
-  color: var(--ink-3);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
-.friends-b .bubble-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px 28px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.friends-b .bubble {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  width: 104px;
-  text-align: center;
-}
-
-.friends-b .ring {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 76px;
-  height: 76px;
-  margin-bottom: 4px;
-  border-radius: 50%;
-  border: 3px solid transparent;
-  background:
-    linear-gradient(var(--surface, white), var(--surface, white)) padding-box,
-    var(--sunset) border-box;
-  font-family: var(--display);
-  font-size: 26px;
-  font-weight: 600;
-  color: var(--carnation-ink);
-}
-
-.friends-b .ring .online {
-  position: absolute;
-  right: 2px;
-  bottom: 4px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #3cc47a;
-  border: 2px solid white;
-}
-
-.friends-b .bubble-name {
-  font-weight: 600;
-}
-
-.friends-b .bubble small {
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--ink-3);
-  font-size: 12px;
-}
-
-/* Remove stays out of the way until you point at a friend. */
+/* Remove stays out of the way until you point at (or tab to) a friend. */
 .friends-b .quiet-remove {
   opacity: 0;
   transition: opacity 0.15s;
 }
 
-.friends-b .bubble:hover .quiet-remove,
-.friends-b .bubble:focus-within .quiet-remove {
+.friends-b .friend-row:hover .quiet-remove,
+.friends-b .friend-row:focus-within .quiet-remove {
   opacity: 1;
 }
 
@@ -209,48 +273,27 @@
   }
 }
 
-/* Offline: a quiet list. */
-.friends-b .offline-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-width: 560px;
+/* Dark mode: --bg-soft is almost the box's own colour, so use a faint cream tint instead. */
+:root[data-theme='dark'] .friends-b .friend-row:hover,
+:root[data-theme='dark'] .friends-b .request-row:hover,
+:root[data-theme='dark'] .friends-b .group-title .count {
+  background: #fff6e514;
 }
 
-.friends-b .offline-list li {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--ink-2);
-}
+/* Narrow screens: one column, Online above Offline. */
+@media (max-width: 760px) {
+  .friends-b .friend-columns {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
 
-.friends-b .offline-list li:last-child {
-  border-bottom: none;
-}
+  .friends-b .friends-card {
+    padding: 22px 18px;
+  }
 
-.friends-b .ring.small {
-  width: 38px;
-  height: 38px;
-  margin: 0;
-  border-width: 2px;
-  background:
-    linear-gradient(var(--surface, white), var(--surface, white)) padding-box,
-    linear-gradient(var(--line-strong), var(--line-strong)) border-box;
-  color: var(--ink-3);
-  font-size: 16px;
-}
-
-.friends-b .sent-line {
-  margin-top: 36px;
-  color: var(--ink-3);
-  font-size: 14px;
-}
-
-@media (max-width: 640px) {
   .friends-b .add-line,
-  :where(.content) .friends-b .add-line input {
+  :where(.content) .friends-b .add-line input,
+  :where(.content) .friends-b .add-line input:focus {
     width: 100%;
   }
 }

@@ -25,9 +25,9 @@ function activity(friend: Friend): string {
 }
 
 /**
- * /friends, laid out like Home (no boxes): add a friend in the header, requests as one strip,
- * then friends grouped by what they're doing: playing now and online as ringed bubbles, offline
- * as a quiet list. Sent requests are one line at the end.
+ * /friends: add a friend in the header, then one white box with everything else. Requests
+ * (received and sent) sit at the top and only show up when there are some; under them, online
+ * friends and offline friends side by side, so it all fits on one screen.
  */
 export default function FriendsPage() {
   const navigate = useNavigate();
@@ -98,38 +98,59 @@ export default function FriendsPage() {
   }
 
   const friends = view?.friends ?? [];
-  const playing = friends.filter((f) => f.online && f.table);
-  const online = friends.filter((f) => f.online && !f.table);
+  const online = friends.filter((f) => f.online);
   const offline = friends.filter((f) => !f.online);
+  const incoming = view?.incoming ?? [];
+  const outgoing = view?.outgoing ?? [];
+  const hasRequests = incoming.length + outgoing.length > 0;
 
-  /** A ringed bubble for an online friend, with its one action and a quiet Remove. */
-  const bubble = (friend: Friend) => (
-    <li key={friend.user.id} className="bubble">
+  /** Two-click Remove, shown when you point at a friend's row. */
+  const removeButton = (friend: Friend) => (
+    <button type="button" className="quiet-remove" disabled={busy} onClick={() => remove(friend)}>
+      {confirming === friend.user.id ? 'Click again to remove' : 'Remove'}
+    </button>
+  );
+
+  /** One online friend: ring, name, what they're doing, then Join / Invite. */
+  const onlineRow = (friend: Friend) => (
+    <li key={friend.user.id} className="friend-row">
       <span className="ring">
         {initials(friend.user.username)}
         <span className="online" aria-label="online" />
       </span>
-      <span className="bubble-name">{friend.user.username}</span>
-      <small>{activity(friend)}</small>
+      <span className="who">
+        <strong>{friend.user.username}</strong>
+        <small>{activity(friend)}</small>
+      </span>
+      {removeButton(friend)}
       {friend.table?.open ? (
-        <Link className="bubble-action" to={`/play/${friend.table.code}`}>
+        <Link className="row-action" to={`/play/${friend.table.code}`}>
           Join
         </Link>
       ) : !friend.table ? (
         <button
           type="button"
-          className="bubble-action"
+          className="row-action"
           disabled={busy}
           onClick={() => void invite(friend)}
         >
           Invite
         </button>
       ) : (
-        <span className="bubble-action muted">Room full</span>
+        <span className="row-note">Room full</span>
       )}
-      <button type="button" className="quiet-remove" disabled={busy} onClick={() => remove(friend)}>
-        {confirming === friend.user.id ? 'Click again to remove' : 'Remove'}
-      </button>
+    </li>
+  );
+
+  /** One offline friend: a grey ring and their name. */
+  const offlineRow = (friend: Friend) => (
+    <li key={friend.user.id} className="friend-row away">
+      <span className="ring small">{initials(friend.user.username)}</span>
+      <span className="who">
+        <strong>{friend.user.username}</strong>
+        <small>Offline</small>
+      </span>
+      {removeButton(friend)}
     </li>
   );
 
@@ -144,7 +165,7 @@ export default function FriendsPage() {
             <p className="muted">
               {friends.length === 0
                 ? 'Add someone by their username to get started.'
-                : `${playing.length + online.length} of ${friends.length} online`}
+                : `${online.length} of ${friends.length} online`}
             </p>
           )}
         </div>
@@ -173,72 +194,50 @@ export default function FriendsPage() {
       {view === null ? (
         <p className="muted">Loading...</p>
       ) : (
-        <>
-          {view.incoming.length > 0 && (
-            <ul className="request-strip">
-              {view.incoming.map((request) => (
-                <li key={request.user.id}>
-                  <span className="strip-label">Request</span>
-                  <span className="grow">
-                    <strong>{request.user.username}</strong> wants to be your friend
-                  </span>
-                  <button
-                    type="button"
-                    className="text-action"
-                    disabled={busy}
-                    onClick={() => void run(() => friendsApi.respond(request.user.id, true))}
-                  >
-                    Accept
-                  </button>
-                  <button
-                    type="button"
-                    className="text-action quiet"
-                    disabled={busy}
-                    onClick={() => void run(() => friendsApi.respond(request.user.id, false))}
-                  >
-                    Decline
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {friends.length === 0 && view.incoming.length === 0 && (
-            <p className="friends-empty">
-              No friends yet. Type a username above and send a request; once they accept, you'll see
-              when they're online and can invite them to play.
-            </p>
-          )}
-
-          {playing.length > 0 && (
-            <section className="friend-group">
-              <h2 className="group-title">Playing now</h2>
-              <ul className="bubble-row">{playing.map(bubble)}</ul>
-            </section>
-          )}
-
-          {online.length > 0 && (
-            <section className="friend-group">
-              <h2 className="group-title">Online</h2>
-              <ul className="bubble-row">{online.map(bubble)}</ul>
-            </section>
-          )}
-
-          {offline.length > 0 && (
-            <section className="friend-group">
-              <h2 className="group-title">Offline</h2>
-              <ul className="offline-list">
-                {offline.map((friend) => (
-                  <li key={friend.user.id}>
-                    <span className="ring small">{initials(friend.user.username)}</span>
-                    <span className="grow">{friend.user.username}</span>
+        <div className="card friends-card">
+          {hasRequests && (
+            <section className="requests">
+              <h2 className="group-title">Requests</h2>
+              <ul>
+                {incoming.map((request) => (
+                  <li key={request.user.id} className="request-row">
+                    <span className="ring small">{initials(request.user.username)}</span>
+                    <span className="who">
+                      <strong>{request.user.username}</strong>
+                      <small>wants to be your friend</small>
+                    </span>
+                    <button
+                      type="button"
+                      className="row-action"
+                      disabled={busy}
+                      onClick={() => void run(() => friendsApi.respond(request.user.id, true))}
+                    >
+                      Accept
+                    </button>
                     <button
                       type="button"
                       className="text-action quiet"
                       disabled={busy}
-                      onClick={() => remove(friend)}
+                      onClick={() => void run(() => friendsApi.respond(request.user.id, false))}
                     >
-                      {confirming === friend.user.id ? 'Click again to remove' : 'Remove'}
+                      Decline
+                    </button>
+                  </li>
+                ))}
+                {outgoing.map((request) => (
+                  <li key={request.user.id} className="request-row sent">
+                    <span className="ring small">{initials(request.user.username)}</span>
+                    <span className="who">
+                      <strong>{request.user.username}</strong>
+                      <small>Request sent, waiting for them</small>
+                    </span>
+                    <button
+                      type="button"
+                      className="text-action quiet"
+                      disabled={busy}
+                      onClick={() => void run(() => friendsApi.cancel(request.user.id))}
+                    >
+                      Cancel
                     </button>
                   </li>
                 ))}
@@ -246,26 +245,36 @@ export default function FriendsPage() {
             </section>
           )}
 
-          {view.outgoing.length > 0 && (
-            <p className="sent-line">
-              Waiting on{' '}
-              {view.outgoing.map((request, i) => (
-                <span key={request.user.id}>
-                  {i > 0 && ', '}
-                  <strong>{request.user.username}</strong>{' '}
-                  <button
-                    type="button"
-                    className="text-action quiet"
-                    disabled={busy}
-                    onClick={() => void run(() => friendsApi.cancel(request.user.id))}
-                  >
-                    (cancel)
-                  </button>
-                </span>
-              ))}
+          {friends.length === 0 ? (
+            <p className="friends-empty">
+              No friends yet. Type a username above and send a request; once they accept, you'll see
+              when they're online and can invite them to play.
             </p>
+          ) : (
+            <div className="friend-columns">
+              <section>
+                <h2 className="group-title">
+                  Online <span className="count">{online.length}</span>
+                </h2>
+                {online.length === 0 ? (
+                  <p className="column-empty">Nobody's online right now.</p>
+                ) : (
+                  <ul className="friend-list">{online.map(onlineRow)}</ul>
+                )}
+              </section>
+              <section>
+                <h2 className="group-title">
+                  Offline <span className="count">{offline.length}</span>
+                </h2>
+                {offline.length === 0 ? (
+                  <p className="column-empty">Everyone's online.</p>
+                ) : (
+                  <ul className="friend-list">{offline.map(offlineRow)}</ul>
+                )}
+              </section>
+            </div>
           )}
-        </>
+        </div>
       )}
 
       <Toasts />
