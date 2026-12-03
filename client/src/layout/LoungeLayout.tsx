@@ -4,6 +4,7 @@ import type { PublicUser } from '@group22/shared';
 import { useFriends } from '../friends/useFriends';
 import TableReminder from './TableReminder';
 import ThemeToggle from './ThemeToggle';
+import SoundToggle from './SoundToggle';
 
 /** Who is logged in (from the session cookie). Checked again whenever sign-in changes. */
 function useMe(signedIn: boolean): PublicUser | null {
@@ -111,6 +112,7 @@ export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
         </div>
 
         <div className="topbar-right">
+          <SoundToggle />
           <ThemeToggle />
           {signedIn && <NotificationsBell />}
           {me ? (
