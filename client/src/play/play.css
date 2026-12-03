@@ -670,3 +670,13 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Connection page (/connection): the status box above the detailed panel, same width. */
+.play.connection-page .status {
+  margin-bottom: 20px;
+}
+
+.play.connection-page .net {
+  max-width: none;
+  margin: 0;
+}

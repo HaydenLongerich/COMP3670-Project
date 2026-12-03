@@ -145,6 +145,7 @@ export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
             <Link to="/chats">Chat</Link>
             <Link to="/friends">Friends</Link>
             <Link to="/profile">Profile</Link>
+            <Link to="/connection">Connection</Link>
           </nav>
         </div>
       </footer>

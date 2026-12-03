@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { TABLE_GAMES, type GameRecord, type ProfileGame, type PublicUser } from '@group22/shared';
-import { socket } from '../socket';
 import { useProfileStats } from './useProfileStats';
 
 /** The game's display name (chess isn't a table game, so it has no entry there). */
@@ -75,70 +74,6 @@ function HistoryRow({ game }: { game: ProfileGame }) {
       </span>
       <span className="history-when">{timeAgo(game.endedAt)}</span>
     </li>
-  );
-}
-
-/** Live-connection details: handy for testing and for the networking report. */
-function ConnectionStatus() {
-  const [connected, setConnected] = useState(socket.connected);
-  const [transport, setTransport] = useState('-');
-  const [rttMs, setRttMs] = useState<number | null>(null);
-  const [health, setHealth] = useState('checking...');
-
-  useEffect(() => {
-    const onUpgrade = (t: { name: string }) => setTransport(t.name);
-    const onConnect = () => {
-      setConnected(true);
-      setTransport(socket.io.engine.transport.name);
-      socket.io.engine.on('upgrade', onUpgrade);
-    };
-    const onDisconnect = () => setConnected(false);
-
-    socket.on('connect', onConnect);
-    socket.on('disconnect', onDisconnect);
-    if (socket.connected) onConnect();
-
-    // Application-level round-trip time over the socket, every 2 s.
-    const timer = setInterval(() => {
-      if (!socket.connected) return;
-      const sent = Date.now();
-      socket.emit('system:ping', sent, () => setRttMs(Date.now() - sent));
-    }, 2000);
-
-    fetch('/api/health')
-      .then((r) => r.json())
-      .then((d: { ok: boolean }) => setHealth(d.ok ? 'ok' : 'error'))
-      .catch(() => setHealth('unreachable'));
-
-    return () => {
-      clearInterval(timer);
-      socket.off('connect', onConnect);
-      socket.off('disconnect', onDisconnect);
-      socket.io.engine?.off('upgrade', onUpgrade);
-    };
-  }, []);
-
-  return (
-    <table className="status-table">
-      <tbody>
-        <tr>
-          <th>Server</th>
-          <td>{health}</td>
-        </tr>
-        <tr>
-          <th>Live connection</th>
-          <td>{connected ? 'connected' : 'disconnected'}</td>
-        </tr>
-        <tr>
-          <th>Transport</th>
-          <td>{transport}</td>
-        </tr>
-        <tr>
-          <th>Round-trip time</th>
-          <td>{rttMs === null ? '-' : `${rttMs} ms`}</td>
-        </tr>
-      </tbody>
-    </table>
   );
 }
 
@@ -260,10 +195,9 @@ export default function ProfilePage({
         </section>
       </div>
 
-      <section className="panel" style={{ marginTop: 16 }}>
-        <h2>Connection</h2>
-        <ConnectionStatus />
-      </section>
+      <p className="profile-connection-link muted">
+        <Link to="/connection">Connection details →</Link>
+      </p>
 
       <div className="panel login-panel" style={{ marginTop: 16 }}>
         {loginPanel}

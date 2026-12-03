@@ -1,7 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import { api, toastError } from './api';
-import ConnectionPanel from './ConnectionPanel';
 import GameCard from '../components/GameCard';
 import { GAMES } from '../games/catalog';
 import { Invitations } from './Invitations';
@@ -106,7 +105,6 @@ export default function LobbyPage() {
       </div>
       <p className="fan-hint muted">Pick a card to open a room.</p>
 
-      <ConnectionPanel />
       <Toasts />
     </div>
   );

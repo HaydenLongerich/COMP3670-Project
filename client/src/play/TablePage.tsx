@@ -9,7 +9,6 @@ import {
 } from '@group22/shared';
 import { api, toastError } from './api';
 import { gameOf, renderBoard, isPlayable } from './boards';
-import ConnectionPanel from './ConnectionPanel';
 import { Invitations } from './Invitations';
 import {
   FinalScoreboard,
@@ -191,7 +190,6 @@ function TableScreen({ code }: { code: string }) {
       </div>
 
       {view.status !== 'ended' && <SeriesLog table={view} />}
-      <ConnectionPanel />
       <Toasts />
     </div>
   );

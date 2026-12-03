@@ -4,7 +4,7 @@ import { useRtt } from './rtt';
 
 const ms = (value: number | null) => (value === null ? '-' : `${value.toFixed(1)} ms`);
 
-/** "Your connection": the lecture concepts, live for this player. */
+/** The detailed box on /connection: the lecture concepts, live for this player. */
 export default function ConnectionPanel() {
   const rtt = useRtt();
   const requests = useRequestLog();
@@ -12,7 +12,7 @@ export default function ConnectionPanel() {
 
   return (
     <section className="card net">
-      <h2>Your connection</h2>
+      <h2>Details</h2>
       <dl>
         <dt>TCP 4-tuple</dt>
         <dd>
