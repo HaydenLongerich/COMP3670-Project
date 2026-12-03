@@ -1577,3 +1577,15 @@ h1 span {
     margin-top: 64px;
   }
 }
+
+/* Game cards: the logo and points chip are drawn in the game's own colour (--game-ink, set by
+   GameCard). In dark mode they sit on dark glass, so they turn the site's cream to stay readable. */
+.game-card .glass-icon,
+.game-card .points-chip {
+  color: var(--game-ink);
+}
+
+[data-theme='dark'] .game-card .glass-icon,
+[data-theme='dark'] .game-card .points-chip {
+  color: var(--pop-cream, #fff6e5);
+}

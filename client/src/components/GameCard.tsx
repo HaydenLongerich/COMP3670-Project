@@ -20,6 +20,7 @@ export default function GameCard({
     '--deep': game.deep,
     '--wall-a': game.wall[0],
     '--wall-b': game.wall[1],
+    '--game-ink': game.ink,
   } as CSSProperties;
 
   const inside: ReactNode = (
@@ -27,10 +28,10 @@ export default function GameCard({
       <div className="game-art">
         <span className="blob a" aria-hidden="true" />
         <span className="blob b" aria-hidden="true" />
-        <span className="glass-icon" aria-hidden="true" style={{ color: game.ink }}>
+        <span className="glass-icon" aria-hidden="true">
           <GameIcon game={game.key} size={34} />
         </span>
-        <span className="points-chip" style={{ color: game.ink }}>
+        <span className="points-chip">
           +{game.points} {game.points === 1 ? 'pt' : 'pts'}
         </span>
       </div>
