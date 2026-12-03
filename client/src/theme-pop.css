@@ -491,10 +491,17 @@ h1 span,
   border-top: 3px solid var(--pop-line);
 }
 
-/* Dark mode inverts it: a cream block with dark text, like light mode's black one. */
+/* No glow to fade into any more, so no tall empty band above the text. */
+.site-footer {
+  padding-top: 36px;
+  padding-bottom: 36px;
+}
+
+/* Dark mode: a plum block a step darker than the page, with the cream outline on top, so it
+   doesn't glare like a bright cream band would. */
 :root[data-theme='dark'] .site-footer {
-  background: var(--pop-cream);
-  color: var(--pop-ink);
+  background: #1d1320;
+  color: var(--pop-cream);
 }
 
 .site-footer .wordmark,
@@ -503,8 +510,6 @@ h1 span,
   color: var(--pop-cream);
 }
 
-:root[data-theme='dark'] .site-footer .wordmark,
-:root[data-theme='dark'] .site-footer a,
-:root[data-theme='dark'] .site-footer p {
-  color: var(--pop-ink);
+.site-footer p {
+  opacity: 0.75;
 }
