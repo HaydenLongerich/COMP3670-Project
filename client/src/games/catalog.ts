@@ -1,6 +1,6 @@
 import { TABLE_GAMES, type TableGame } from '@group22/shared';
 
-// The five games as shown on Home and the Play page's game shelf. Names, points and
+// The games as shown on Home and the Play page's game shelf. Names, points and
 // blurbs come from the server's game list (TABLE_GAMES), so they always match what a
 // live table plays. Every game is played at a live table, so every card leads to /play.
 export interface GameInfo {
@@ -57,6 +57,13 @@ const LOOK: Record<TableGame, Look> = {
     deep: '#f3e5ad',
     ink: '#8a6a00',
     wall: ['#ffdc5e', '#ff69eb'],
+  },
+  sos: {
+    players: '2 players',
+    tint: '#fdf0fb',
+    deep: '#f6d0ef',
+    ink: '#c4129f',
+    wall: ['#ff69eb', '#ff86c8'],
   },
 };
 

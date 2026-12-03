@@ -7,12 +7,17 @@ import {
   BATTLESHIP_SIZE_RULES,
   DEFAULT_BATTLESHIP_OPTIONS,
   HANGMAN_ROUNDS,
+  DEFAULT_SOS_OPTIONS,
+  SOS_SIZES,
+  SOS_SIZE_RULES,
   TABLE_GAMES,
   TABLE_GAME_ORDER,
   describeBattleshipOptions,
   describeHangmanOptions,
+  describeSosOptions,
   type BattleshipOptions,
   type HangmanOptions,
+  type SosOptions,
   type Friend,
   type GameOptions,
   type Proposal,
@@ -49,6 +54,8 @@ export function describeProposal(proposal: Proposal, table: TableView): string {
     let setup = '';
     if (proposal.game === 'battleship' && proposal.options) {
       setup = `, ${describeBattleshipOptions(proposal.options)}`;
+    } else if (proposal.game === 'sos' && proposal.options) {
+      setup = `, ${describeSosOptions(proposal.options)}`;
     } else if (proposal.game === 'hangman' && proposal.options) {
       setup = `, ${describeHangmanOptions(proposal.options, (seat) => nameOf(table, seat))}`;
     }
@@ -304,8 +311,10 @@ export function GamePicker({
   // Battleship's setup, kept here so "Play again" reuses it.
   const [battleship, setBattleship] = useState<BattleshipOptions>(DEFAULT_BATTLESHIP_OPTIONS);
   const [hangman, setHangman] = useState<HangmanSetupChoice>(DEFAULT_HANGMAN_CHOICE);
+  const [sos, setSos] = useState<SosOptions>(DEFAULT_SOS_OPTIONS);
   const setupFor = (game: TableGame): GameOptions | undefined => {
     if (game === 'battleship') return battleship;
+    if (game === 'sos') return sos;
     if (game === 'hangman') {
       const first = hangman.first === 'me' ? table.you : other(table.you);
       return { rounds: hangman.rounds, order: hangman.order, first };
@@ -327,6 +336,7 @@ export function GamePicker({
               {game === 'battleship' && ready && (
                 <BattleshipSetup options={battleship} onChange={setBattleship} />
               )}
+              {game === 'sos' && ready && <SosSetup options={sos} onChange={setSos} />}
               {game === 'hangman' && ready && (
                 <HangmanSetup
                   choice={hangman}
@@ -388,6 +398,48 @@ function BattleshipSetup({
         <span title="One-square boats: longer games">
           Small ships (+{BATTLESHIP_SIZE_RULES[options.size].smallShips})
         </span>
+      </label>
+    </div>
+  );
+}
+
+/** SOS's setup on its picker card: grid size, how to win, and the extra turn. */
+function SosSetup({
+  options,
+  onChange,
+}: {
+  options: SosOptions;
+  onChange: (options: SosOptions) => void;
+}) {
+  const first = options.mode === 'first';
+  return (
+    <div className="game-setup">
+      <Choice
+        label="Grid size"
+        value={options.size}
+        options={SOS_SIZES.map((size) => {
+          const n = SOS_SIZE_RULES[size].squares;
+          return { value: size, label: SOS_SIZE_RULES[size].label, title: `${n}x${n} grid` };
+        })}
+        onChange={(size) => onChange({ ...options, size })}
+      />
+      <Choice
+        label="How to win"
+        value={options.mode}
+        options={[
+          { value: 'most', label: 'Most SOSs', title: 'Play until the grid is full' },
+          { value: 'first', label: 'First SOS', title: 'The first SOS wins straight away' },
+        ]}
+        onChange={(mode) => onChange({ ...options, mode })}
+      />
+      <label className="setup-toggle">
+        <input
+          type="checkbox"
+          checked={options.bonus && !first}
+          disabled={first}
+          onChange={(event) => onChange({ ...options, bonus: event.target.checked })}
+        />
+        <span title="Making an SOS gives you another turn">Extra turn for an SOS</span>
       </label>
     </div>
   );

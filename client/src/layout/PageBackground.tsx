@@ -36,6 +36,7 @@ export const TABLE_GAME_BACKGROUNDS: Record<TableGame, BackgroundName> = {
   hangman: 'hangman',
   battleship: 'battleship',
   trivia: 'trivia-royale',
+  sos: 'table',
 };
 
 /** Later backgrounds cover earlier ones, so a page can swap in its own. */

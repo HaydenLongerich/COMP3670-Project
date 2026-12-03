@@ -28,7 +28,8 @@ const NOW = `(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`;
 export const GAMES_SEED = /* sql */ `
 INSERT OR IGNORE INTO games (slug, name) VALUES
     ('connect4', 'Connect 4'), ('chess', 'Chess'), ('tictactoe', 'Tic Tac Toe'),
-    ('hangman', 'Hangman'), ('battleship', 'Battleship'), ('trivia', 'Trivia Royale');
+    ('hangman', 'Hangman'), ('battleship', 'Battleship'), ('trivia', 'Trivia Royale'),
+    ('sos', 'SOS');
 `;
 
 /** The matches table, under the given name (the migration builds it as a copy first). */

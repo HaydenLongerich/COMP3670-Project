@@ -44,7 +44,8 @@ export type ChatGroupUpdate =
   | { action: 'role'; userId: UserId; role: 'admin' | 'member' };
 
 /** Games the site knows about: chess from the plan, plus the five from Adam's design doc. */
-export type GameType = 'connect4' | 'chess' | 'tictactoe' | 'hangman' | 'battleship' | 'trivia';
+export type GameType =
+  'connect4' | 'chess' | 'tictactoe' | 'hangman' | 'battleship' | 'trivia' | 'sos';
 
 export interface GameInvite {
   inviteId: string;

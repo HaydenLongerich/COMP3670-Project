@@ -1,0 +1,236 @@
+/* Live SOS: a paper-style grid in the site palette. Seat 1 (host) writes in peony, seat 2 in
+   caramel; each SOS is struck through in its maker's colour. */
+
+.play .sos.live {
+  --seat0: var(--peony-ink, #c4129f);
+  --seat1: var(--caramel-ink, #a75807);
+  --seat0-strike: #ff69eb;
+  --seat1-strike: #ffbf81;
+  --grid-bg: var(--surface, #fff);
+  --grid-line: var(--line-strong, #e2d5de);
+  --cell: 64px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+
+  .sos-top {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 320px) 1fr;
+    align-items: center;
+    gap: 16px;
+    width: min(760px, 100%);
+  }
+
+  .sos-player {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 10px;
+    border-radius: 18px;
+    background: var(--surface-soft, #fbf8fa);
+    border: 2px solid transparent;
+    transition:
+      transform 0.2s,
+      border-color 0.2s;
+  }
+
+  .sos-player.to-move {
+    transform: translateY(-4px);
+  }
+
+  .sos-player.seat0.to-move {
+    border-color: var(--seat0-strike);
+  }
+
+  .sos-player.seat1.to-move {
+    border-color: var(--seat1-strike);
+  }
+
+  .sos-player .who {
+    max-width: 100%;
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sos-player.seat0 .who,
+  .sos-player.seat0 .points {
+    color: var(--seat0);
+  }
+
+  .sos-player.seat1 .who,
+  .sos-player.seat1 .points {
+    color: var(--seat1);
+  }
+
+  .sos-player .points {
+    font-family: var(--display, inherit);
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .sos-player .note {
+    color: var(--ink-3, #9a8c99);
+    font-size: 12px;
+  }
+
+  .sos-middle {
+    text-align: center;
+  }
+
+  #status {
+    margin: 0 0 4px;
+    font-weight: bold;
+    font-size: 17px;
+  }
+
+  #status.done {
+    color: #1cc430;
+  }
+
+  .rule,
+  .hint {
+    margin: 0;
+    color: var(--ink-3, #9a8c99);
+    font-size: 13px;
+  }
+
+  .letter-pick {
+    display: inline-flex;
+    gap: 10px;
+    margin: 12px 0 6px;
+
+    button {
+      width: 58px;
+      height: 58px;
+      margin: 0;
+      padding: 0;
+      font-family: var(--display, inherit);
+      font-size: 30px;
+      font-weight: 800;
+      border-radius: 14px;
+    }
+
+    button.chosen {
+      background: var(--mustard, #ffdc5e);
+      color: #111111;
+      transform: translateY(-2px);
+    }
+  }
+
+  /* The grid: cells with no gap, so the strike lines can be drawn in square units. */
+  .sos-grid {
+    position: relative;
+  }
+
+  .sos-grid.size-small {
+    --cell: 68px;
+  }
+
+  .sos-grid.size-medium {
+    --cell: 58px;
+  }
+
+  .sos-grid.size-large {
+    --cell: 48px;
+  }
+
+  .cells {
+    display: grid;
+    border: 2px solid var(--grid-line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--grid-bg);
+  }
+
+  .cell {
+    width: min(var(--cell), 9vw);
+    aspect-ratio: 1;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--grid-line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-family: var(--display, inherit);
+    font-size: calc(min(var(--cell), 9vw) * 0.55);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--ink, #1f1720);
+  }
+
+  .cell:disabled {
+    opacity: 1;
+    cursor: default;
+  }
+
+  .cell.filled.seat0 {
+    color: var(--seat0);
+  }
+
+  .cell.filled.seat1 {
+    color: var(--seat1);
+  }
+
+  .cell.last {
+    background: var(--surface-soft, #fbf8fa);
+    box-shadow: inset 0 0 0 2px var(--mustard, #ffdc5e);
+  }
+
+  /* On your turn, empty squares show the letter you'd write. */
+  .your-turn .cell:not(:disabled):hover {
+    background: var(--surface-soft, #fbf8fa);
+  }
+
+  .your-turn .cell:not(:disabled):hover::after {
+    content: attr(data-ghost);
+    opacity: 0.35;
+  }
+
+  .strikes {
+    position: absolute;
+    inset: 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .strike {
+    stroke-width: 0.16;
+    stroke-linecap: round;
+    opacity: 0.75;
+  }
+
+  .strike.seat0 {
+    stroke: var(--seat0-strike);
+  }
+
+  .strike.seat1 {
+    stroke: var(--seat1-strike);
+  }
+}
+
+@media (max-width: 640px) {
+  .play .sos.live .sos-top {
+    grid-template-columns: 1fr 1fr;
+
+    .sos-middle {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+  }
+}
+
+[data-theme='dark'] .play .sos.live {
+  --grid-line: #3d3347;
+  --grid-bg: #1e1821;
+  --seat0: #ff86c8;
+  --seat1: #ffbf81;
+  --seat0-strike: #ff69eb;
+  --seat1-strike: #ffbf81;
+}

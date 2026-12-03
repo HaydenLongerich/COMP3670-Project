@@ -1,6 +1,6 @@
 import type { TableGame } from '@group22/shared';
 
-// Simple line icons for the five games (instead of emojis). They draw in `currentColor`,
+// Simple line icons for the games (instead of emojis). They draw in `currentColor`,
 // so each card colours its icon with the game's own palette colour.
 
 const paths: Record<TableGame, React.ReactNode> = {
@@ -39,6 +39,15 @@ const paths: Record<TableGame, React.ReactNode> = {
       <path d="M3 14h18l-2.5 4.5h-13z" />
       <path d="M8 14v-3h7v3M11 11V7h2v4" />
       <path d="M2.5 21c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1" />
+    </>
+  ),
+  // S O S, struck through like a scored line.
+  sos: (
+    <>
+      <path d="M8 8.6C7.5 7.9 6.8 7.5 5.9 7.5 4.7 7.5 3.8 8.2 3.8 9.2c0 2.3 4.4 1.4 4.4 3.8 0 1-1 1.7-2.3 1.7-1 0-1.8-.4-2.3-1.1" />
+      <circle cx="12" cy="11.1" r="3.2" />
+      <path d="M20.2 8.6c-.5-.7-1.2-1.1-2.1-1.1-1.2 0-2.1.7-2.1 1.7 0 2.3 4.4 1.4 4.4 3.8 0 1-1 1.7-2.3 1.7-1 0-1.8-.4-2.3-1.1" />
+      <path d="M2 11.1h20" />
     </>
   ),
   // A speech bubble with a question mark.

@@ -6,6 +6,7 @@ import {
   TABLE_GAMES,
   describeBattleshipOptions,
   describeHangmanOptions,
+  describeSosOptions,
   type FriendPresence,
   type CurrentGame,
   type Notice,
@@ -810,6 +811,9 @@ function describe(proposal: Proposal, table: Table): string {
     const name = TABLE_GAMES[proposal.game].name;
     if (proposal.game === 'battleship' && proposal.options) {
       return `${name} (${describeBattleshipOptions(proposal.options)})`;
+    }
+    if (proposal.game === 'sos' && proposal.options) {
+      return `${name} (${describeSosOptions(proposal.options)})`;
     }
     if (proposal.game === 'hangman' && proposal.options) {
       const who = (seat: Seat) => table.players[seat]?.user.username ?? `Player ${seat + 1}`;

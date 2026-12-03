@@ -10,18 +10,20 @@
 //     client never shows an older state after a newer one.
 //
 // Series rules come from Adam's game design doc: Tic Tac Toe 1 pt, Hangman 2, Connect 4 3,
-// Battleship 3, Trivia Royale 5. Both players must agree to start a game, replay one,
-// or end the series. Each game adds its own view + move types to the two maps below.
+// Battleship 3, Trivia Royale 5 (SOS, added later, is 2). Both players must agree to start a
+// game, replay one, or end the series. Each game adds its own view + move types to the two
+// maps below.
 import type { BattleshipMove, BattleshipOptions, BattleshipView } from './games/battleship';
 import type { Connect4Move, Connect4View } from './games/connect4';
 import type { HangmanMove, HangmanOptions, HangmanView } from './games/hangman';
+import type { SosMove, SosOptions, SosView } from './games/sos';
 import type { TicTacToeMove, TicTacToeView } from './games/tictactoe';
 import type { TriviaMove, TriviaView } from './games/trivia';
 import type { GameType, PublicUser } from './models';
 
 export type TableGame = Extract<
   GameType,
-  'tictactoe' | 'connect4' | 'hangman' | 'battleship' | 'trivia'
+  'tictactoe' | 'connect4' | 'hangman' | 'battleship' | 'trivia' | 'sos'
 >;
 
 export interface TableGameInfo {
@@ -38,10 +40,12 @@ export const TABLE_GAME_ORDER: readonly TableGame[] = [
   'hangman',
   'battleship',
   'trivia',
+  'sos',
 ];
 
 export const TABLE_GAMES: Record<TableGame, TableGameInfo> = {
   tictactoe: { name: 'Tic Tac Toe', points: 1, blurb: 'Get three in a row.' },
+  sos: { name: 'SOS', points: 2, blurb: 'Write S or O and spell out S-O-S lines.' },
   connect4: { name: 'Connect 4', points: 3, blurb: 'Drop discs and connect four.' },
   hangman: { name: 'Hangman', points: 2, blurb: 'One picks a word, the other guesses it.' },
   battleship: { name: 'Battleship', points: 3, blurb: 'Hide your fleet and sink theirs.' },
@@ -81,6 +85,7 @@ export interface TablePlayer {
 export interface GameOptionsMap {
   battleship: BattleshipOptions;
   hangman: HangmanOptions;
+  sos: SosOptions;
 }
 
 export type GameOptions = GameOptionsMap[keyof GameOptionsMap];
@@ -122,6 +127,7 @@ export interface GameViewMap {
   battleship: BattleshipView;
   connect4: Connect4View;
   hangman: HangmanView;
+  sos: SosView;
   tictactoe: TicTacToeView;
   trivia: TriviaView;
 }
@@ -131,6 +137,7 @@ export interface GameMoveMap {
   battleship: BattleshipMove;
   connect4: Connect4Move;
   hangman: HangmanMove;
+  sos: SosMove;
   tictactoe: TicTacToeMove;
   trivia: TriviaMove;
 }
