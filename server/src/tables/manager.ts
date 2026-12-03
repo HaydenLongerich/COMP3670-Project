@@ -4,7 +4,9 @@
 // so it can be unit-tested with a fake clock.
 import {
   TABLE_GAMES,
+  describeBattleshipOptions,
   type FriendPresence,
+  type GameOptions,
   type CurrentGame,
   type Notice,
   type PendingProposal,
@@ -320,8 +322,14 @@ export class TableManager {
       if (status === 'playing') throw new TableError(409, 'Finish the current game first.');
       if (status === 'ended')
         throw new TableError(409, 'The series is over. Start a new one first.');
-      if (!this.engines(proposal.game)) {
+      const engine = this.engines(proposal.game);
+      if (!engine) {
         throw new TableError(400, `${TABLE_GAMES[proposal.game].name} isn't ready yet.`);
+      }
+      if (engine.parseOptions) {
+        const options = engine.parseOptions(isRecord(raw) ? raw.options : undefined);
+        if (options === null) throw new TableError(400, 'Bad game settings.');
+        proposal.options = options as GameOptions;
       }
     } else if (proposal.kind === 'end') {
       if (status === 'ended') throw new TableError(409, 'The series has already ended.');
@@ -356,7 +364,7 @@ export class TableManager {
     }
 
     const proposal = pending.proposal;
-    if (proposal.kind === 'play') this.startGame(table, proposal.game);
+    if (proposal.kind === 'play') this.startGame(table, proposal.game, proposal.options);
     else if (proposal.kind === 'end') this.endSeries(table);
     else this.resetSeries(table);
     this.broadcast(table);
@@ -527,7 +535,7 @@ export class TableManager {
     this.broadcast(table);
   }
 
-  private startGame(table: Table, game: TableGame) {
+  private startGame(table: Table, game: TableGame, options?: GameOptions) {
     const engine = this.engines(game);
     if (!engine) throw new TableError(400, `${TABLE_GAMES[game].name} isn't ready yet.`);
     const [first, second] = table.players;
@@ -536,7 +544,7 @@ export class TableManager {
     table.game = {
       game,
       id: table.gamesStarted,
-      state: engine.create(this.ctx()),
+      state: engine.create(this.ctx(), options),
       over: false,
       winner: null,
       reason: null,
@@ -794,6 +802,11 @@ function parseProposal(raw: unknown): Proposal | null {
 }
 
 function describe(proposal: Proposal): string {
-  if (proposal.kind === 'play') return TABLE_GAMES[proposal.game].name;
+  if (proposal.kind === 'play') {
+    const name = TABLE_GAMES[proposal.game].name;
+    return proposal.game === 'battleship' && proposal.options
+      ? `${name} (${describeBattleshipOptions(proposal.options)})`
+      : name;
+  }
   return proposal.kind === 'end' ? 'ending the series' : 'a new series';
 }

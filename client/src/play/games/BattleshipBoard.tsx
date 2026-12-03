@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import {
-  BATTLESHIP_SIZE,
-  FLEET,
+  battleshipRules,
+  describeBattleshipOptions,
   placementProblem,
   randomFleet,
+  shipOutline,
   shipSquares,
   squareName,
+  type BattleshipRules,
   type Seat,
   type ShipPlacement,
 } from '@group22/shared';
@@ -14,24 +16,39 @@ import type { BoardProps } from '../boards';
 import '../../games/Battleship.css';
 import './battleship.css';
 
-const ROW_NAMES = 'ABCDEFGHIJ'.split('');
-const COL_NAMES = Array.from({ length: BATTLESHIP_SIZE }, (_, i) => String(i + 1));
 const keyOf = (row: number, col: number) => `${row},${col}`;
 
 /** What to draw on each square: CSS classes and a mark (× hit, • miss). */
-type Paint = Map<string, { classes: string[]; mark?: string }>;
+class Paint {
+  readonly squares = new Map<string, { classes: string[]; mark?: string }>();
+  constructor(readonly rules: BattleshipRules) {}
 
-function paint(map: Paint, row: number, col: number, className: string, mark?: string) {
-  if (row < 0 || col < 0 || row >= BATTLESHIP_SIZE || col >= BATTLESHIP_SIZE) return;
-  const square = map.get(keyOf(row, col)) ?? { classes: [] };
-  square.classes.push(className);
-  if (mark) square.mark = mark;
-  map.set(keyOf(row, col), square);
-}
+  add(row: number, col: number, className: string, mark?: string) {
+    const size = this.rules.size;
+    if (row < 0 || col < 0 || row >= size || col >= size) return;
+    const square = this.squares.get(keyOf(row, col)) ?? { classes: [] };
+    square.classes.push(className);
+    if (mark) square.mark = mark;
+    this.squares.set(keyOf(row, col), square);
+  }
 
-function paintShip(map: Paint, ship: ShipPlacement & { ship: number }, className: string) {
-  for (const [row, col] of shipSquares(ship, FLEET[ship.ship].size))
-    paint(map, row, col, className);
+  ship(ship: ShipPlacement & { ship: number }, className: string) {
+    for (const [row, col] of shipSquares(ship, this.rules.fleet[ship.ship].size))
+      this.add(row, col, className);
+  }
+
+  /** The one-square gap around a ship, where no other ship may go. */
+  outline(ship: ShipPlacement & { ship: number }, className: string) {
+    const { fleet, size } = this.rules;
+    for (const [row, col] of shipOutline(ship, fleet[ship.ship].size, size)) {
+      // Never cover a ship that is already there (a bad preview's ring can reach one).
+      if (!this.has(row, col, 'ship')) this.add(row, col, className);
+    }
+  }
+
+  has(row: number, col: number, className: string) {
+    return !!this.squares.get(keyOf(row, col))?.classes.includes(className);
+  }
 }
 
 interface SeaProps {
@@ -43,26 +60,28 @@ interface SeaProps {
   onHover?: (square: [number, number] | null) => void;
 }
 
-/** One 10x10 board with A-J down the side and 1-10 across the top. */
+/** One board with letters down the side and numbers across the top (A-J, 1-10 on medium). */
 function Sea({ id, label, squares, canClick, onClick, onHover }: SeaProps) {
+  const size = squares.rules.size;
+  const names = Array.from({ length: size }, (_, i) => i);
   return (
     <div className="sea">
       <div className="cols">
-        {COL_NAMES.map((name) => (
-          <span key={name}>{name}</span>
+        {names.map((i) => (
+          <span key={i}>{i + 1}</span>
         ))}
       </div>
       <div className="rows">
-        {ROW_NAMES.map((name) => (
-          <span key={name}>{name}</span>
+        {names.map((i) => (
+          <span key={i}>{String.fromCharCode(65 + i)}</span>
         ))}
       </div>
       <div className="board-frame">
         <div id={id} className="board" onMouseLeave={() => onHover?.(null)}>
-          {Array.from({ length: BATTLESHIP_SIZE * BATTLESHIP_SIZE }, (_, i) => {
-            const row = Math.floor(i / BATTLESHIP_SIZE);
-            const col = i % BATTLESHIP_SIZE;
-            const square = squares.get(keyOf(row, col));
+          {Array.from({ length: size * size }, (_, i) => {
+            const row = Math.floor(i / size);
+            const col = i % size;
+            const square = squares.squares.get(keyOf(row, col));
             return (
               <button
                 key={i}
@@ -94,6 +113,8 @@ export default function BattleshipBoard({
   const you = table.you;
   const them: Seat = you === 0 ? 1 : 0;
   const name = (seat: Seat) => table.players[seat]?.user.username ?? `Player ${seat + 1}`;
+  const rules = battleshipRules(view.options);
+  const fleet = rules.fleet;
 
   // Placing is done in the browser; the fleet is only sent once you press Start Battle.
   const [placed, setPlaced] = useState<ShipPlacement[]>([]);
@@ -102,7 +123,7 @@ export default function BattleshipBoard({
   const [note, setNote] = useState<string | null>(null);
 
   const placing = !over && view.mine.ships === null;
-  const nextShip = placed.length < FLEET.length ? placed.length : null;
+  const nextShip = placed.length < fleet.length ? placed.length : null;
   const myTurn = !over && view.phase === 'battle' && view.turn === you;
 
   // R rotates the ship you're placing (Adam's Rotate Ship button).
@@ -119,43 +140,55 @@ export default function BattleshipBoard({
 
   function placeAt(row: number, col: number) {
     if (nextShip === null) return;
-    const fleet = [...placed, { row, col, horizontal }];
-    if (placementProblem(fleet)) {
-      setNote('Ship does not fit here!');
+    const ships = [...placed, { row, col, horizontal }];
+    const problem = placementProblem(ships, rules);
+    if (problem) {
+      setNote(
+        problem.includes('touching')
+          ? 'Too close! Ships need one square of sea between them.'
+          : 'Ship does not fit here!',
+      );
       return;
     }
-    setPlaced(fleet);
+    setPlaced(ships);
     setNote(null);
   }
 
   // ---- What each sea shows ----
 
-  const mySea: Paint = new Map();
+  // While placing, each ship's outline (the gap no other ship may use) is highlighted. Once
+  // a ship sinks its outline is shown too: with the gap rule those squares must be empty.
+  const mySea = new Paint(rules);
   if (placing) {
-    placed.forEach((ship, i) => paintShip(mySea, { ...ship, ship: i }, 'ship'));
+    placed.forEach((ship, i) => mySea.outline({ ...ship, ship: i }, 'zone'));
+    placed.forEach((ship, i) => mySea.ship({ ...ship, ship: i }, 'ship'));
     if (hover && nextShip !== null) {
-      const ship = { row: hover[0], col: hover[1], horizontal };
-      const fits = placementProblem([...placed, ship]) === null;
-      paintShip(mySea, { ...ship, ship: nextShip }, fits ? 'preview' : 'preview bad');
+      const ship = { row: hover[0], col: hover[1], horizontal, ship: nextShip };
+      const fits = placementProblem([...placed, ship], rules) === null;
+      mySea.outline(ship, fits ? 'zone-preview' : 'zone-preview bad');
+      mySea.ship(ship, fits ? 'preview' : 'preview bad');
     }
   } else {
-    for (const ship of view.mine.ships ?? [])
-      paintShip(mySea, ship, ship.sunk ? 'ship sunk' : 'ship');
+    for (const ship of view.mine.ships ?? []) {
+      if (ship.sunk) mySea.outline(ship, 'zone');
+      mySea.ship(ship, ship.sunk ? 'ship sunk' : 'ship');
+    }
     for (const shot of view.mine.shotsAt) {
-      paint(mySea, shot.row, shot.col, shot.hit ? 'hit' : 'miss', shot.hit ? '×' : '•');
+      mySea.add(shot.row, shot.col, shot.hit ? 'hit' : 'miss', shot.hit ? '×' : '•');
     }
   }
 
-  const enemySea: Paint = new Map();
+  const enemySea = new Paint(rules);
   for (const ship of view.theirs.ships) {
-    paintShip(enemySea, ship, ship.sunk ? 'ship sunk' : 'ship revealed');
+    if (ship.sunk) enemySea.outline(ship, 'zone');
+    enemySea.ship(ship, ship.sunk ? 'ship sunk' : 'ship revealed');
   }
   for (const shot of view.theirs.shots) {
-    paint(enemySea, shot.row, shot.col, shot.hit ? 'hit' : 'miss', shot.hit ? '×' : '•');
+    enemySea.add(shot.row, shot.col, shot.hit ? 'hit' : 'miss', shot.hit ? '×' : '•');
   }
 
   const last = view.last;
-  if (last) paint(last.by === you ? enemySea : mySea, last.row, last.col, 'last');
+  if (last) (last.by === you ? enemySea : mySea).add(last.row, last.col, 'last');
 
   const firedAt = new Set(view.theirs.shots.map((shot) => keyOf(shot.row, shot.col)));
 
@@ -182,7 +215,7 @@ export default function BattleshipBoard({
     status =
       note ??
       (nextShip !== null
-        ? `Place ${FLEET[nextShip].name} - Length: ${FLEET[nextShip].size}`
+        ? `Place ${fleet[nextShip].name} - Length: ${fleet[nextShip].size}`
         : 'Fleet ready! Start Battle.');
     tone = note ? 'hit' : '';
     turnLine = `${horizontal ? 'Horizontal' : 'Vertical'} placement. Press R or Rotate Ship to turn it.`;
@@ -195,7 +228,7 @@ export default function BattleshipBoard({
       const result = !last.hit
         ? 'MISS!'
         : last.sunk !== null
-          ? `SHIP SUNK! ${last.by === you ? 'Their' : 'Your'} ${FLEET[last.sunk].name}`
+          ? `SHIP SUNK! ${last.by === you ? 'Their' : 'Your'} ${fleet[last.sunk].name}`
           : 'HIT!';
       status =
         last.by === you ? `${where}: ${result}` : `${name(them)} fired at ${where}: ${result}`;
@@ -203,14 +236,27 @@ export default function BattleshipBoard({
     } else {
       status = myTurn ? 'Battle stations! You fire first.' : `${name(them)} fires first.`;
     }
-    turnLine = myTurn ? 'Your Turn - Select a target' : `${name(them)} is aiming...`;
+    const again = last?.hit === true;
+    turnLine = myTurn
+      ? again
+        ? 'Hit! Fire again - Select a target'
+        : 'Your Turn - Select a target'
+      : again
+        ? `${name(them)} hit, so they fire again...`
+        : `${name(them)} is aiming...`;
   }
 
   const yourBoardActive = !over && view.phase === 'battle' && !myTurn;
   const theirBoardWaiting = view.phase === 'placing' && !over;
 
   return (
-    <div className="battleship live">
+    <div
+      className={`battleship live size-${view.options.size}`}
+      style={{ '--squares': rules.size } as CSSProperties}
+    >
+      <p className="setup-line">
+        {describeBattleshipOptions(view.options)} · {fleet.length} ships · a hit fires again
+      </p>
       <div id="status" className={tone}>
         {status}
       </div>
@@ -257,7 +303,9 @@ export default function BattleshipBoard({
             id="enemyBoard"
             label="Enemy sea"
             squares={enemySea}
-            canClick={(row, col) => myTurn && !firedAt.has(keyOf(row, col))}
+            canClick={(row, col) =>
+              myTurn && !firedAt.has(keyOf(row, col)) && !enemySea.has(row, col, 'zone')
+            }
             onClick={(row, col) => send({ type: 'fire', row, col })}
           />
         </div>
@@ -273,6 +321,9 @@ export default function BattleshipBoard({
         <span>
           <i className="legend-miss"></i> Miss
         </span>
+        <span>
+          <i className="legend-zone"></i> Gap (no ships)
+        </span>
       </div>
 
       {placing && (
@@ -285,7 +336,7 @@ export default function BattleshipBoard({
               type="button"
               id="random"
               onClick={() => {
-                setPlaced(randomFleet());
+                setPlaced(randomFleet(rules));
                 setNote(null);
               }}
             >
@@ -312,7 +363,9 @@ export default function BattleshipBoard({
             </button>
           </div>
           <p className="instructions">
-            Place your ships on the left board, then attack the enemy board on the right.
+            Place your ships on the left board, then attack the enemy board on the right. Ships
+            can&apos;t touch, not even at the corners: the shaded squares around a ship must stay
+            empty.
           </p>
         </>
       )}

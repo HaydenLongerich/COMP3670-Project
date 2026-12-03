@@ -402,6 +402,66 @@
     opacity: 0.6;
   }
 
+  /* Setup choices on a game's card (Battleship: board size, small ships). */
+  .game-setup {
+    margin: 4px 0 10px;
+    font-size: 13px;
+  }
+
+  .setup-sizes {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 8px;
+
+    button {
+      flex: 1;
+      margin: 0;
+      padding: 5px 0;
+      font-size: 13px;
+      border-radius: 0;
+      border: 1px solid #f9b36c;
+      background: #fff;
+      color: #a75807;
+      box-shadow: none;
+    }
+
+    button + button {
+      border-left: none;
+    }
+
+    button:first-child {
+      border-radius: 8px 0 0 8px;
+    }
+
+    button:last-child {
+      border-radius: 0 8px 8px 0;
+    }
+
+    button.chosen {
+      background: #ffbf81;
+      color: #2b1d29;
+      font-weight: bold;
+    }
+  }
+
+  .setup-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: #816175;
+    cursor: pointer;
+
+    input {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      padding: 0;
+      accent-color: #f9a24c;
+    }
+  }
+
   .table-game {
     margin: 25px auto;
   }
