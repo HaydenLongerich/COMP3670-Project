@@ -19,18 +19,13 @@ export default function ConnectionPanel() {
           {info
             ? `${info.client.address}:${info.client.port} → ${info.server.address}:${info.server.port}`
             : '-'}
-          <small>
-            Client IP:port → server IP:port. TCP uses all four to find your socket (Lect4 slides
-            17-18).
-          </small>
+          <small>Client IP:port → server IP:port. TCP uses all four to find your socket.</small>
         </dd>
 
         <dt>Transport</dt>
         <dd>
           {info ? `${info.transport} over TCP` : '-'}
-          <small>
-            Moves must arrive, and in order, so the game uses TCP, not UDP (Lect2 slides 9-12).
-          </small>
+          <small>Moves must arrive, and in order, so the game uses TCP, not UDP.</small>
         </dd>
 
         <dt>Round-trip time</dt>
@@ -38,8 +33,8 @@ export default function ConnectionPanel() {
           SampleRTT {ms(rtt.sample)} · EstimatedRTT {ms(rtt.estimated)} · DevRTT {ms(rtt.deviation)}
           <small>
             EstimatedRTT = 0.875·EstimatedRTT + 0.125·SampleRTT and TimeoutInterval = EstimatedRTT +
-            4·DevRTT = {ms(rtt.timeout)} (Lect4 slides 33-34). A request with no reply after
-            TimeoutInterval (at least 1 s) shows a "still waiting" message.
+            4·DevRTT = {ms(rtt.timeout)}. A request with no reply after TimeoutInterval (at least 1
+            s) shows a "still waiting" message.
           </small>
         </dd>
 
@@ -50,7 +45,7 @@ export default function ConnectionPanel() {
             : '-'}
           <small>
             Private addresses like 192.168.x.x only work inside the same network: NAT hides them
-            from the internet (Lect5 slide 33).
+            from the internet.
           </small>
         </dd>
       </dl>

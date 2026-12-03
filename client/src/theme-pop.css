@@ -530,3 +530,9 @@ h1 span,
   background: color-mix(in srgb, var(--pop-pink) 50%, var(--pop-cream));
   color: #11111180;
 }
+
+/* Notifications panel: its white glass made the cream text unreadable on dark. Dark card instead. */
+:root[data-theme='dark'] .bell-panel {
+  background: var(--surface);
+  box-shadow: var(--tile-ring);
+}
