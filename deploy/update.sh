@@ -5,6 +5,8 @@
 # If the new version fails to install or build, it goes back to the previous commit, rebuilds
 # that, and keeps the site running on the old version. The database is never touched.
 set -euo pipefail
+# Node lives in /usr/local/bin and runuser in /usr/sbin; make sure both are found under systemd.
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 APP_USER=handshake
 APP_DIR=/opt/handshake/app
