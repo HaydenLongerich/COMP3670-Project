@@ -71,7 +71,13 @@ export function isRoomMember(roomId: RoomId, userId: UserId): boolean {
 export function listRoomsForUser(userId: UserId): ChatRoomSummary[] {
   const rows = db
     .prepare(
-      `SELECT r.room_id, r.type, r.name, u.user_id AS peer_id, u.username AS peer_name
+      `SELECT r.room_id, r.type, r.name, u.user_id AS peer_id, u.username AS peer_name,
+         (SELECT COUNT(*) FROM messages x
+          WHERE x.room_id = r.room_id AND x.message_type = 'text' AND x.is_deleted = 0
+            AND x.sender_id <> m.user_id
+            AND x.message_id > COALESCE(
+              (SELECT last_read_id FROM chat_reads cr
+               WHERE cr.room_id = r.room_id AND cr.user_id = m.user_id), 0)) AS unread
        FROM room_members m JOIN chat_rooms r ON r.room_id = m.room_id
        LEFT JOIN room_members peer
          ON r.type = 'dm' AND peer.room_id = r.room_id AND peer.user_id <> m.user_id
@@ -85,6 +91,7 @@ export function listRoomsForUser(userId: UserId): ChatRoomSummary[] {
     name: string | null;
     peer_id: number | null;
     peer_name: string | null;
+    unread: number;
   }[];
 
   return rows.map((row) => {
@@ -98,8 +105,22 @@ export function listRoomsForUser(userId: UserId): ChatRoomSummary[] {
           ? { id: toId(row.peer_id), username: row.peer_name }
           : null,
       latestMessage: getRecentMessages(id, 1)[0] ?? null,
+      unread: Number(row.unread),
     };
   });
+}
+
+/** Mark everything in a room as read for this member (up to `messageId`, or the newest). */
+export function markRead(roomId: RoomId, userId: UserId, messageId?: string): void {
+  const room = fromId(roomId);
+  if (room === undefined) return;
+  db.prepare(
+    `INSERT INTO chat_reads (room_id, user_id, last_read_id)
+     SELECT ?, ?, COALESCE(?, (SELECT MAX(message_id) FROM messages WHERE room_id = ?), 0)
+     WHERE EXISTS (SELECT 1 FROM room_members WHERE room_id = ? AND user_id = ?)
+     ON CONFLICT (room_id, user_id)
+       DO UPDATE SET last_read_id = MAX(last_read_id, excluded.last_read_id)`,
+  ).run(room, Number(userId), messageId ? Number(messageId) : null, room, room, Number(userId));
 }
 
 /** Save a chat message and return it as a ChatMessage, ready to broadcast. */
@@ -116,6 +137,9 @@ export function saveMessage(roomId: RoomId, senderId: UserId, body: string): Cha
     .get(Number(senderId)) as {
     username: string;
   };
+
+  // Your own message never shows up as unread for you.
+  markRead(roomId, senderId, toId(row.message_id));
 
   return {
     id: toId(row.message_id),

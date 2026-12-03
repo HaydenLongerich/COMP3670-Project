@@ -82,7 +82,7 @@ export default function TableReminder({ signedIn }: { signedIn: boolean }) {
       <Link to={`/play/${mine.code}`} className="pill dark">
         Back to room
       </Link>
-      <button type="button" className="reminder-leave" disabled={busy} onClick={leave}>
+      <button type="button" className="pill dark reminder-leave" disabled={busy} onClick={leave}>
         {confirming ? 'Leave and forfeit?' : 'Leave room'}
       </button>
     </div>

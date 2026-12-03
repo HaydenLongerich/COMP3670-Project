@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { TABLE_GAMES, type GameRecord, type ProfileGame, type PublicUser } from '@group22/shared';
 import { useProfileStats } from './useProfileStats';
+import { initials } from '../initials';
 
 /** The game's display name (chess isn't a table game, so it has no entry there). */
 function gameName(game: ProfileGame['game']): string {
@@ -130,7 +131,7 @@ export default function ProfilePage({
   return (
     <div className="page">
       <div className="profile-hero">
-        <span className="avatar">{me.username[0].toUpperCase()}</span>
+        <span className="avatar">{initials(me.username)}</span>
         <div>
           <h1>{me.username}</h1>
           <p className="muted">

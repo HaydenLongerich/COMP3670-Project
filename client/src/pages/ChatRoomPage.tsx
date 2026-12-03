@@ -6,6 +6,7 @@ import GroupInfo from '../GroupInfo';
 import { socket } from '../socket';
 import { api, toastError } from '../play/api';
 import { Toasts, toast } from '../play/toasts';
+import { initials } from '../initials';
 
 export function roomTitle(room: ChatRoomSummary) {
   return room.peer?.username ?? room.name ?? 'Direct message';
@@ -14,7 +15,7 @@ export function roomTitle(room: ChatRoomSummary) {
 export function ChatAvatar({ room }: { room: ChatRoomSummary }) {
   return (
     <span className="inbox-avatar" data-group={room.type === 'group'} aria-hidden="true">
-      {room.type === 'group' ? '#' : Array.from(roomTitle(room))[0]?.toUpperCase()}
+      {initials(roomTitle(room))}
     </span>
   );
 }
@@ -42,10 +43,13 @@ export default function ChatRoomPage({
     }
 
     const { code } = reply.data;
+    // Everyone in the chat gets the invite pop-up and may sit, even when they aren't friends.
+    const invited = await api.inviteChat(room.id);
+    if (!invited.ok) toastError(invited);
     try {
       const posted = await socket.timeout(5000).emitWithAck('chat:send', {
         roomId: room.id,
-        body: `I opened a game room. Join with code ${code} on the Play page (or go to /play/${code}).`,
+        body: `I opened a game room. Join with code ${code}.`,
       });
       if (!posted.ok) throw new Error(posted.error);
     } catch {

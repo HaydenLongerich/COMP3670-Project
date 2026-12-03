@@ -317,9 +317,11 @@ export default function Rooms({ username }: { username: string | null }) {
           <ul>
             {visibleRooms.map((room) => {
               const latest = room.latestMessage;
+              // The chat you have open counts as read (the server hears so a moment later).
+              const unread = room.unread > 0 && room.id !== roomId;
               return (
                 <li key={room.id}>
-                  <NavLink className="inbox-row" to={'/chats/' + room.id} end>
+                  <NavLink className="inbox-row" to={'/chats/' + room.id} end data-unread={unread}>
                     <ChatAvatar room={room} />
                     <span className="inbox-row-body">
                       <strong>{roomTitle(room)}</strong>
@@ -329,6 +331,7 @@ export default function Rooms({ username }: { username: string | null }) {
                           : 'No messages yet'}
                       </span>
                     </span>
+                    {unread && <span className="unread-dot" aria-label="Unread" />}
                   </NavLink>
                 </li>
               );

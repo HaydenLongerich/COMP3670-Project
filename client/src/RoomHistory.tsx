@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { socket } from './socket';
 import type { ChatMessage } from '@group22/shared';
 
@@ -83,19 +84,28 @@ export default function RoomHistory({
       }
     }
 
+    // Looking at the chat reads it: tell the server, so its unread dot clears on every tab.
+    // A message that lands while the tab is hidden waits until you come back to it.
+    function markRead() {
+      if (document.visibilityState === 'visible') socket.emit('chat:read', roomId);
+    }
+
     function onMessage(message: ChatMessage) {
       if (message.roomId === roomId) {
         setMessages((current) => mergeMessages(current, [message]));
+        markRead();
       }
     }
 
     socket.on('chat:message', onMessage);
     socket.on('connect', loadHistory);
-    void loadHistory();
+    document.addEventListener('visibilitychange', markRead);
+    void loadHistory().then(markRead);
     return () => {
       pending?.abort();
       socket.off('chat:message', onMessage);
       socket.off('connect', loadHistory);
+      document.removeEventListener('visibilitychange', markRead);
     };
   }, [roomId, refresh]);
 
@@ -137,7 +147,7 @@ export default function RoomHistory({
                       {messageTime.format(new Date(message.sentAt))}
                     </time>
                   </div>
-                  <p className="chat-bubble">{message.body}</p>
+                  <MessageBody body={message.body} mine={mine} />
                 </li>
               );
             })}
@@ -166,5 +176,24 @@ export default function RoomHistory({
         )}
       </form>
     </section>
+  );
+}
+
+// "Start a game" in a chat posts this message; older ones said more after the code, so only the
+// start has to match. Anyone can press Join on it instead of typing the code.
+const ROOM_INVITE = /^I opened a game room\. Join with code ([A-Z0-9]{4})\b/;
+
+function MessageBody({ body, mine }: { body: string; mine: boolean }) {
+  const code = ROOM_INVITE.exec(body)?.[1];
+  if (!code) return <p className="chat-bubble">{body}</p>;
+  return (
+    <div className="chat-bubble chat-room-invite">
+      <span>
+        {mine ? 'You opened' : 'Opened'} game room <strong>{code}</strong>
+      </span>
+      <Link to={`/play/${code}`} className="pill dark">
+        {mine ? 'Open room' : 'Join'}
+      </Link>
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { config } from '../config';
 import {
+  CHAT_READS,
   GAMES_SEED,
   MATCH_VIEWS,
   MATCHES_INDEX,
@@ -58,6 +59,7 @@ function migrate(conn: DatabaseSync): void {
   // One step per version, for databases made by older code.
   if (current < 2) migrateToV2(conn);
   if (current < 3) migrateToV3(conn);
+  if (current < 4) migrateToV4(conn);
   // Games added since (like SOS) need their row in older databases too. INSERT OR IGNORE,
   // so this is a no-op once they are there.
   conn.exec(GAMES_SEED);
@@ -130,6 +132,26 @@ function migrateToV3(conn: DatabaseSync): void {
     conn.exec('PRAGMA foreign_keys = ON;');
   }
   console.log(`[db] upgraded ${config.dbPath} to schema v3`);
+}
+
+/** Version 4: add chat_reads. Everything sent before counts as read, so no flood of old dots. */
+function migrateToV4(conn: DatabaseSync): void {
+  conn.exec('BEGIN');
+  try {
+    conn.exec(`
+      ${CHAT_READS}
+      INSERT INTO chat_reads (room_id, user_id, last_read_id)
+        SELECT rm.room_id, rm.user_id,
+               (SELECT COALESCE(MAX(message_id), 0) FROM messages WHERE room_id = rm.room_id)
+        FROM room_members rm;
+      PRAGMA user_version = 4;
+    `);
+    conn.exec('COMMIT');
+  } catch (error) {
+    conn.exec('ROLLBACK');
+    throw error;
+  }
+  console.log(`[db] upgraded ${config.dbPath} to schema v4`);
 }
 
 export const db = open(config.dbPath);

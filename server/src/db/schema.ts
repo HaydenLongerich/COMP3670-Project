@@ -16,8 +16,9 @@
 //      no winner); v_win_record counts draws
 
 //   3  group chat admins and non-reusable room IDs
+//   4  chat_reads: the last message each member has read, for unread dots
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 const NOW = `(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`;
 
@@ -137,6 +138,17 @@ WHEN (SELECT COUNT(*) FROM room_members WHERE room_id = NEW.room_id) >=
 BEGIN
     SELECT RAISE(ABORT, 'room is full');
 END;
+`;
+
+/** The newest message each member has read in each chat (unread = newer ones from others). */
+export const CHAT_READS = /* sql */ `
+CREATE TABLE chat_reads (
+    room_id        INTEGER NOT NULL,
+    user_id        INTEGER NOT NULL,
+    last_read_id   INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (room_id, user_id),
+    FOREIGN KEY (room_id, user_id) REFERENCES room_members(room_id, user_id) ON DELETE CASCADE
+) WITHOUT ROWID;
 `;
 
 export const schema = /* sql */ `
@@ -317,6 +329,7 @@ CREATE TABLE messages (
     CHECK (message_type = 'text' OR sender_id IS NULL)
 );
 CREATE INDEX idx_messages_room_time ON messages (room_id, sent_at DESC);
+${CHAT_READS}
 
 -- -------------------------------------------------------------------
 -- Views: derived data, calculated instead of stored

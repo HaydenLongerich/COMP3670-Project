@@ -65,6 +65,8 @@ export const api = {
   mine: () => call('table:mine', () => socket.emitWithAck('table:mine')),
   invite: (userId: UserId) =>
     call('table:invite', () => socket.emitWithAck('table:invite', userId)),
+  inviteChat: (roomId: string) =>
+    call('table:inviteChat', () => socket.emitWithAck('table:inviteChat', roomId)),
 };
 
 /** Show a refused request as a toast, e.g. "403 · Not your turn." */

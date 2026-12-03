@@ -579,6 +579,25 @@ test('invites: friends only, online only, a free seat; no table yet opens one', 
   );
 });
 
+test('a chat invite reaches every other member and lets non-friends sit and see the room', () => {
+  const { tables, inbox } = withFriends(); // nobody is friends
+  tables.watchLobby(drew);
+  const view = tables.inviteAll(ayush, [ayush.id, mimi.id, drew.id]); // no table yet: one opens
+  assert.equal(view.friendsOnly, true);
+  assert.deepEqual(
+    inbox.invites.map((i) => i.to),
+    [mimi.id, drew.id],
+  );
+  assert.ok(sawTable(inbox, drew, view.code), 'an invited stranger sees it in the lobby');
+  assert.equal(tables.join(drew, view.code).you, 1);
+  rejects(() => tables.join(mimi, view.code), 409); // still two seats
+
+  // Inviting again uses the same table and skips whoever already sits there.
+  tables.inviteAll(ayush, [ayush.id, mimi.id, drew.id]);
+  assert.equal(inbox.invites.at(-1)?.to, mimi.id);
+  assert.equal(inbox.invites.at(-1)?.invite.code, view.code);
+});
+
 test("presence says whether a friend's table has a free seat", () => {
   const { tables } = withFriends([ayush, mimi]);
   const { code } = tables.host(ayush);

@@ -255,8 +255,16 @@ h1 span,
   background: var(--pop-lilac);
 }
 
-.table-reminder .reminder-leave {
+/* Leave room: a button like Back to room, in mustard so the two read as different actions. */
+.table-reminder .pill.reminder-leave {
+  background: var(--mustard);
   color: var(--pop-ink);
+  font-weight: 700;
+}
+
+.table-reminder .pill.reminder-leave:hover:not(:disabled) {
+  color: var(--pop-ink);
+  text-decoration: none;
 }
 
 /* No soft blurred glows anywhere: this look is flat. */

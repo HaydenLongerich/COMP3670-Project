@@ -4,6 +4,8 @@ import type { PublicUser } from '@group22/shared';
 import { useFriends } from '../friends/useFriends';
 import TableReminder from './TableReminder';
 import ThemeToggle from './ThemeToggle';
+import { useUnreadChats } from '../useUnreadChats';
+import { initials } from '../initials';
 
 /** Who is logged in (from the session cookie). Checked again whenever sign-in changes. */
 function useMe(signedIn: boolean): PublicUser | null {
@@ -93,6 +95,7 @@ function NotificationsBell() {
 // plain links; notifications and your profile on the right.
 export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
   const me = useMe(signedIn);
+  const unreadChats = useUnreadChats();
 
   return (
     <>
@@ -104,7 +107,12 @@ export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
           </Link>
           <nav aria-label="Main">
             <NavLink to="/play">Play</NavLink>
-            <NavLink to="/chats">Chat</NavLink>
+            <NavLink to="/chats">
+              Chat
+              {signedIn && unreadChats > 0 && (
+                <span className="unread-dot" aria-label={`${unreadChats} unread`} />
+              )}
+            </NavLink>
             <NavLink to="/friends">Friends</NavLink>
             <NavLink to="/connection">Connection</NavLink>
           </nav>
@@ -115,7 +123,7 @@ export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
           {signedIn && <NotificationsBell />}
           {me ? (
             <NavLink to="/profile" className="me" aria-label="Your profile">
-              <span className="avatar">{me.username[0].toUpperCase()}</span>
+              <span className="avatar">{initials(me.username)}</span>
               <span className="me-name">{me.username}</span>
             </NavLink>
           ) : (

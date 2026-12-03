@@ -35,6 +35,8 @@ export interface ClientToServerEvents {
   'room:leave': (roomId: RoomId) => void;
 
   'chat:send': (payload: { roomId: RoomId; body: string }, ack: Ack<ChatMessage>) => void;
+  /** You have seen everything in this chat so far (clears its unread dot on all your tabs). */
+  'chat:read': (roomId: RoomId) => void;
 
   'game:invite': (payload: { roomId: RoomId; gameType: GameType }, ack: Ack<GameInvite>) => void;
   'game:accept': (inviteId: string, ack: Ack) => void;
@@ -63,6 +65,8 @@ export interface ClientToServerEvents {
   'table:privacy': (friendsOnly: boolean, ack: TableAck) => void;
   /** Invite a friend to your table. Not at a table yet? One is opened for you first. */
   'table:invite': (userId: UserId, ack: TableAck<TableView>) => void;
+  /** Invite everyone in one of your chats to your table (friends or not). Opens one if needed. */
+  'table:inviteChat': (roomId: RoomId, ack: TableAck<TableView>) => void;
   /** The table you're sitting at (code, game, free seat), or null. Lets every page remind you. */
   'table:mine': (ack: TableAck<FriendPresence['table']>) => void;
   /** Your connection's 4-tuple and the server's LAN addresses. */

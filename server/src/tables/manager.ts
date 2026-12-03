@@ -133,6 +133,8 @@ interface Table {
   cleanupTimer: unknown;
   /** Only friends of the seated player can join (and see it in the lobby). */
   friendsOnly: boolean;
+  /** Invited from a chat: these players may sit even when the room is friends only. */
+  invited: Set<UserId>;
 }
 
 export class TableManager {
@@ -250,6 +252,7 @@ export class TableManager {
       gamesStarted: 0,
       cleanupTimer: null,
       friendsOnly: this.friends !== undefined,
+      invited: new Set(),
     };
     this.tables.set(table.code, table);
     this.sit(table, 0, user);
@@ -491,6 +494,26 @@ export class TableManager {
     // Pushed to the friend's open tabs straight away (no request from them needed).
     this.out.invite(rawId, { from: user, code: found.table.code });
     return this.viewFor(found.table, found.player.seat);
+  }
+
+  /**
+   * Invite everyone in a chat to your table (the caller checks they are all in that chat).
+   * Friends or not, they may take the free seat. Not at a table yet? One is opened first.
+   */
+  inviteAll(user: PublicUser, userIds: UserId[]): TableView {
+    let found = this.find(user.id);
+    if (!found) {
+      this.host(user);
+      found = this.find(user.id)!;
+    }
+    const { table } = found;
+    for (const userId of userIds) {
+      if (userId === user.id || table.players.some((p) => p?.user.id === userId)) continue;
+      table.invited.add(userId);
+      this.out.invite(userId, { from: user, code: table.code });
+      this.publishLobbyTo(userId);
+    }
+    return this.viewFor(table, found.player.seat);
   }
 
   /** Code of the table a user sits at (for tests and the lobby). */
@@ -751,6 +774,7 @@ export class TableManager {
   /** May this player take the free seat? Open tables: anyone. Friends-only: friends. */
   private mayJoin(table: Table, userId: UserId): boolean {
     if (!table.friendsOnly || !this.friends) return true;
+    if (table.invited.has(userId)) return true;
     return table.players.every((p) => !p || this.friends!.areFriends(userId, p.user.id));
   }
 
@@ -758,6 +782,7 @@ export class TableManager {
   private mayList(table: Table, userId: UserId): boolean {
     if (table.players.some((p) => p?.user.id === userId)) return true;
     if (!table.friendsOnly || !this.friends) return true;
+    if (table.invited.has(userId)) return true;
     return table.players.some((p) => p && this.friends!.areFriends(userId, p.user.id));
   }
 

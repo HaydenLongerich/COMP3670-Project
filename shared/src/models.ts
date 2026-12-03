@@ -23,6 +23,8 @@ export interface ChatRoomSummary {
   name: string | null;
   peer: PublicUser | null;
   latestMessage: ChatMessage | null;
+  /** Messages from others newer than the last one you read here. */
+  unread: number;
 }
 
 export type GroupRole = 'owner' | 'admin' | 'member';

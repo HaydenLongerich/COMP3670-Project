@@ -5,8 +5,9 @@
 // read from that socket gets a reply. Here every reply carries an HTTP-style status code.
 import type { AppSocket, IO } from '../socket';
 import { reply } from '../replies';
-import { TableManager, type TableOptions } from './manager';
+import { TableError, TableManager, type TableOptions } from './manager';
 import { connectionInfo } from './network';
+import { isRoomMember, listRoomMemberIds } from '../db/chat';
 
 /**
  * The one TableManager for this server. Everything goes to `user:<id>` rooms, so every tab a
@@ -75,6 +76,16 @@ export function registerTableHandlers(socket: AppSocket, tables: TableManager): 
   socket.on('table:mine', (ack) => handle('table:mine', ack, () => tables.presence(user.id).table));
   socket.on('table:invite', (userId, ack) =>
     handle('table:invite', ack, () => tables.invite(user, userId)),
+  );
+
+  socket.on('table:inviteChat', (rawRoomId, ack) =>
+    handle('table:inviteChat', ack, () => {
+      const roomId = typeof rawRoomId === 'string' ? Number(rawRoomId).toString() : '';
+      if (!roomId || !isRoomMember(roomId, user.id)) {
+        throw new TableError(403, 'You are not in that chat.');
+      }
+      return tables.inviteAll(user, listRoomMemberIds(roomId));
+    }),
   );
 
   socket.on('net:info', (ack) => {

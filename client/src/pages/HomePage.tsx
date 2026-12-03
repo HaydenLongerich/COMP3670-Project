@@ -8,6 +8,7 @@ import { useFriends } from '../friends/useFriends';
 import { api, toastError } from '../play/api';
 import { Toasts } from '../play/toasts';
 import { useProfileStats } from './useProfileStats';
+import { initials } from '../initials';
 
 // Home, without boxes: everything sits straight on the page, split by space and thin lines.
 //   1. The sunset sky: a greeting, the five games as round buttons (tap one to open a table),
@@ -205,7 +206,7 @@ function FriendsRow({ friends }: { friends: Friend[] }) {
           <div key={f.user.id} className={`friend-chip${f.online ? '' : ' away'}`}>
             <Link to="/friends" className="chip-main">
               <span className="ring">
-                {f.user.username[0].toUpperCase()}
+                {initials(f.user.username)}
                 {f.online && <span className="online" aria-label="online" />}
               </span>
               {f.user.username}

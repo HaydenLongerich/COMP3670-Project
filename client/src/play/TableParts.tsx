@@ -31,6 +31,7 @@ import { api, toastError } from './api';
 import { onThisComputer, useConnectionInfo } from './connection';
 import { toast } from './toasts';
 import { isPlayable } from './boards';
+import { initials } from '../initials';
 
 export const other = (seat: Seat): Seat => (seat === 0 ? 1 : 0);
 
@@ -87,7 +88,7 @@ export function Scoreboard({ table }: { table: TableView }) {
         const player = table.players[seat];
         return (
           <div key={seat} className={`seat-card seat${seat} ${player ? '' : 'empty'}`}>
-            <div className="avatar">{player ? player.user.username[0]?.toUpperCase() : '?'}</div>
+            <div className="avatar">{player ? initials(player.user.username) : '?'}</div>
             <h2>
               {player ? player.user.username : 'Empty seat'}
               {seat === table.you && <span className="you"> (you)</span>}

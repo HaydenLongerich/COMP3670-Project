@@ -14,6 +14,7 @@ import { Toasts, toast } from '../play/toasts';
 import { friendsApi, useFriends } from './useFriends';
 import '../play/play.css';
 import './friends.css';
+import { initials } from '../initials';
 
 /** What a friend is doing right now, in a few words. */
 function activity(friend: Friend): string {
@@ -105,7 +106,7 @@ export default function FriendsPage() {
   const bubble = (friend: Friend) => (
     <li key={friend.user.id} className="bubble">
       <span className="ring">
-        {friend.user.username[0].toUpperCase()}
+        {initials(friend.user.username)}
         <span className="online" aria-label="online" />
       </span>
       <span className="bubble-name">{friend.user.username}</span>
@@ -229,7 +230,7 @@ export default function FriendsPage() {
               <ul className="offline-list">
                 {offline.map((friend) => (
                   <li key={friend.user.id}>
-                    <span className="ring small">{friend.user.username[0].toUpperCase()}</span>
+                    <span className="ring small">{initials(friend.user.username)}</span>
                     <span className="grow">{friend.user.username}</span>
                     <button
                       type="button"

@@ -6,6 +6,7 @@ import { CheckIcon, CrossIcon } from '../../components/GameIcon';
 // Hayden's styles from the Trivia Royale mockup page, so the live board looks the same.
 import '../../games/TriviaRoyale.css';
 import './trivia.css';
+import { initials } from '../../initials';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 const POINTS = TABLE_GAMES.trivia.points;
@@ -45,7 +46,7 @@ function PlayerCard(props: { seat: Seat; label: string; score: number; note: [st
   const [note, tone] = props.note;
   return (
     <div className={`player-card ${props.seat === 0 ? 'player-one' : 'player-two'}`}>
-      <div className="avatar">{props.label.charAt(0).toUpperCase()}</div>
+      <div className="avatar">{initials(props.label)}</div>
       <h2 className="name" title={props.label}>
         {props.label}
       </h2>

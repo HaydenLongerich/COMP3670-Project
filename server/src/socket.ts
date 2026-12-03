@@ -8,7 +8,7 @@ import {
   type SocketData,
 } from '@group22/shared';
 import { config } from './config';
-import { getSessionUser, isRoomMember, listRoomMemberIds, saveMessage } from './db';
+import { getSessionUser, isRoomMember, listRoomMemberIds, markRead, saveMessage } from './db';
 import { registerTableHandlers } from './tables/handlers';
 import { createTablesAndFriends, registerFriendsHandlers } from './friends/handlers';
 
@@ -24,7 +24,6 @@ export type AppSocket = Socket<
 const sessionRoom = (sessionId: string) => `session:${sessionId}`;
 /** Socket.IO room every socket of one user joins (all their tabs/devices). Useful for invites. */
 export const userRoom = (userId: string) => `user:${userId}`;
-
 
 /** Read one cookie from a raw Cookie header ("a=1; sessionID=abc"). */
 function readCookie(header: string | undefined, name: string): string | undefined {
@@ -97,7 +96,6 @@ export function createSocketServer(httpServer: HttpServer): IO {
     });
 
     socket.on('room:join', async (roomId, ack) => {
-
       if (typeof ack !== 'function') return;
 
       if (typeof roomId !== 'string' || !isRoomMember(roomId, user.id)) {
@@ -109,9 +107,17 @@ export function createSocketServer(httpServer: HttpServer): IO {
       ack({ ok: true, data: undefined });
     });
 
-
     socket.on('disconnect', (reason) => {
       console.log(`[socket] ${user.username} disconnected (${socket.id}, ${reason})`);
+    });
+
+    socket.on('chat:read', (rawRoomId) => {
+      if (typeof rawRoomId !== 'string') return;
+      const roomId = Number(rawRoomId).toString();
+      if (!isRoomMember(roomId, user.id)) return;
+      markRead(roomId, user.id);
+      // Every tab of yours reloads its chat list, so the dots clear everywhere.
+      io.to(userRoom(user.id)).emit('chat:rooms-changed');
     });
 
     socket.on('chat:send', (payload, ack) => {
@@ -139,8 +145,6 @@ export function createSocketServer(httpServer: HttpServer): IO {
       io.to(listRoomMemberIds(roomId).map(userRoom)).emit('chat:message', message);
       ack({ ok: true, data: message });
     });
-
-
   });
 
   return io;
