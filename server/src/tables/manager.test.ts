@@ -690,3 +690,42 @@ test('if saving fails, the game still ends normally for the players', (t) => {
   assert.equal(inbox.last(mimi).players[0]?.points, 3);
   assert.equal(inbox.last(mimi).status, 'choosing');
 });
+
+test('battleship setup travels with the proposal and starts the game with it', () => {
+  const clock = new FakeClock();
+  const inbox = new Inbox();
+  const tables = new TableManager(inbox, { clock, random: () => 0.1, engines: engineFor });
+  tables.connected(ayush);
+  tables.connected(mimi);
+  const { code } = tables.host(ayush);
+  tables.join(mimi, code);
+
+  rejects(
+    () =>
+      tables.propose(ayush, {
+        kind: 'play',
+        game: 'battleship',
+        options: { size: 'huge' },
+      } as never),
+    400,
+  );
+  const options = { size: 'large', smallShips: true } as const;
+  tables.propose(ayush, { kind: 'play', game: 'battleship', options });
+  assert.deepEqual(inbox.last(mimi).proposal?.proposal, {
+    kind: 'play',
+    game: 'battleship',
+    options,
+  });
+  tables.respond(mimi, true);
+  const game = inbox.last(mimi).game;
+  if (game?.game !== 'battleship') throw new Error('no battleship game');
+  assert.deepEqual(game.view.options, options);
+
+  // Without options, a game gets the defaults.
+  tables.forfeit(ayush);
+  tables.propose(mimi, { kind: 'play', game: 'battleship' });
+  tables.respond(ayush, true);
+  const again = inbox.last(ayush).game;
+  if (again?.game !== 'battleship') throw new Error('no battleship game');
+  assert.deepEqual(again.view.options, { size: 'medium', smallShips: false });
+});

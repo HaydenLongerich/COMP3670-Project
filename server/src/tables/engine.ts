@@ -30,7 +30,13 @@ export const badMove = (error: string): MoveError => ({ status: 400, error });
  * stored in the registry as a GameEngine<unknown, ...>.
  */
 export interface GameEngine<S, M, V> {
-  create(ctx: EngineContext): S;
+  /** `options` = the setup from the proposal, already checked by parseOptions. */
+  create(ctx: EngineContext, options?: unknown): S;
+  /**
+   * Games with setup choices (Battleship's board size): check untrusted options from a
+   * proposal. Return null if they are malformed; a missing value means the defaults.
+   */
+  parseOptions?(raw: unknown): unknown;
   /** Check an untrusted move from the network. Return null if it is malformed. */
   parseMove(raw: unknown): M | null;
   /** Apply a move, or say why it was refused. */

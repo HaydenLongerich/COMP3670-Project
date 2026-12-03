@@ -12,7 +12,7 @@
 // Series rules come from Adam's game design doc: Tic Tac Toe 1 pt, Hangman 2, Connect 4 3,
 // Battleship 3, Trivia Royale 5. Both players must agree to start a game, replay one,
 // or end the series. Each game adds its own view + move types to the two maps below.
-import type { BattleshipMove, BattleshipView } from './games/battleship';
+import type { BattleshipMove, BattleshipOptions, BattleshipView } from './games/battleship';
 import type { Connect4Move, Connect4View } from './games/connect4';
 import type { HangmanMove, HangmanView } from './games/hangman';
 import type { TicTacToeMove, TicTacToeView } from './games/tictactoe';
@@ -77,9 +77,17 @@ export interface TablePlayer {
   points: number;
 }
 
+/** Setup choices a game can be proposed with. Only Battleship has any so far. */
+export interface GameOptionsMap {
+  battleship: BattleshipOptions;
+}
+
+export type GameOptions = GameOptionsMap[keyof GameOptionsMap];
+
 /** Something one player asks and the other has to accept. */
 export type Proposal =
-  | { kind: 'play'; game: TableGame } // start a game (or replay the last one)
+  // Start a game (or replay the last one). `options` = that game's setup, if it has one.
+  | { kind: 'play'; game: TableGame; options?: GameOptions }
   | { kind: 'end' } // End Series
   | { kind: 'restart' }; // new series after one ended
 

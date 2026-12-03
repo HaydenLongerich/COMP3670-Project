@@ -1,6 +1,36 @@
 /* Live Battleship extras on top of Hayden's mockup styles (games/Battleship.css). */
 
 .play .battleship.live {
+  /* --squares (squares per side) is set on the element from the chosen board size. Bigger
+     boards get smaller squares so both seas still fit side by side. */
+  --cell: 32px;
+  --gap: 3px;
+  --frame: 12px;
+
+  &.size-small {
+    --cell: 36px;
+  }
+
+  &.size-large {
+    --cell: 28px;
+  }
+
+  .setup-line {
+    color: #816175;
+    font-size: 13px;
+    margin: 0 0 6px;
+  }
+
+  .board {
+    grid-template-columns: repeat(var(--squares, 10), var(--cell));
+    gap: var(--gap);
+  }
+
+  .board .cell {
+    width: var(--cell);
+    height: var(--cell);
+  }
+
   #status {
     margin-bottom: 8px;
   }
@@ -64,17 +94,17 @@
   .sea .cols {
     grid-column: 2;
     display: grid;
-    grid-template-columns: repeat(10, 32px);
-    gap: 3px;
-    padding: 0 12px;
+    grid-template-columns: repeat(var(--squares, 10), var(--cell));
+    gap: var(--gap);
+    padding: 0 var(--frame);
   }
 
   .sea .rows {
     grid-row: 2;
     display: grid;
-    grid-template-rows: repeat(10, 32px);
-    gap: 3px;
-    padding: 12px 0;
+    grid-template-rows: repeat(var(--squares, 10), var(--cell));
+    gap: var(--gap);
+    padding: var(--frame) 0;
   }
 
   .sea .cols span,
@@ -108,6 +138,30 @@
     pointer-events: none;
   }
 
+  /* The one-square gap around a ship that no other ship may use (while placing, and around
+     sunk ships, where those squares are known to be empty). */
+  .cell.zone,
+  .cell.zone-preview {
+    background: repeating-linear-gradient(45deg, #fdf1e2, #fdf1e2 4px, #f6dcbd 4px, #f6dcbd 8px);
+    border: 1px dashed #e7a35e;
+  }
+
+  .cell.zone-preview {
+    background: repeating-linear-gradient(45deg, #eaf6ec, #eaf6ec 4px, #cfe9d3 4px, #cfe9d3 8px);
+    border-color: #7fb487;
+  }
+
+  .cell.zone-preview.bad {
+    background: repeating-linear-gradient(45deg, #fbeaea, #fbeaea 4px, #f3cfcf 4px, #f3cfcf 8px);
+    border-color: #fa8183;
+  }
+
+  /* A miss that landed in a gap keeps its miss look. */
+  .cell.zone.miss {
+    background: radial-gradient(circle, #94c8e2, #d2e6f0 75%);
+    border-style: solid;
+  }
+
   /* Where the ship you're placing would go: green if it fits, red if not. */
   .cell.preview {
     background: var(--surface-soft, #d2f0d6);
@@ -117,6 +171,11 @@
   .cell.preview.bad {
     background: var(--surface-soft, #f1d4d4);
     border-color: #fa8183;
+  }
+
+  .legend-zone {
+    background: repeating-linear-gradient(45deg, #fdf1e2, #fdf1e2 3px, #f0c999 3px, #f0c999 6px);
+    border: 1px dashed #e7a35e;
   }
 
   .cell.sunk {
@@ -137,19 +196,19 @@
   }
 }
 
-/* Hayden's mockup shrinks the squares to 26px on very small screens; keep the labels lined up. */
+/* Hayden's mockup shrinks the squares on very small screens; keep the labels lined up. */
 @media (max-width: 420px) {
   .play .battleship.live {
-    .sea .cols {
-      grid-template-columns: repeat(10, 26px);
-      gap: 2px;
-      padding: 0 8px;
+    --cell: 26px;
+    --gap: 2px;
+    --frame: 8px;
+
+    &.size-small {
+      --cell: 30px;
     }
 
-    .sea .rows {
-      grid-template-rows: repeat(10, 26px);
-      gap: 2px;
-      padding: 8px 0;
+    &.size-large {
+      --cell: 22px;
     }
   }
 }

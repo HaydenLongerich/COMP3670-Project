@@ -144,7 +144,9 @@ function TableScreen({ code }: { code: string }) {
         <GamePicker
           table={view}
           busy={busy}
-          onPropose={(game) => void run(() => api.propose({ kind: 'play', game }))}
+          onPropose={(game, options) =>
+            void run(() => api.propose({ kind: 'play', game, options }))
+          }
         />
       )}
 

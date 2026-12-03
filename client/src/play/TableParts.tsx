@@ -3,9 +3,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import {
+  BATTLESHIP_SIZES,
+  BATTLESHIP_SIZE_RULES,
+  DEFAULT_BATTLESHIP_OPTIONS,
   TABLE_GAMES,
   TABLE_GAME_ORDER,
+  describeBattleshipOptions,
+  type BattleshipOptions,
   type Friend,
+  type GameOptions,
   type Proposal,
   type Seat,
   type SeriesResult,
@@ -37,7 +43,11 @@ const pts = (n: number) => `+${n} ${n === 1 ? 'point' : 'points'}`;
 export function describeProposal(proposal: Proposal): string {
   if (proposal.kind === 'play') {
     const info = TABLE_GAMES[proposal.game];
-    return `play ${info.name} (${pts(info.points)})`;
+    const setup =
+      proposal.game === 'battleship' && proposal.options
+        ? `, ${describeBattleshipOptions(proposal.options)}`
+        : '';
+    return `play ${info.name} (${pts(info.points)}${setup})`;
   }
   return proposal.kind === 'end' ? 'end the series' : 'start a new series';
 }
@@ -281,10 +291,12 @@ export function GamePicker({
 }: {
   table: TableView;
   busy: boolean;
-  onPropose: (game: TableGame) => void;
+  onPropose: (game: TableGame, options?: GameOptions) => void;
 }) {
   const lastGame = table.history.at(-1)?.game;
   const waitingOnMe = !!table.proposal;
+  // Battleship's setup, kept here so "Play again" reuses it.
+  const [battleship, setBattleship] = useState<BattleshipOptions>(DEFAULT_BATTLESHIP_OPTIONS);
   return (
     <div className="picker">
       <h2>{table.history.length === 0 ? 'Pick the first game' : 'Pick the next game'}</h2>
@@ -297,11 +309,14 @@ export function GamePicker({
               <h3>{info.name}</h3>
               <p className="reward">{pts(info.points)}</p>
               <p className="muted">{info.blurb}</p>
+              {game === 'battleship' && ready && (
+                <BattleshipSetup options={battleship} onChange={setBattleship} />
+              )}
               <button
                 type="button"
                 className="gold"
                 disabled={!ready || busy || waitingOnMe}
-                onClick={() => onPropose(game)}
+                onClick={() => onPropose(game, game === 'battleship' ? battleship : undefined)}
               >
                 {!ready ? 'Coming soon' : lastGame === game ? 'Play again' : 'Propose'}
               </button>
@@ -310,6 +325,48 @@ export function GamePicker({
         })}
       </div>
       <p className="muted small">The other player has to accept before a game starts.</p>
+    </div>
+  );
+}
+
+/** Battleship's setup on its picker card: board size and the one-square ships. */
+function BattleshipSetup({
+  options,
+  onChange,
+}: {
+  options: BattleshipOptions;
+  onChange: (options: BattleshipOptions) => void;
+}) {
+  return (
+    <div className="game-setup">
+      <div className="setup-sizes" role="radiogroup" aria-label="Board size">
+        {BATTLESHIP_SIZES.map((size) => {
+          const rules = BATTLESHIP_SIZE_RULES[size];
+          return (
+            <button
+              key={size}
+              type="button"
+              role="radio"
+              aria-checked={options.size === size}
+              className={options.size === size ? 'chosen' : ''}
+              title={`${rules.squares}x${rules.squares}, ${rules.fleet.length} ships`}
+              onClick={() => onChange({ ...options, size })}
+            >
+              {rules.label}
+            </button>
+          );
+        })}
+      </div>
+      <label className="setup-toggle">
+        <input
+          type="checkbox"
+          checked={options.smallShips}
+          onChange={(event) => onChange({ ...options, smallShips: event.target.checked })}
+        />
+        <span title="One-square boats: longer games">
+          Small ships (+{BATTLESHIP_SIZE_RULES[options.size].smallShips})
+        </span>
+      </label>
     </div>
   );
 }
