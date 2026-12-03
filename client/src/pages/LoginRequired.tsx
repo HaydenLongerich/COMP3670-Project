@@ -1,18 +1,13 @@
-import { Link, useLocation } from 'react-router';
+import { useContext } from 'react';
+import { LoginPanelContext } from '../login';
 
-// Shown instead of Play, Chat and Friends while logged out. Logging in happens on the
-// Profile page; it remembers this page (`from`) and comes back here afterwards.
+// Shown instead of Play, Chat and Friends while logged out. The login form is right here, so
+// you stay on the page you wanted: once you log in, it simply appears.
 export default function LoginRequired() {
-  const { pathname } = useLocation();
+  const loginPanel = useContext(LoginPanelContext);
   return (
     <div className="page narrow">
-      <div className="panel home-cta">
-        <h2>Log in to continue</h2>
-        <p className="muted">Play, Chat and Friends need an account.</p>
-        <Link to="/profile" state={{ from: pathname }} className="pill dark">
-          Log in or create an account
-        </Link>
-      </div>
+      <div className="panel login-panel">{loginPanel}</div>
     </div>
   );
 }

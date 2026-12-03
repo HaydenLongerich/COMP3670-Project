@@ -1,0 +1,211 @@
+/* Login / create account form (login.tsx). Lives in its own file so it doesn't collide with
+   index.css. `.login-panel .auth` beats the older `.login-panel input/button` rules. */
+
+.login-panel .auth {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.login-panel .auth .auth-head h2 {
+  margin: 0 0 4px;
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+}
+
+.login-panel .auth .auth-head p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Log in | Create account switch */
+
+.login-panel .auth .auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.login-panel .auth .auth-tabs button {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  opacity: 0.6;
+  font-weight: 600;
+  font-size: 14px;
+  text-shadow: none;
+}
+
+.login-panel .auth .auth-tabs button.active {
+  background: var(--bg);
+  opacity: 1;
+  box-shadow:
+    0 1px 2px #5a3a5014,
+    inset 0 0 0 1px var(--line-strong);
+}
+
+/* Fields */
+
+.login-panel .auth .auth-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.login-panel .auth .auth-field input {
+  margin: 0;
+  width: 100%;
+  font-weight: 400;
+  font-size: 15px;
+}
+
+.login-panel .auth .auth-field small {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  font-weight: 500;
+  opacity: 0.55;
+}
+
+.login-panel .auth .auth-field small.over {
+  color: #c0392b;
+  opacity: 1;
+}
+
+.login-panel .auth .auth-password {
+  position: relative;
+}
+
+.login-panel .auth .auth-password input {
+  padding-right: 64px;
+}
+
+.login-panel .auth .auth-reveal {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.6;
+  text-shadow: none;
+}
+
+.login-panel .auth .auth-reveal:hover {
+  opacity: 1;
+  background: var(--bg-soft);
+}
+
+/* Messages shown in the page instead of alert() pop-ups */
+
+.login-panel .auth-msg {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.login-panel .auth-msg.bad {
+  color: #a3261b;
+  background: #fdecea;
+  box-shadow: inset 0 0 0 1px #f5c6c0;
+}
+
+.login-panel .auth-msg.info {
+  color: var(--ink);
+  background: var(--bg-soft);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.login-panel .auth .auth-submit {
+  margin: 4px 0 0;
+  width: 100%;
+  padding: 12px 20px;
+  font-size: 15px;
+}
+
+.login-panel .auth .auth-switch {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+}
+
+.login-panel .auth .auth-link {
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--peony-ink);
+  font: inherit;
+  font-weight: 600;
+  text-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Logged in: the Log out button, with any error beside it */
+
+.login-panel .auth-logout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.login-panel .auth-logout button.logout-btn {
+  margin: 0;
+}
+
+.login-panel .auth-logout .auth-msg {
+  padding: 6px 10px;
+}
+
+/* Dark theme */
+
+:root[data-theme='dark'] .login-panel .auth-msg.bad {
+  color: #ffb4ab;
+  background: #3a1d1b;
+  box-shadow: inset 0 0 0 1px #6b2d27;
+}
+
+/* Text-style buttons (tabs, Show, the switch link) don't get the pop theme's box on hover/press. */
+:where(.content) .login-panel .auth .auth-tabs button:hover:not(:disabled),
+:where(.content) .login-panel .auth .auth-tabs button:active:not(:disabled),
+:where(.content) .login-panel .auth .auth-reveal:hover:not(:disabled),
+:where(.content) .login-panel .auth .auth-reveal:active:not(:disabled),
+:where(.content) .login-panel .auth .auth-link:hover:not(:disabled),
+:where(.content) .login-panel .auth .auth-link:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+
+:where(.content) .login-panel .auth .auth-tabs button.active:hover:not(:disabled) {
+  box-shadow:
+    0 1px 2px #5a3a5014,
+    inset 0 0 0 1px var(--line-strong);
+}
+
+:where(.content) .login-panel .auth .auth-reveal:hover:not(:disabled) {
+  transform: translateY(-50%);
+}
