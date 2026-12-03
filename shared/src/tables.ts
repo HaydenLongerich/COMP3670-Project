@@ -14,7 +14,7 @@
 // or end the series. Each game adds its own view + move types to the two maps below.
 import type { BattleshipMove, BattleshipOptions, BattleshipView } from './games/battleship';
 import type { Connect4Move, Connect4View } from './games/connect4';
-import type { HangmanMove, HangmanView } from './games/hangman';
+import type { HangmanMove, HangmanOptions, HangmanView } from './games/hangman';
 import type { TicTacToeMove, TicTacToeView } from './games/tictactoe';
 import type { TriviaMove, TriviaView } from './games/trivia';
 import type { GameType, PublicUser } from './models';
@@ -43,7 +43,7 @@ export const TABLE_GAME_ORDER: readonly TableGame[] = [
 export const TABLE_GAMES: Record<TableGame, TableGameInfo> = {
   tictactoe: { name: 'Tic Tac Toe', points: 1, blurb: 'Get three in a row.' },
   connect4: { name: 'Connect 4', points: 3, blurb: 'Drop discs and connect four.' },
-  hangman: { name: 'Hangman', points: 2, blurb: 'Race to guess the same secret word.' },
+  hangman: { name: 'Hangman', points: 2, blurb: 'One picks a word, the other guesses it.' },
   battleship: { name: 'Battleship', points: 3, blurb: 'Hide your fleet and sink theirs.' },
   trivia: { name: 'Trivia Royale', points: 5, blurb: '10 questions, 15 seconds each.' },
 };
@@ -77,17 +77,26 @@ export interface TablePlayer {
   points: number;
 }
 
-/** Setup choices a game can be proposed with. Only Battleship has any so far. */
+/** Setup choices a game can be proposed with (Battleship's board, Hangman's rounds). */
 export interface GameOptionsMap {
   battleship: BattleshipOptions;
+  hangman: HangmanOptions;
 }
 
 export type GameOptions = GameOptionsMap[keyof GameOptionsMap];
 
+/** Start a game (or replay the last one). `options` = that game's setup, if it has one. */
+export type PlayProposal = {
+  [G in TableGame]: {
+    kind: 'play';
+    game: G;
+    options?: G extends keyof GameOptionsMap ? GameOptionsMap[G] : never;
+  };
+}[TableGame];
+
 /** Something one player asks and the other has to accept. */
 export type Proposal =
-  // Start a game (or replay the last one). `options` = that game's setup, if it has one.
-  | { kind: 'play'; game: TableGame; options?: GameOptions }
+  | PlayProposal
   | { kind: 'end' } // End Series
   | { kind: 'restart' }; // new series after one ended
 

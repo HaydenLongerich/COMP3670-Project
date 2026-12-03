@@ -5,8 +5,8 @@
 import {
   TABLE_GAMES,
   describeBattleshipOptions,
+  describeHangmanOptions,
   type FriendPresence,
-  type GameOptions,
   type CurrentGame,
   type Notice,
   type PendingProposal,
@@ -329,7 +329,7 @@ export class TableManager {
       if (engine.parseOptions) {
         const options = engine.parseOptions(isRecord(raw) ? raw.options : undefined);
         if (options === null) throw new TableError(400, 'Bad game settings.');
-        proposal.options = options as GameOptions;
+        (proposal as { options?: unknown }).options = options;
       }
     } else if (proposal.kind === 'end') {
       if (status === 'ended') throw new TableError(409, 'The series has already ended.');
@@ -338,7 +338,7 @@ export class TableManager {
     }
 
     if (table.proposal && table.proposal.by !== player.seat) {
-      this.tell(other, `${user.username} suggested ${describe(proposal)} instead.`, 'info');
+      this.tell(other, `${user.username} suggested ${describe(proposal, table)} instead.`, 'info');
     }
     table.proposal = { by: player.seat, proposal };
     this.broadcast(table);
@@ -357,7 +357,11 @@ export class TableManager {
     const proposer = table.players[pending.by];
     if (accept !== true) {
       if (proposer) {
-        this.tell(proposer, `${user.username} said no to ${describe(pending.proposal)}.`, 'bad');
+        this.tell(
+          proposer,
+          `${user.username} said no to ${describe(pending.proposal, table)}.`,
+          'bad',
+        );
       }
       this.broadcast(table);
       return;
@@ -535,7 +539,7 @@ export class TableManager {
     this.broadcast(table);
   }
 
-  private startGame(table: Table, game: TableGame, options?: GameOptions) {
+  private startGame(table: Table, game: TableGame, options?: unknown) {
     const engine = this.engines(game);
     if (!engine) throw new TableError(400, `${TABLE_GAMES[game].name} isn't ready yet.`);
     const [first, second] = table.players;
@@ -801,12 +805,17 @@ function parseProposal(raw: unknown): Proposal | null {
   return null;
 }
 
-function describe(proposal: Proposal): string {
+function describe(proposal: Proposal, table: Table): string {
   if (proposal.kind === 'play') {
     const name = TABLE_GAMES[proposal.game].name;
-    return proposal.game === 'battleship' && proposal.options
-      ? `${name} (${describeBattleshipOptions(proposal.options)})`
-      : name;
+    if (proposal.game === 'battleship' && proposal.options) {
+      return `${name} (${describeBattleshipOptions(proposal.options)})`;
+    }
+    if (proposal.game === 'hangman' && proposal.options) {
+      const who = (seat: Seat) => table.players[seat]?.user.username ?? `Player ${seat + 1}`;
+      return `${name} (${describeHangmanOptions(proposal.options, who)})`;
+    }
+    return name;
   }
   return proposal.kind === 'end' ? 'ending the series' : 'a new series';
 }

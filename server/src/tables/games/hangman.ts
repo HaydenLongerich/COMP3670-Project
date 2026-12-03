@@ -1,139 +1,182 @@
-// Hangman race: both players get the same secret word and guess at the same time.
-// - First to uncover the whole word wins.
-// - 6 wrong guesses and you're out; the other player can still win by finishing the word.
-// - Both out = draw.
-// The word never leaves the server until the game is over: each player only gets their
-// own letters, and just a count for the opponent (so watching the network can't help).
+// Hangman, one against one: the picker chooses a secret word (it must be in the dictionary) and
+// the other player guesses it a letter at a time. Shorter words allow more wrong guesses
+// (hangmanLives). A match is 1, 3 or 5 rounds; the picker alternates or is drawn at random each
+// round. Guess the word and the round is yours; run out of guesses and it goes to the picker.
+// The word never reaches the guesser until the round is over.
 import {
-  HANGMAN_LIVES,
+  hangmanLives,
+  hangmanWordProblem,
+  parseHangmanOptions,
+  DEFAULT_HANGMAN_OPTIONS,
   type HangmanMove,
+  type HangmanOptions,
+  type HangmanRoundResult,
   type HangmanStatus,
   type HangmanView,
   type Seat,
 } from '@group22/shared';
-import { conflict, isRecord, otherSeat, type GameEngine } from '../engine';
-
-/**
- * Football, Animals and Technology are Adam's word lists (GameDesign/Hangmen/script.js on his
- * game-design branch), CANADA is the sample from the Game Lounge mockup, and the Networking
- * words come from our lectures.
- */
-export const WORDS: { word: string; category: string }[] = [
-  { word: 'CANADA', category: 'Countries' },
-  { word: 'LIVERPOOL', category: 'Football' },
-  { word: 'ARSENAL', category: 'Football' },
-  { word: 'CHELSEA', category: 'Football' },
-  { word: 'STADIUM', category: 'Football' },
-  { word: 'STRIKER', category: 'Football' },
-  { word: 'DEFENDER', category: 'Football' },
-  { word: 'GOALKEEPER', category: 'Football' },
-  { word: 'MIDFIELDER', category: 'Football' },
-  { word: 'FOOTBALL', category: 'Football' },
-  { word: 'ELEPHANT', category: 'Animals' },
-  { word: 'PENGUIN', category: 'Animals' },
-  { word: 'DOLPHIN', category: 'Animals' },
-  { word: 'TIGER', category: 'Animals' },
-  { word: 'GIRAFFE', category: 'Animals' },
-  { word: 'MONKEY', category: 'Animals' },
-  { word: 'COMPUTER', category: 'Technology' },
-  { word: 'KEYBOARD', category: 'Technology' },
-  { word: 'MONITOR', category: 'Technology' },
-  { word: 'SOFTWARE', category: 'Technology' },
-  { word: 'INTERNET', category: 'Technology' },
-  { word: 'PROGRAM', category: 'Technology' },
-  { word: 'ROUTER', category: 'Networking' },
-  { word: 'SOCKET', category: 'Networking' },
-  { word: 'PACKET', category: 'Networking' },
-  { word: 'PROTOCOL', category: 'Networking' },
-  { word: 'ETHERNET', category: 'Networking' },
-  { word: 'FIREWALL', category: 'Networking' },
-  { word: 'BANDWIDTH', category: 'Networking' },
-  { word: 'HANDSHAKE', category: 'Networking' },
-  { word: 'WIRESHARK', category: 'Networking' },
-  { word: 'DATAGRAM', category: 'Networking' },
-];
-
-interface Guesser {
-  guessed: string[];
-  mistakes: number;
-}
+import {
+  badMove,
+  conflict,
+  isRecord,
+  otherSeat,
+  randomSeat,
+  type EngineContext,
+  type GameEngine,
+  type MoveError,
+} from '../engine';
+import { isWord } from './dictionary';
 
 export interface HangmanState {
-  word: string;
-  category: string;
-  players: [Guesser, Guesser];
+  options: HangmanOptions;
+  round: number;
+  score: [number, number];
+  picker: Seat;
+  /** null while the picker is still choosing. */
+  word: string | null;
+  guessed: string[];
+  mistakes: number;
+  last: HangmanRoundResult | null;
+  /** The round is over and its word is on show until both players press Next round. */
+  reveal: boolean;
+  ready: [boolean, boolean];
   winner: Seat | null;
 }
 
-const found = (state: HangmanState, guesser: Guesser) =>
-  [...state.word].filter((letter) => guesser.guessed.includes(letter)).length;
+const lives = (state: HangmanState) => (state.word ? hangmanLives(state.word.length) : 0);
 
-function statusOf(state: HangmanState, seat: Seat): HangmanStatus {
-  const guesser = state.players[seat];
-  if (found(state, guesser) === state.word.length) return 'solved';
-  return guesser.mistakes >= HANGMAN_LIVES ? 'out' : 'guessing';
+function statusOf(state: HangmanState): HangmanStatus {
+  if (!state.word) return 'guessing';
+  if ([...state.word].every((letter) => state.guessed.includes(letter))) return 'solved';
+  return state.mistakes >= lives(state) ? 'out' : 'guessing';
 }
 
-const bothOut = (state: HangmanState) =>
-  statusOf(state, 0) === 'out' && statusOf(state, 1) === 'out';
-const isOver = (state: HangmanState) => state.winner !== null || bothOut(state);
+/** Rounds needed to take the match: 1 of 1, 2 of 3, 3 of 5. */
+const toWin = (state: HangmanState) => Math.ceil(state.options.rounds / 2);
+
+function firstPicker(options: HangmanOptions, ctx: EngineContext): Seat {
+  return options.order === 'random' ? randomSeat(ctx.random) : options.first;
+}
+
+/** The round just ended: score it, then end the match or show the word until both are ready. */
+function endRound(state: HangmanState) {
+  const word = state.word as string;
+  const solved = statusOf(state) === 'solved';
+  const roundWinner = solved ? otherSeat(state.picker) : state.picker;
+  state.score[roundWinner] += 1;
+  state.last = { round: state.round, picker: state.picker, word, solved };
+  if (state.score[roundWinner] >= toWin(state) || state.round >= state.options.rounds) {
+    state.winner = roundWinner;
+    return;
+  }
+  state.reveal = true;
+  state.ready = [false, false];
+}
+
+function nextRound(state: HangmanState, ctx: EngineContext) {
+  state.reveal = false;
+  state.round += 1;
+  state.picker =
+    state.options.order === 'random' ? randomSeat(ctx.random) : otherSeat(state.picker);
+  state.word = null;
+  state.guessed = [];
+  state.mistakes = 0;
+}
+
+function pick(state: HangmanState, seat: Seat, raw: string): MoveError | null {
+  if (state.reveal) return conflict('Press Next round first.');
+  if (seat !== state.picker) return conflict('The other player is picking the word.');
+  if (state.word) return conflict('The word is already picked.');
+  const problem = hangmanWordProblem(raw);
+  if (problem) return badMove(problem);
+  if (!isWord(raw)) return badMove(`"${raw.toUpperCase()}" isn't in the dictionary.`);
+  state.word = raw.toUpperCase();
+  return null;
+}
+
+function guess(state: HangmanState, seat: Seat, letter: string) {
+  if (state.reveal) return conflict('This round is over.');
+  if (seat === state.picker) return conflict("It's your word: the other player guesses.");
+  if (!state.word) return conflict("The word hasn't been picked yet.");
+  if (state.guessed.includes(letter)) return conflict(`You already tried ${letter}.`);
+  state.guessed.push(letter);
+  if (!state.word.includes(letter)) state.mistakes += 1;
+  if (statusOf(state) !== 'guessing') endRound(state);
+  return null;
+}
+
+function next(state: HangmanState, seat: Seat, ctx: EngineContext): MoveError | null {
+  if (!state.reveal) return conflict('The round is still going.');
+  if (state.ready[seat]) return conflict('Waiting for the other player.');
+  state.ready[seat] = true;
+  if (state.ready[0] && state.ready[1]) nextRound(state, ctx);
+  return null;
+}
 
 export const hangman: GameEngine<HangmanState, HangmanMove, HangmanView> = {
-  create(ctx) {
-    const pick = WORDS[Math.floor(ctx.random() * WORDS.length) % WORDS.length];
+  parseOptions(raw) {
+    return parseHangmanOptions(raw);
+  },
+
+  create(ctx, options?: unknown) {
+    const chosen = (options as HangmanOptions | undefined) ?? DEFAULT_HANGMAN_OPTIONS;
     return {
-      word: pick.word,
-      category: pick.category,
-      players: [
-        { guessed: [], mistakes: 0 },
-        { guessed: [], mistakes: 0 },
-      ],
+      options: { ...chosen },
+      round: 1,
+      score: [0, 0],
+      picker: firstPicker(chosen, ctx),
+      word: null,
+      guessed: [],
+      mistakes: 0,
+      last: null,
+      reveal: false,
+      ready: [false, false],
       winner: null,
     };
   },
 
   parseMove(raw) {
-    if (!isRecord(raw) || typeof raw.letter !== 'string' || !/^[a-z]$/i.test(raw.letter)) {
-      return null;
+    if (!isRecord(raw)) return null;
+    if (raw.type === 'pick' && typeof raw.word === 'string') {
+      return { type: 'pick', word: raw.word.trim() };
     }
-    return { letter: raw.letter.toUpperCase() };
-  },
-
-  move(state, seat, { letter }) {
-    const status = statusOf(state, seat);
-    if (status === 'out') return conflict("You're out of guesses.");
-    if (status === 'solved') return conflict('You already found the word.');
-    const me = state.players[seat];
-    if (me.guessed.includes(letter)) return conflict(`You already tried ${letter}.`);
-
-    me.guessed.push(letter);
-    if (!state.word.includes(letter)) me.mistakes += 1;
-    if (statusOf(state, seat) === 'solved') state.winner = seat; // first to finish wins
+    if (raw.type === 'next') return { type: 'next' };
+    if (raw.type === 'guess' && typeof raw.letter === 'string' && /^[a-z]$/i.test(raw.letter)) {
+      return { type: 'guess', letter: raw.letter.toUpperCase() };
+    }
     return null;
   },
 
+  move(state, seat, move, ctx) {
+    if (state.winner !== null) return conflict('The game is over.');
+    if (move.type === 'pick') return pick(state, seat, move.word);
+    if (move.type === 'guess') return guess(state, seat, move.letter);
+    return next(state, seat, ctx);
+  },
+
   view(state, seat, ctx) {
-    const me = state.players[seat];
-    const them = otherSeat(seat);
+    const over = state.winner !== null || ctx.over;
+    // Once the match ends the last word stays on screen, fully shown.
+    const word = state.word ?? (over && state.last ? state.last.word : null);
+    const showAll = over || state.reveal || seat === state.picker;
     return {
-      category: state.category,
-      word: [...state.word].map((letter) => (me.guessed.includes(letter) ? letter : null)),
-      guessed: [...me.guessed],
-      mistakes: me.mistakes,
-      status: statusOf(state, seat),
-      opponent: {
-        seat: them,
-        found: found(state, state.players[them]),
-        mistakes: state.players[them].mistakes,
-        status: statusOf(state, them),
-      },
-      // Shown at the end, however the game ended (a forfeit too).
-      answer: isOver(state) || ctx.over ? state.word : null,
+      options: { ...state.options },
+      round: state.round,
+      score: [state.score[0], state.score[1]],
+      picker: state.picker,
+      phase: state.reveal ? 'reveal' : state.word || over ? 'guessing' : 'picking',
+      ready: [state.ready[0], state.ready[1]],
+      word: word ? [...word].map((letter) => (state.guessed.includes(letter) ? letter : null)) : [],
+      secret: showAll ? word : null,
+      guessed: [...state.guessed],
+      mistakes: state.mistakes,
+      lives: word ? hangmanLives(word.length) : 0,
+      status: statusOf(state),
+      last: state.last ? { ...state.last } : null,
     };
   },
 
   outcome(state) {
-    if (state.winner !== null) return { winner: state.winner };
-    return bothOut(state) ? { winner: null } : null;
+    return state.winner !== null ? { winner: state.winner } : null;
   },
 };
