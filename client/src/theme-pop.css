@@ -44,10 +44,19 @@
   --sunset: linear-gradient(var(--pop-line), var(--pop-line));
 }
 
-/* Dark: a deep purple night, cream outlines and pink shadows (black ones would vanish). */
+/* Dark: a deep purple night. Light mode's black outlines and hard shadows turn white here
+   (black ones would vanish against the night). */
 :root[data-theme='dark'] {
-  --pop-line: var(--pop-cream);
-  --pop-drop: var(--pop-pink);
+  --pop-line: #ffffff;
+  --pop-drop: #ffffff;
+
+  /* theme-dark.css sets its own soft versions of these for dark mode; put the pop ones back. */
+  --line: var(--pop-line);
+  --line-strong: var(--pop-line);
+  --shadow: 4px 4px 0 var(--pop-drop);
+  --tile-ring: 0 0 0 2px var(--pop-line), 5px 5px 0 var(--pop-drop);
+  --gloss-shadow: 0 0 0 2px var(--pop-line), 3px 3px 0 var(--pop-drop);
+  --sunset: linear-gradient(var(--pop-line), var(--pop-line));
 
   --bg: #1a1625;
   --bg-soft: #241e36;
@@ -291,6 +300,11 @@ h1 span,
   paint-order: stroke fill;
 }
 
+/* Dark mode: the black outline around the pink words turns white. */
+:root[data-theme='dark'] .hero h1 em {
+  -webkit-text-stroke-color: #ffffff;
+}
+
 /* Game buttons: chunky outlined tiles, one sunset-palette colour each, in order:
    Bright Peony, Pink Carnation, Cotton Candy, Light Caramel, Mustard. */
 .game-orb {
@@ -345,11 +359,30 @@ h1 span,
   color: var(--pop-cream);
 }
 
+/* Dark mode mirrors light mode: the black outlines, shadows and points badges turn white. */
+:root[data-theme='dark'] .game-orb .orb {
+  border-color: var(--pop-line);
+  box-shadow: 5px 5px 0 var(--pop-drop);
+}
+
+:root[data-theme='dark'] .game-orb:hover .orb {
+  box-shadow: 7px 7px 0 var(--pop-drop);
+}
+
+:root[data-theme='dark'] .game-orb:active .orb {
+  box-shadow: 1px 1px 0 var(--pop-drop);
+}
+
+:root[data-theme='dark'] .orb-points {
+  background: #ffffff;
+  color: var(--pop-ink);
+}
+
 .quick-join {
   background: var(--surface);
-  border: 2px solid var(--pop-ink);
+  border: 2px solid var(--pop-line);
   border-radius: 14px;
-  box-shadow: 4px 4px 0 var(--pop-ink);
+  box-shadow: 4px 4px 0 var(--pop-drop);
   backdrop-filter: none;
 }
 
@@ -455,12 +488,20 @@ h1 span,
   border-top: 3px solid var(--pop-line);
 }
 
-[data-theme='dark'] .site-footer {
-  background: #0f0c17;
+/* Dark mode inverts it: a white block with dark text, like light mode's black one. */
+:root[data-theme='dark'] .site-footer {
+  background: #ffffff;
+  color: var(--pop-ink);
 }
 
 .site-footer .wordmark,
 .site-footer a,
 .site-footer p {
   color: var(--pop-cream);
+}
+
+:root[data-theme='dark'] .site-footer .wordmark,
+:root[data-theme='dark'] .site-footer a,
+:root[data-theme='dark'] .site-footer p {
+  color: var(--pop-ink);
 }
