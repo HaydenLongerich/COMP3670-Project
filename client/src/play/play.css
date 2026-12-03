@@ -420,8 +420,8 @@
       font-size: 13px;
       border-radius: 0;
       border: 1px solid #f9b36c;
-      background: #fff;
-      color: #a75807;
+      background: var(--surface, #fff);
+      color: var(--caramel-ink, #a75807);
       box-shadow: none;
     }
 
@@ -449,7 +449,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    color: #816175;
+    color: var(--ink-2, #816175);
     cursor: pointer;
 
     input {

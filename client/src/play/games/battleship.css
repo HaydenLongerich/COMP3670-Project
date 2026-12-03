@@ -128,7 +128,56 @@
     margin: 0;
   }
 
+  /* Every square colour, so dark mode can swap the whole sea at once (see the end of this
+     file). Light mode keeps Hayden's mockup colours. */
+  --sea: linear-gradient(145deg, #d8e9f2, #f5edf2);
+  --sea-line: #64a5c5;
+  --sea-hover: #67a7c6;
+  --ship: linear-gradient(145deg, #5e4756, #d2c3cd);
+  --ship-line: #31252c;
+  --hit: radial-gradient(circle, #fa9394, #f84c4f 75%);
+  --hit-line: #f97a7c;
+  --miss: radial-gradient(circle, #94c8e2, #d2e6f0 75%);
+  --miss-line: #a7b4f9;
+  --miss-ink: #0e2bd2;
+  --sunk: linear-gradient(#f1d6d6, #f8eaea);
+  --sunk-line: #fa8183;
+  /* The gap around a ship: caramel, from the site palette. */
+  --gap-fill: #ffe2c2;
+  --gap-line: #f3a75c;
+  /* Placing: where the ship would go, and its gap. Green fits, red doesn't. */
+  --fit: #43c463;
+  --fit-line: #1f9a3d;
+  --fit-gap: #c9f2d3;
+  --fit-gap-line: #43c463;
+  --bad: #f7787c;
+  --bad-line: #e0353b;
+  --bad-gap: #fdd8d9;
+  --bad-gap-line: #f7787c;
+
+  .board .cell {
+    background: var(--sea);
+    border: 1px solid var(--sea-line);
+  }
+
+  .board .cell.ship {
+    background: var(--ship);
+    border-color: var(--ship-line);
+  }
+
+  .board .cell.hit {
+    background: var(--hit);
+    border-color: var(--hit-line);
+  }
+
+  .board .cell.miss {
+    background: var(--miss);
+    border-color: var(--miss-line);
+    color: var(--miss-ink);
+  }
+
   .cell:hover:not(:disabled) {
+    background: var(--sea-hover);
     border-color: #fadf7e;
   }
 
@@ -140,47 +189,60 @@
 
   /* The one-square gap around a ship that no other ship may use (while placing, and around
      sunk ships, where those squares are known to be empty). */
-  .cell.zone,
-  .cell.zone-preview {
-    background: repeating-linear-gradient(45deg, #fdf1e2, #fdf1e2 4px, #f6dcbd 4px, #f6dcbd 8px);
-    border: 1px dashed #e7a35e;
-  }
-
-  .cell.zone-preview {
-    background: repeating-linear-gradient(45deg, #eaf6ec, #eaf6ec 4px, #cfe9d3 4px, #cfe9d3 8px);
-    border-color: #7fb487;
-  }
-
-  .cell.zone-preview.bad {
-    background: repeating-linear-gradient(45deg, #fbeaea, #fbeaea 4px, #f3cfcf 4px, #f3cfcf 8px);
-    border-color: #fa8183;
+  .board .cell.zone {
+    background: var(--gap-fill);
+    border-color: var(--gap-line);
   }
 
   /* A miss that landed in a gap keeps its miss look. */
-  .cell.zone.miss {
-    background: radial-gradient(circle, #94c8e2, #d2e6f0 75%);
-    border-style: solid;
+  .board .cell.zone.miss {
+    background: var(--miss);
+    border-color: var(--miss-line);
   }
 
-  /* Where the ship you're placing would go: green if it fits, red if not. */
-  .cell.preview {
-    background: var(--surface-soft, #d2f0d6);
-    border-color: #9dbea1;
+  /* Where the ship you're placing would go, and the gap it needs: green if it fits, red if not. */
+  .board .cell.zone-preview {
+    background: var(--fit-gap);
+    border-color: var(--fit-gap-line);
   }
 
-  .cell.preview.bad {
-    background: var(--surface-soft, #f1d4d4);
-    border-color: #fa8183;
+  .board .cell.zone-preview.bad {
+    background: var(--bad-gap);
+    border-color: var(--bad-gap-line);
+  }
+
+  .board .cell.preview {
+    background: var(--fit);
+    border: 2px solid var(--fit-line);
+    box-shadow: 0 0 8px #43c46380;
+  }
+
+  .board .cell.preview.bad {
+    background: var(--bad);
+    border-color: var(--bad-line);
+    box-shadow: 0 0 8px #f7787c80;
+  }
+
+  .legend-ship {
+    background: var(--ship);
+  }
+
+  .legend-hit {
+    background: var(--hit);
+  }
+
+  .legend-miss {
+    background: var(--miss);
   }
 
   .legend-zone {
-    background: repeating-linear-gradient(45deg, #fdf1e2, #fdf1e2 3px, #f0c999 3px, #f0c999 6px);
-    border: 1px dashed #e7a35e;
+    background: var(--gap-fill);
+    border: 1px solid var(--gap-line);
   }
 
-  .cell.sunk {
-    background: linear-gradient(#f1d6d6, #f8eaea);
-    border-color: #fa8183;
+  .board .cell.sunk {
+    background: var(--sunk);
+    border-color: var(--sunk-line);
     animation: none;
   }
 
@@ -210,5 +272,48 @@
     &.size-large {
       --cell: 22px;
     }
+  }
+}
+
+/* Dark mode: a night sea in the site's plum and navy, with the same meanings. */
+[data-theme='dark'] .play .battleship.live {
+  --sea: linear-gradient(145deg, #1c2633, #231d2b);
+  --sea-line: #34506a;
+  --sea-hover: #2b4a63;
+  --ship: linear-gradient(145deg, #a8879c, #6b5064);
+  --ship-line: #c9aebf;
+  --hit: radial-gradient(circle, #ff8f92, #d8343a 75%);
+  --hit-line: #ff8f92;
+  --miss: radial-gradient(circle, #3b7fa3, #1d3b50 75%);
+  --miss-line: #4f8fb8;
+  --miss-ink: #cdeaff;
+  --sunk: linear-gradient(#4a1f2a, #351823);
+  --sunk-line: #e0575d;
+  --gap-fill: #3a2a1e;
+  --gap-line: #b5763a;
+  --fit: #3fcf68;
+  --fit-line: #8ff0a8;
+  --fit-gap: #173a24;
+  --fit-gap-line: #3fcf68;
+  --bad: #e0474e;
+  --bad-line: #ff9ca0;
+  --bad-gap: #3d1b22;
+  --bad-gap-line: #e0474e;
+
+  .sea .cols span,
+  .sea .rows span {
+    color: #7d6c7a;
+  }
+
+  .turn {
+    color: var(--ink-3);
+  }
+
+  .turn.you {
+    color: var(--mustard-ink);
+  }
+
+  .setup-line {
+    color: var(--ink-3);
   }
 }
