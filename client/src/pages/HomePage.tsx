@@ -369,7 +369,7 @@ export default function HomePage({
         ) : (
           <h1>
             <em>Handshake</em> <br />
-            Multiplayer games with friends
+            Multiplayer games
           </h1>
         )}
         <p>
