@@ -362,23 +362,26 @@ h1 span,
   color: var(--pop-cream);
 }
 
-/* Dark mode mirrors light mode: the black outlines, shadows and points badges turn cream. */
+/* Dark mode: the bright tiles carry the colour, so the frame stays quiet. Cream outlines,
+   solid cream shadows and cream badges together glared on the dark page; instead the tiles
+   have a violet outline and shadow, and the points badges are
+   dark plum with cream text. */
 :root[data-theme='dark'] .game-orb .orb {
-  border-color: var(--pop-line);
-  box-shadow: 5px 5px 0 var(--pop-drop);
+  border-color: #6a4ca3;
+  box-shadow: 5px 5px 0 #6a4ca3;
 }
 
 :root[data-theme='dark'] .game-orb:hover .orb {
-  box-shadow: 7px 7px 0 var(--pop-drop);
+  box-shadow: 7px 7px 0 #6a4ca3;
 }
 
 :root[data-theme='dark'] .game-orb:active .orb {
-  box-shadow: 1px 1px 0 var(--pop-drop);
+  box-shadow: 1px 1px 0 #6a4ca3;
 }
 
 :root[data-theme='dark'] .orb-points {
-  background: var(--pop-cream);
-  color: var(--pop-ink);
+  background: #2c2540;
+  color: var(--pop-cream);
 }
 
 .quick-join {
@@ -517,4 +520,12 @@ h1 span,
    Pink from the palette instead, in both modes. */
 .site-footer .footer-links a:hover {
   color: var(--pop-pink);
+}
+
+/* Disabled Join on Home (before a code is typed): see-through pink is muddy on dark, so it is
+   drawn as a pale pastel pink instead, like it looks on light mode's cream. */
+:root[data-theme='dark'] .quick-join button:disabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--pop-pink) 50%, var(--pop-cream));
+  color: #11111180;
 }

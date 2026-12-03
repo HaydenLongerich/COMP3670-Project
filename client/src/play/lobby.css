@@ -123,9 +123,29 @@
   background: var(--peony);
 }
 
+/* Disabled (Join before a full code is typed): see-through like everywhere else looks pale
+   and pastel on light mode's cream, but muddy on dark. So in dark mode the button is drawn as
+   that same pale pastel (its colour mixed with cream) instead of being made see-through. */
+[data-theme='dark'] .play.lobby .console-btn:disabled {
+  opacity: 1;
+  color: #11111180;
+}
+
+[data-theme='dark'] .play.lobby .console-btn.join:disabled {
+  background: color-mix(in srgb, var(--peony) 50%, var(--pop-cream, #fff6e5));
+}
+
+[data-theme='dark'] .play.lobby .console-btn.host:disabled {
+  background: color-mix(in srgb, var(--mustard) 50%, var(--pop-cream, #fff6e5));
+}
+
 /* ---------- The hand of cards ---------- */
 
 .play.lobby .card-fan {
+  /* --count (number of cards) is set by LobbyPage. The fan is a size container, so the
+     cards can work out how much to overlap from its width (cqw). */
+  --card: 184px;
+  container-type: inline-size;
   display: flex;
   justify-content: center;
   padding: 56px 12px 64px;
@@ -136,10 +156,12 @@
 .play.lobby .fan-slot {
   position: relative;
   z-index: 1;
-  /* 196px wide when there's room; with more games the cards narrow so the hand still fits. */
-  flex: 0 1 196px;
-  min-width: 0;
-  margin: 0 -12px;
+  /* Cards keep their size; when the window is too narrow for the hand, they overlap more
+     (like cards held in a hand) instead of shrinking. Each card's share of the width is
+     100cqw / count, less room for the tilted end cards to swing out (150px); the margins make
+     up the difference, and always overlap at least 12px. */
+  flex: 0 0 var(--card);
+  margin: 0 min(-12px, (100cqw - 150px - var(--count) * var(--card)) / (2 * var(--count)));
   transform: translateY(var(--drop)) rotate(var(--rot));
   transform-origin: 50% 130%;
   transition: translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -201,8 +223,8 @@
   }
 }
 
-/* Narrow screens: no room for a fan, so the cards sit in a plain grid. */
-@media (max-width: 900px) {
+/* Phones: too narrow even for an overlapped hand, so the cards sit in a plain grid. */
+@media (max-width: 520px) {
   .play.lobby .card-fan {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));

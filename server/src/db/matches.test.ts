@@ -178,10 +178,10 @@ test('a new player has an empty profile, with every game listed at zero', () => 
 test('the profile breaks the record down by game, in menu order', () => {
   assert.deepEqual(profileOf(ayush.id).byGame, [
     { game: 'tictactoe', wins: 0, losses: 0, draws: 1 },
-    { game: 'connect4', wins: 1, losses: 0, draws: 0 },
     { game: 'hangman', wins: 0, losses: 2, draws: 0 },
+    { game: 'sos', wins: 0, losses: 0, draws: 0 },
+    { game: 'connect4', wins: 1, losses: 0, draws: 0 },
     { game: 'battleship', wins: 0, losses: 0, draws: 0 }, // abandoned doesn't count
     { game: 'trivia', wins: 0, losses: 1, draws: 0 },
-    { game: 'sos', wins: 0, losses: 0, draws: 0 },
   ]);
 });

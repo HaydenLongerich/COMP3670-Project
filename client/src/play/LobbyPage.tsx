@@ -87,7 +87,7 @@ export default function LobbyPage() {
       </form>
 
       {/* The games as a hand of cards. Pick one to open a room. */}
-      <div className="card-fan">
+      <div className="card-fan" style={{ '--count': GAMES.length } as CSSProperties}>
         {GAMES.map((game, index) => {
           // Spread the hand over at most 30 degrees, however many games there are.
           const offset = index - (GAMES.length - 1) / 2;

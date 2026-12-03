@@ -80,8 +80,7 @@ export default function ConnectionPage() {
           Your <span>connection</span>
         </h1>
         <p className="muted">
-          How your browser is talking to the game server right now, with the networking ideas from
-          the lectures shown live.
+          How your browser is talking to the game server right now, with live networking info.
         </p>
       </div>
 
