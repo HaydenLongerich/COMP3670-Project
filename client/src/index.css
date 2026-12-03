@@ -613,14 +613,14 @@ h1 span {
 
 /* ---------- Home, option B: games in the sky, friends row, plain lists (no boxes) ---------- */
 
-/* The five games as round white buttons in the sky. */
+/* The games as round white buttons in the sky. */
 .orb-row {
   position: relative;
   z-index: 1;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px 26px;
+  gap: 10px 12px;
   margin-bottom: 26px;
 }
 
@@ -628,7 +628,7 @@ h1 span {
   display: grid;
   justify-items: center;
   gap: 6px;
-  width: 104px;
+  width: 100px;
   padding: 0;
   border: none;
   background: none;

@@ -58,6 +58,9 @@ function migrate(conn: DatabaseSync): void {
   // One step per version, for databases made by older code.
   if (current < 2) migrateToV2(conn);
   if (current < 3) migrateToV3(conn);
+  // Games added since (like SOS) need their row in older databases too. INSERT OR IGNORE,
+  // so this is a no-op once they are there.
+  conn.exec(GAMES_SEED);
 }
 
 /**

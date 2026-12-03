@@ -306,7 +306,7 @@ h1 span,
 }
 
 /* Game buttons: chunky outlined tiles, one sunset-palette colour each, in order:
-   Bright Peony, Pink Carnation, Cotton Candy, Light Caramel, Mustard. */
+   Bright Peony, Pink Carnation, Cotton Candy, Light Caramel, Mustard, then round again. */
 .game-orb {
   color: inherit;
   text-shadow: none;
@@ -333,6 +333,9 @@ h1 span,
 }
 .orb-row .game-orb:nth-child(5) .orb {
   background: var(--mustard);
+}
+.orb-row .game-orb:nth-child(6) .orb {
+  background: var(--peony);
 }
 
 .game-orb .orb svg {

@@ -368,10 +368,19 @@
     margin: 25px auto;
   }
 
+  /* Six games: three across in two even rows, two across on tablets, one on phones. */
   .picks {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 15px;
+
+    @media (max-width: 760px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 460px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .pick {

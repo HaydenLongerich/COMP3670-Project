@@ -2,6 +2,7 @@ import { createElement, type ComponentType, type ReactNode } from 'react';
 import BattleshipBoard from './games/BattleshipBoard';
 import Connect4Board from './games/Connect4Board';
 import HangmanBoard from './games/HangmanBoard';
+import SosBoard from './games/SosBoard';
 import TicTacToeBoard from './games/TicTacToeBoard';
 import TriviaBoard from './games/TriviaBoard';
 import type {
@@ -29,6 +30,7 @@ export const BOARDS: { [G in PlayableGame]: ComponentType<BoardProps<G>> } = {
   battleship: BattleshipBoard,
   connect4: Connect4Board,
   hangman: HangmanBoard,
+  sos: SosBoard,
   tictactoe: TicTacToeBoard,
   trivia: TriviaBoard,
 };
