@@ -17,6 +17,32 @@ export interface ChatMessage {
   sentAt: string; // ISO timestamp
 }
 
+export interface ChatRoomSummary {
+  id: RoomId;
+  type: 'dm' | 'group';
+  name: string | null;
+  peer: PublicUser | null;
+  latestMessage: ChatMessage | null;
+}
+
+export type GroupRole = 'owner' | 'admin' | 'member';
+
+export interface GroupMember extends PublicUser {
+  role: GroupRole;
+}
+
+export interface ChatGroupInfo {
+  name: string;
+  createdAt: string;
+  viewerId: UserId;
+  members: GroupMember[];
+}
+
+export type ChatGroupUpdate =
+  | { action: 'rename'; name: string }
+  | { action: 'add' | 'remove'; userId: UserId }
+  | { action: 'role'; userId: UserId; role: 'admin' | 'member' };
+
 /** Games the site knows about: chess from the plan, plus the five from Adam's design doc. */
 export type GameType = 'connect4' | 'chess' | 'tictactoe' | 'hangman' | 'battleship' | 'trivia';
 

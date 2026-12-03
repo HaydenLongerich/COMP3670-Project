@@ -3,7 +3,6 @@ import Login from './login';
 import Rooms from './Rooms';
 import LoungeLayout from './layout/LoungeLayout';
 import HomePage from './pages/HomePage';
-import ChatRoomPage from './pages/ChatRoomPage';
 import FriendsPage from './friends/FriendsPage';
 import ProfilePage from './pages/ProfilePage';
 import LoginRequired from './pages/LoginRequired';
@@ -32,8 +31,7 @@ export default function App() {
             <Route element={signedIn ? <Outlet /> : <LoginRequired />}>
               <Route path="play" element={<LobbyPage />} />
               <Route path="play/:code" element={<TablePage />} />
-              <Route path="chats" element={<Rooms />} />
-              <Route path="chats/:roomId" element={<ChatRoomPage />} />
+              <Route path="chats/:roomId?" element={<Rooms username={username} />} />
               <Route path="friends" element={<FriendsPage />} />
             </Route>
 

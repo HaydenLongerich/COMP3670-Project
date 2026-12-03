@@ -8,7 +8,7 @@ import {
   type SocketData,
 } from '@group22/shared';
 import { config } from './config';
-import { getSessionUser, isRoomMember, saveMessage } from './db';
+import { getSessionUser, isRoomMember, listRoomMemberIds, saveMessage } from './db';
 import { registerTableHandlers } from './tables/handlers';
 import { createTablesAndFriends, registerFriendsHandlers } from './friends/handlers';
 
@@ -122,7 +122,7 @@ export function createSocketServer(httpServer: HttpServer): IO {
         return;
       }
 
-      const roomId = payload.roomId;
+      const roomId = Number(payload.roomId).toString();
       const body = payload.body.trim();
 
       if (body === '') {
@@ -136,7 +136,7 @@ export function createSocketServer(httpServer: HttpServer): IO {
       }
 
       const message = saveMessage(roomId, user.id, body);
-      io.to(`chat:${roomId}`).emit('chat:message', message);
+      io.to(listRoomMemberIds(roomId).map(userRoom)).emit('chat:message', message);
       ack({ ok: true, data: message });
     });
 

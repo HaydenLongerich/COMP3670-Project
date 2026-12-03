@@ -86,6 +86,7 @@ export interface ClientToServerEvents {
 /** Events the server pushes to clients. */
 export interface ServerToClientEvents {
   'chat:message': (message: ChatMessage) => void;
+  'chat:rooms-changed': () => void;
   'room:presence': (payload: { roomId: RoomId; online: PublicUser[] }) => void;
 
   'game:invited': (invite: GameInvite) => void;
