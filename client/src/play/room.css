@@ -1,0 +1,388 @@
+/* The room (/play/:code) in the "broadcast" layout: a scoreboard band across the top, the game
+   in the middle with the room's news beside it, and the series and buttons along the bottom.
+   The whole room fits the window under the top bar, so nothing scrolls; only the game area
+   scrolls inside itself if a game is taller than the space. Each game keeps its own board. */
+
+/* The site footer would push the room past the window. */
+body:has(.play.room) .site-footer {
+  display: none;
+}
+
+.play.room {
+  --room-line: var(--pop-line, var(--line-strong));
+  --room-drop: var(--pop-drop, var(--line-strong));
+
+  box-sizing: border-box;
+  height: calc(100vh - 64px);
+  max-width: 1440px;
+  padding: 12px 20px 16px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 14px;
+
+  /* ---- Scoreboard band ---- */
+
+  .room-band {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 340px) minmax(0, 1fr);
+    border: 3px solid var(--room-line);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 5px 5px 0 var(--room-drop);
+  }
+
+  .room-seat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 8px 22px;
+    color: var(--pop-ink, #111111);
+
+    .avatar {
+      width: 50px;
+      height: 50px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border: 3px solid var(--pop-ink, #111111);
+      border-radius: 50%;
+      background: #ffffff;
+      font-family: var(--display);
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .who {
+      display: grid;
+      min-width: 0;
+
+      strong {
+        overflow: hidden;
+        font-family: var(--display);
+        font-size: 22px;
+        font-weight: 800;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      small {
+        font-size: 13px;
+        font-weight: 700;
+      }
+    }
+
+    .points {
+      margin-left: auto;
+      font-family: var(--display);
+      font-size: 50px;
+      font-weight: 900;
+      line-height: 1;
+    }
+  }
+
+  .room-seat.seat0 {
+    background: var(--carnation, #ff86c8);
+  }
+
+  /* Seat 2 mirrors seat 1: points on the inside, avatar on the outer edge. */
+  .room-seat.seat1 {
+    flex-direction: row-reverse;
+    background: var(--mustard, #ffdc5e);
+
+    .who {
+      justify-items: end;
+      text-align: right;
+    }
+
+    .points {
+      margin-left: 0;
+      margin-right: auto;
+    }
+  }
+
+  .room-seat.empty {
+    background: var(--surface-soft, #fffaf0);
+    color: var(--ink-2);
+
+    .avatar {
+      border-style: dashed;
+    }
+  }
+
+  .room-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 10px 16px;
+    background: var(--pop-ink, #111111);
+    color: var(--pop-cream, #fff6e5);
+    text-align: center;
+
+    small {
+      color: var(--mustard, #ffdc5e);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: inherit;
+      font-size: 26px;
+      line-height: 1.15;
+    }
+
+    span {
+      font-size: 13px;
+      font-weight: 600;
+    }
+  }
+
+  /* ---- Game and news ---- */
+
+  .room-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 14px;
+    min-height: 0;
+  }
+
+  .room-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: safe center;
+    gap: 16px;
+    min-height: 0;
+    padding: 16px;
+    overflow: auto;
+    background: var(--surface);
+    border: 3px solid var(--room-line);
+    border-radius: 20px;
+    box-shadow: 4px 4px 0 var(--room-drop);
+
+    > * {
+      max-width: 100%;
+    }
+
+    > .card {
+      margin: 0;
+    }
+  }
+
+  /* The game picker, tightened so all six games fit the stage. */
+  .picker {
+    margin: 0 auto;
+    width: 100%;
+
+    > h2 {
+      margin: 0 0 12px;
+    }
+  }
+
+  .picks {
+    gap: 12px;
+  }
+
+  /* Name and points share the first line; everything else spans the card. */
+  .pick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    align-items: baseline;
+    column-gap: 10px;
+    padding: 12px 14px;
+
+    > * {
+      grid-column: 1 / -1;
+    }
+
+    > h3 {
+      grid-column: 1;
+      margin: 0;
+    }
+
+    > .reward {
+      grid-column: 2;
+      margin: 0;
+    }
+
+    > p:not(.reward) {
+      margin: 4px 0 6px;
+    }
+
+    .game-setup {
+      margin: 0 0 6px;
+    }
+
+    > button {
+      justify-self: start;
+      margin: 4px 0 0;
+    }
+  }
+
+  /* The band already names the game and what it's worth. */
+  .table-game {
+    margin: 0;
+
+    > h2 {
+      display: none;
+    }
+  }
+
+  .room-side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    padding: 16px;
+    overflow: auto;
+    background: var(--surface);
+    border: 3px solid var(--room-line);
+    border-radius: 20px;
+    box-shadow: 4px 4px 0 var(--room-drop);
+
+    .status-line {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .banner {
+      margin: 0;
+    }
+
+    .series-log {
+      margin: 0;
+      max-width: none;
+
+      h3 {
+        margin: 0 0 6px;
+        font-size: 15px;
+      }
+
+      ol {
+        margin: 0;
+        padding-left: 20px;
+      }
+
+      li {
+        font-size: 14px;
+      }
+    }
+  }
+
+  /* ---- Bottom bar ---- */
+
+  .room-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 3px solid var(--room-line);
+    border-radius: 18px;
+    box-shadow: 4px 4px 0 var(--room-drop);
+  }
+
+  .room-series {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+
+    li {
+      flex: 0 0 auto;
+      padding: 5px 12px;
+      border: 2px solid var(--pop-ink, #111111);
+      border-radius: 999px;
+      color: var(--pop-ink, #111111);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .seat0 {
+      background: var(--carnation, #ff86c8);
+    }
+
+    .seat1 {
+      background: var(--mustard, #ffdc5e);
+    }
+
+    .draw {
+      background: var(--surface-soft, #fffaf0);
+      color: var(--ink);
+    }
+  }
+
+  .room-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+
+    button,
+    .button-link {
+      margin: 0;
+      white-space: nowrap;
+    }
+  }
+}
+
+/* Small screens: stack everything and let the page scroll like the rest of the site. */
+@media (max-width: 900px) {
+  body:has(.play.room) .site-footer {
+    display: block;
+  }
+
+  .play.room {
+    height: auto;
+    grid-template-rows: none;
+
+    .room-band {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .room-title {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+
+    .room-seat {
+      padding: 10px 14px;
+
+      .points {
+        font-size: 40px;
+      }
+    }
+
+    .room-main {
+      grid-template-columns: 1fr;
+    }
+
+    .room-stage,
+    .room-side {
+      overflow: visible;
+    }
+
+    .room-bar {
+      flex-wrap: wrap;
+    }
+
+    .room-actions {
+      flex-wrap: wrap;
+      margin-left: 0;
+    }
+  }
+}
