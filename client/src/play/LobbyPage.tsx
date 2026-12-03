@@ -90,10 +90,12 @@ export default function LobbyPage() {
       {/* The games as a hand of cards. Pick one to open a room. */}
       <div className="card-fan">
         {GAMES.map((game, index) => {
+          // Spread the hand over at most 30 degrees, however many games there are.
           const offset = index - (GAMES.length - 1) / 2;
+          const step = GAMES.length > 1 ? Math.min(6, 30 / (GAMES.length - 1)) : 0;
           const fan = {
-            '--rot': `${offset * 6}deg`,
-            '--drop': `${Math.abs(offset) * 14}px`,
+            '--rot': `${offset * step}deg`,
+            '--drop': `${Math.abs(offset) * step * 2.2}px`,
           } as CSSProperties;
           return (
             <div key={game.key} className="fan-slot" style={fan}>

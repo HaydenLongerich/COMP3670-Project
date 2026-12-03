@@ -128,7 +128,7 @@
 .play.lobby .card-fan {
   display: flex;
   justify-content: center;
-  padding: 56px 0 64px;
+  padding: 56px 12px 64px;
 }
 
 /* Each slot holds its card's place in the fan (tilted and dropped by --rot / --drop from
@@ -136,7 +136,9 @@
 .play.lobby .fan-slot {
   position: relative;
   z-index: 1;
-  flex: 0 0 196px;
+  /* 196px wide when there's room; with more games the cards narrow so the hand still fits. */
+  flex: 0 1 196px;
+  min-width: 0;
   margin: 0 -12px;
   transform: translateY(var(--drop)) rotate(var(--rot));
   transform-origin: 50% 130%;
