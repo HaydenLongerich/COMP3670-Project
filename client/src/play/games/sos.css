@@ -123,8 +123,13 @@
   }
 
   /* The grid: cells with no gap, so the strike lines can be drawn in square units. */
+  /* The strike lines sit under the letters: the board colour is on .sos-grid, the SVG on top of
+     it, and the see-through cells (with their letters) on top of that. */
   .sos-grid {
     position: relative;
+    width: fit-content;
+    border-radius: 14px;
+    background: var(--grid-bg);
   }
 
   .sos-grid.size-small {
@@ -144,7 +149,9 @@
     border: 2px solid var(--grid-line);
     border-radius: 14px;
     overflow: hidden;
-    background: var(--grid-bg);
+    position: relative;
+    z-index: 1;
+    background: transparent;
   }
 
   .cell {
@@ -161,6 +168,11 @@
     font-weight: 800;
     line-height: 1;
     color: var(--ink, #1f1720);
+    /* A halo in the board colour keeps a letter readable where a line crosses it. */
+    text-shadow:
+      0 0 3px var(--grid-bg),
+      0 0 3px var(--grid-bg),
+      0 0 6px var(--grid-bg);
   }
 
   .cell:disabled {
@@ -177,7 +189,6 @@
   }
 
   .cell.last {
-    background: var(--surface-soft, #fbf8fa);
     box-shadow: inset 0 0 0 2px var(--mustard, #ffdc5e);
   }
 
@@ -196,14 +207,15 @@
     inset: 2px;
     width: calc(100% - 4px);
     height: calc(100% - 4px);
+    z-index: 0;
     pointer-events: none;
     overflow: visible;
   }
 
   .strike {
-    stroke-width: 0.16;
+    stroke-width: 0.14;
     stroke-linecap: round;
-    opacity: 0.75;
+    opacity: 0.6;
   }
 
   .strike.seat0 {
