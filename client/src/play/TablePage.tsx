@@ -81,7 +81,7 @@ function TableScreen({ code }: { code: string }) {
     return (
       <div className="page play table-page">
         <h1>
-          Table <span>{code}</span>
+          Room <span>{code}</span>
         </h1>
         {error ? (
           <div className="card">
@@ -116,7 +116,7 @@ function TableScreen({ code }: { code: string }) {
       {/* While a game is on the table, show that game's background. */}
       {game && <PageBackground name={TABLE_GAME_BACKGROUNDS[game.game]} />}
       <h1>
-        Table <span>{view.code}</span>
+        Room <span>{view.code}</span>
       </h1>
       {!connected && <div className="banner offline">Connection lost. Reconnecting...</div>}
       <Invitations hideCode={view.code} />
@@ -177,7 +177,7 @@ function TableScreen({ code }: { code: string }) {
           disabled={busy}
           onClick={() => (playing ? confirmThen('leave', () => void leave()) : void leave())}
         >
-          {confirming === 'leave' ? 'Click again: you lose this game' : 'Leave table'}
+          {confirming === 'leave' ? 'Click again: you lose this game' : 'Leave room'}
         </button>
         <Link to="/play" className="button-link">
           Lobby (keep my seat)

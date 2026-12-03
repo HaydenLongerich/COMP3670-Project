@@ -45,11 +45,11 @@ export default function ChatRoomPage({
     try {
       const posted = await socket.timeout(5000).emitWithAck('chat:send', {
         roomId: room.id,
-        body: `I opened a game table. Join with code ${code} on the Play page (or go to /play/${code}).`,
+        body: `I opened a game room. Join with code ${code} on the Play page (or go to /play/${code}).`,
       });
       if (!posted.ok) throw new Error(posted.error);
     } catch {
-      toast('Table opened, but the code could not be posted in the chat.', 'bad');
+      toast('Room opened, but the code could not be posted in the chat.', 'bad');
     }
     navigate(`/play/${code}`);
   }

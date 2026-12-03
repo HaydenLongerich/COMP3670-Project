@@ -194,7 +194,7 @@ test('joining by code seats the second player, even typed in lower case with spa
   assert.equal(view.you, 1);
   assert.equal(view.status, 'choosing');
   assert.equal(inbox.last(ayush).status, 'choosing');
-  assert.match(inbox.lastNotice(ayush) ?? '', /mimi sat down/);
+  assert.match(inbox.lastNotice(ayush) ?? '', /mimi joined/);
 });
 
 test('joining errors use HTTP-style status codes', () => {

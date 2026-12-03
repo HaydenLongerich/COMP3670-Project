@@ -1,12 +1,20 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { GameInfo } from '../games/catalog';
 import GameIcon from './GameIcon';
 
 // A frosted tile for one game (Home and Play): a colourful wallpaper panel with the game's
 // drawn logo on a glass tile and its series points, then the name and blurb underneath.
-// Every game is played at a live table, so the card leads to Play.
-export default function GameCard({ game }: { game: GameInfo }) {
+// With onPick it is a button (the Play page opens a table with it); otherwise it links to Play.
+export default function GameCard({
+  game,
+  onPick,
+  disabled,
+}: {
+  game: GameInfo;
+  onPick?: () => void;
+  disabled?: boolean;
+}) {
   const colours = {
     '--tint': game.tint,
     '--deep': game.deep,
@@ -14,8 +22,8 @@ export default function GameCard({ game }: { game: GameInfo }) {
     '--wall-b': game.wall[1],
   } as CSSProperties;
 
-  return (
-    <Link to="/play" className="game-card" style={colours}>
+  const inside: ReactNode = (
+    <>
       <div className="game-art">
         <span className="blob a" aria-hidden="true" />
         <span className="blob b" aria-hidden="true" />
@@ -30,6 +38,23 @@ export default function GameCard({ game }: { game: GameInfo }) {
         <h3>{game.name}</h3>
         <p>{game.description}</p>
       </div>
+    </>
+  );
+
+  return onPick ? (
+    <button
+      type="button"
+      className="game-card"
+      style={colours}
+      onClick={onPick}
+      disabled={disabled}
+      aria-label={`Open a room to play ${game.name}`}
+    >
+      {inside}
+    </button>
+  ) : (
+    <Link to="/play" className="game-card" style={colours}>
+      {inside}
     </Link>
   );
 }

@@ -120,7 +120,7 @@ export function InviteCard({ table }: { table: TableView }) {
   return (
     <div className="card invite">
       <h2>Waiting for a second player</h2>
-      <p>Tell them this table code:</p>
+      <p>Tell them this room code:</p>
       <div className="code big">{table.code}</div>
       <p className="muted">
         They open <strong>Play</strong>, type the code and press Join. Or send them the link:
@@ -229,7 +229,7 @@ function FriendInvites({ table }: { table: TableView }) {
               <li key={friend.user.id}>
                 <span className="name">{friend.user.username}</span>
                 <span className="muted small">
-                  {here ? 'at this table' : friend.table ? 'at another table' : 'online'}
+                  {here ? 'in this room' : friend.table ? 'in another room' : 'online'}
                 </span>
                 <button type="button" disabled={busy || here} onClick={() => void invite(friend)}>
                   Invite
@@ -443,7 +443,7 @@ export function FinalScoreboard({
           </button>
         )}
         <button type="button" className="red" disabled={busy} onClick={onLeave}>
-          Leave table
+          Leave room
         </button>
       </div>
     </div>

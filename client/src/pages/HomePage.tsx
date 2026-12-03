@@ -108,7 +108,7 @@ function GameOrb({ game, onPick }: { game: (typeof GAMES)[number]; onPick?: () =
       type="button"
       className="game-orb"
       onClick={onPick}
-      aria-label={`Open a table to play ${game.name}`}
+      aria-label={`Open a room to play ${game.name}`}
     >
       {inside}
     </button>
@@ -150,7 +150,7 @@ function SkyPlay() {
       <form className="quick-join" onSubmit={join}>
         <span className="quick-join-label">or join with a code</span>
         <input
-          aria-label="Table code"
+          aria-label="Room code"
           placeholder="K7QD"
           value={code}
           maxLength={4}
@@ -168,7 +168,7 @@ function SkyPlay() {
 function friendStatus(friend: Friend): string {
   if (!friend.online) return 'Offline';
   if (friend.table?.game) return TABLE_GAMES[friend.table.game].name;
-  if (friend.table) return friend.table.open ? 'Seat free' : 'At a table';
+  if (friend.table) return friend.table.open ? 'Seat free' : 'In a room';
   return 'Online';
 }
 
@@ -257,7 +257,7 @@ function HomeLists() {
     <div className="home-lists">
       <section>
         <div className="list-head">
-          <h3>Open tables</h3>
+          <h3>Open rooms</h3>
           <Link to="/play" className="see-all">
             Go to Play →
           </Link>
@@ -265,7 +265,7 @@ function HomeLists() {
         {tables === null ? (
           <p className="muted">Loading...</p>
         ) : sorted.length === 0 ? (
-          <p className="muted">No tables right now. Tap a game above to open one.</p>
+          <p className="muted">No rooms right now. Tap a game above to open one.</p>
         ) : (
           <ul className="plain-list">
             {sorted.slice(0, 5).map((table) => (
@@ -273,7 +273,7 @@ function HomeLists() {
                 <span className="code">{table.code}</span>
                 <span className="grow">{describeTable(table)}</span>
                 {isMine(table) ? (
-                  <Link to={`/play/${table.code}`}>Your table</Link>
+                  <Link to={`/play/${table.code}`}>Your room</Link>
                 ) : table.status === 'waiting' ? (
                   <Link to={`/play/${table.code}`}>Join</Link>
                 ) : (
@@ -340,7 +340,7 @@ function SignedOutHome() {
         </li>
         <li>
           <strong>Find your group</strong>
-          <span className="muted">Add friends and open a chat room together.</span>
+          <span className="muted">Add friends and start a chat together.</span>
         </li>
         <li>
           <strong>Play a series</strong>
@@ -372,7 +372,7 @@ export default function HomePage({
         )}
         <p>
           {signedIn
-            ? 'Tap a game to open a table, then invite a friend.'
+            ? 'Tap a game to open a room, then invite a friend.'
             : 'Chat with your group, challenge friends, and rack up series points across five quick games.'}
         </p>
         {signedIn ? (

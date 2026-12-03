@@ -259,22 +259,22 @@ export class TableManager {
   /** Take the free seat, or get your own seat's view back (after a refresh). */
   join(user: PublicUser, rawCode: unknown): TableView {
     const code = normalizeTableCode(rawCode);
-    if (!code) throw new TableError(400, 'Table codes are 4 letters or numbers, like K7QD.');
+    if (!code) throw new TableError(400, 'Room codes are 4 letters or numbers, like K7QD.');
     const table = this.tables.get(code);
     if (!table) {
       const why = 'It may have closed, or the server restarted.';
-      throw new TableError(404, `Table ${code} doesn't exist. ${why}`);
+      throw new TableError(404, `Room ${code} doesn't exist. ${why}`);
     }
 
     const mine = table.players.find((p) => p?.user.id === user.id);
     if (mine) return this.viewFor(table, mine.seat);
 
     const free = table.players.indexOf(null);
-    if (free === -1) throw new TableError(409, `Table ${code} is full (2 players).`);
+    if (free === -1) throw new TableError(409, `Room ${code} is full (2 players).`);
     // The server decides who may sit down, never the browser (security-I slide 6).
     const seated = table.players.find((p) => p !== null);
     if (seated && !this.mayJoin(table, user.id)) {
-      throw new TableError(403, `Table ${code} is for ${seated.user.username}'s friends only.`);
+      throw new TableError(403, `Room ${code} is for ${seated.user.username}'s friends only.`);
     }
     this.leaveForNewTable(user);
 
@@ -282,7 +282,7 @@ export class TableManager {
     if (table.ended || table.history.length > 0) this.resetSeries(table);
     const seat = free as Seat;
     this.sit(table, seat, user);
-    this.tellOther(table, seat, `${user.username} sat down. Pick a game!`, 'good');
+    this.tellOther(table, seat, `${user.username} joined. Pick a game!`, 'good');
     this.broadcast(table);
     return this.viewFor(table, seat);
   }
@@ -306,7 +306,7 @@ export class TableManager {
       return;
     }
     if (table.history.length > 0) table.ended = true; // show the final scoreboard
-    this.tell(other, `${user.username} left the table.`, 'info');
+    this.tell(other, `${user.username} left the room.`, 'info');
     this.broadcast(table);
   }
 
@@ -315,7 +315,7 @@ export class TableManager {
     const proposal = parseProposal(raw);
     if (!proposal) throw new TableError(400, 'Bad proposal.');
     const other = table.players[otherSeat(player.seat)];
-    if (!other) throw new TableError(409, 'Wait for someone to sit down first.');
+    if (!other) throw new TableError(409, 'Wait for someone to join first.');
 
     const status = this.status(table);
     if (proposal.kind === 'play') {
@@ -455,7 +455,7 @@ export class TableManager {
     if (table.friendsOnly === raw) return;
     table.friendsOnly = raw;
     const now = raw ? 'friends only' : 'open to anyone with the code';
-    this.tellOther(table, player.seat, `${user.username} made the table ${now}.`, 'info');
+    this.tellOther(table, player.seat, `${user.username} made the room ${now}.`, 'info');
     this.broadcast(table);
   }
 
@@ -474,10 +474,10 @@ export class TableManager {
 
     let found = this.find(user.id);
     if (found?.table.players.some((p) => p?.user.id === rawId)) {
-      throw new TableError(409, `${name} is already at your table.`);
+      throw new TableError(409, `${name} is already in your room.`);
     }
     if (found && !found.table.players.includes(null)) {
-      throw new TableError(409, 'Your table is full.');
+      throw new TableError(409, 'Your room is full.');
     }
     if (!found) {
       this.host(user);
@@ -519,7 +519,7 @@ export class TableManager {
     const found = this.find(user.id);
     if (!found) return;
     if (this.isPlaying(found.table)) {
-      throw new TableError(409, `Finish or leave your game at table ${found.table.code} first.`);
+      throw new TableError(409, `Finish or leave your game in room ${found.table.code} first.`);
     }
     this.leave(user);
   }
@@ -539,7 +539,7 @@ export class TableManager {
     const engine = this.engines(game);
     if (!engine) throw new TableError(400, `${TABLE_GAMES[game].name} isn't ready yet.`);
     const [first, second] = table.players;
-    if (!first || !second) throw new TableError(409, 'Wait for a second player to sit down.');
+    if (!first || !second) throw new TableError(409, 'Wait for a second player to join.');
     table.gamesStarted += 1;
     table.game = {
       game,
@@ -773,7 +773,7 @@ export class TableManager {
 
   private mustFind(userId: UserId): { table: Table; player: Player } {
     const found = this.find(userId);
-    if (!found) throw new TableError(404, "You're not at a table.");
+    if (!found) throw new TableError(404, "You're not in a room.");
     return found;
   }
 

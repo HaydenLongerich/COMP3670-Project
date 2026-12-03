@@ -236,7 +236,7 @@ export default function ProfilePage({
             <p className="muted">{error ? '–' : 'Loading...'}</p>
           ) : stats.recent.length === 0 ? (
             <p className="muted">
-              No games yet. <Link to="/play">Host a table</Link> and play a friend.
+              No games yet. <Link to="/play">Host a room</Link> and play a friend.
             </p>
           ) : (
             <ul className="history-list">

@@ -1,7 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { TABLE_GAMES, type PublicUser, type TableSummary } from '@group22/shared';
-import { socket } from '../socket';
+import { useState, type CSSProperties } from 'react';
+import { useNavigate } from 'react-router';
 import { api, toastError } from './api';
 import ConnectionPanel from './ConnectionPanel';
 import GameCard from '../components/GameCard';
@@ -9,67 +7,28 @@ import { GAMES } from '../games/catalog';
 import { Invitations } from './Invitations';
 import { Toasts } from './toasts';
 import './play.css';
+import './lobby.css';
 
-/** Who is logged in (from the session cookie). */
-function useMe(): PublicUser | null {
-  const [me, setMe] = useState<PublicUser | null>(null);
-  useEffect(() => {
-    let active = true;
-    fetch('/api/me')
-      .then((response) => (response.ok ? (response.json() as Promise<PublicUser>) : null))
-      .then((user) => {
-        if (active) setMe(user);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-  return me;
-}
+const CODE_LENGTH = 4;
 
-function describeTable(table: TableSummary): string {
-  switch (table.status) {
-    case 'waiting':
-      return 'open seat';
-    case 'choosing':
-      return 'picking a game';
-    case 'playing':
-      return table.game ? `playing ${TABLE_GAMES[table.game].name}` : 'playing';
-    case 'ended':
-      return 'series over';
-  }
-}
+/** Keep only what a room code can contain (letters and digits), upper-cased. */
+const cleanCode = (raw: string) =>
+  raw
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, CODE_LENGTH);
 
-/** /play — host a table, join one by code, or pick one from the live list. */
+/**
+ * /play — type a friend's room code to join, host a room of your own, or pick a game card to
+ * open a room. (If you're already in a room, the strip under the top bar says so.)
+ */
 export default function LobbyPage() {
   const navigate = useNavigate();
-  const me = useMe();
-  const [tables, setTables] = useState<TableSummary[] | null>(null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
 
-  // The server pushes the list (lobby:tables) whenever a table opens, fills up or closes.
-  useEffect(() => {
-    let active = true;
-    const watch = async () => {
-      const reply = await api.watchLobby();
-      if (active && reply.ok) setTables(reply.data);
-    };
-    const onTables = (list: TableSummary[]) => setTables(list);
-
-    socket.on('lobby:tables', onTables);
-    socket.on('connect', watch);
-    if (socket.connected) void watch();
-    return () => {
-      active = false;
-      socket.off('lobby:tables', onTables);
-      socket.off('connect', watch);
-      if (socket.connected) socket.emit('lobby:unwatch');
-    };
-  }, []);
-
   async function host() {
+    if (busy) return;
     setBusy(true);
     const reply = await api.host();
     setBusy(false);
@@ -79,11 +38,8 @@ export default function LobbyPage() {
 
   function join(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const wanted = code.trim().toUpperCase();
-    if (wanted.length === 4) navigate(`/play/${wanted}`);
+    if (code.length === CODE_LENGTH) navigate(`/play/${code}`);
   }
-
-  const mine = me ? tables?.find((t) => t.players.some((p) => p.id === me.id)) : undefined;
 
   return (
     <div className="page play lobby">
@@ -92,82 +48,61 @@ export default function LobbyPage() {
           Play <span>together</span>
         </h1>
         <p className="muted">
-          Sit down with a friend on this server: another window, or another device on the same
-          Wi-Fi. Win games for series points. Tables are for friends only unless the host opens them
-          up.
+          Host a room and give your friend the code, or type their code to join theirs.
         </p>
-      </div>
-
-      <div className="game-grid">
-        {GAMES.map((game) => (
-          <GameCard key={game.key} game={game} />
-        ))}
       </div>
 
       <Invitations />
 
-      {mine && (
-        <div className="banner incoming">
-          You're sitting at table <strong>{mine.code}</strong>.{' '}
-          <Link to={`/play/${mine.code}`}>Go back to it</Link>
-        </div>
-      )}
-
-      <div className="lobby-actions">
-        <div className="card">
-          <h2>Host a table</h2>
-          <p className="muted">You get a 4-character code to give your friend.</p>
-          <button type="button" className="gold" disabled={busy} onClick={host}>
-            Host a table
-          </button>
-        </div>
-
-        <form className="card" onSubmit={join}>
-          <h2>Join a table</h2>
+      {/* The big box: four letter boxes for a friend's code, then Join and Host. */}
+      <form className="card lobby-console" onSubmit={join}>
+        <label className="code-slots">
           <input
-            aria-label="Table code"
-            placeholder="Code, e.g. K7QD"
+            aria-label="Room code"
             value={code}
-            maxLength={4}
-            onChange={(event) => setCode(event.target.value.toUpperCase())}
+            maxLength={CODE_LENGTH}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            onChange={(event) => setCode(cleanCode(event.target.value))}
           />
-          <button type="submit" disabled={code.trim().length !== 4}>
+          {Array.from({ length: CODE_LENGTH }, (_, i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              className={`slot${code[i] ? ' filled' : ''}${i === code.length ? ' next' : ''}`}
+            >
+              {code[i] ?? ''}
+            </span>
+          ))}
+        </label>
+
+        <div className="console-buttons">
+          <button type="submit" className="console-btn join" disabled={code.length !== CODE_LENGTH}>
             Join
           </button>
-        </form>
-      </div>
+          <button type="button" className="console-btn host" disabled={busy} onClick={host}>
+            Host a room
+          </button>
+        </div>
+      </form>
 
-      <section className="card tables">
-        <h2>Tables on this server</h2>
-        {tables === null ? (
-          <p className="muted">Loading...</p>
-        ) : tables.length === 0 ? (
-          <p className="muted">No tables yet. Host one!</p>
-        ) : (
-          <ul>
-            {tables.map((table) => {
-              const isMine = mine?.code === table.code;
-              return (
-                <li key={table.code}>
-                  <span className="code">{table.code}</span>
-                  <span className="who">
-                    {table.players.map((p) => p.username).join(' vs ')}
-                    {table.friendsOnly && <span className="badge">friends only</span>}
-                  </span>
-                  <span className={`state ${table.status}`}>{describeTable(table)}</span>
-                  {isMine ? (
-                    <Link to={`/play/${table.code}`}>Return</Link>
-                  ) : table.status === 'waiting' ? (
-                    <Link to={`/play/${table.code}`}>Join</Link>
-                  ) : (
-                    <span className="muted">full</span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+      {/* The games as a hand of cards. Pick one to open a room. */}
+      <div className="card-fan">
+        {GAMES.map((game, index) => {
+          const offset = index - (GAMES.length - 1) / 2;
+          const fan = {
+            '--rot': `${offset * 6}deg`,
+            '--drop': `${Math.abs(offset) * 14}px`,
+          } as CSSProperties;
+          return (
+            <div key={game.key} className="fan-slot" style={fan}>
+              <GameCard game={game} onPick={host} disabled={busy} />
+            </div>
+          );
+        })}
+      </div>
+      <p className="fan-hint muted">Pick a card to open a room.</p>
 
       <ConnectionPanel />
       <Toasts />

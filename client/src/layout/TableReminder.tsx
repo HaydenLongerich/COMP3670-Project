@@ -56,7 +56,7 @@ export default function TableReminder({ signedIn }: { signedIn: boolean }) {
   const what = playing
     ? `${TABLE_GAMES[mine.game!].name} is still going`
     : mine.open
-      ? 'waiting for someone to sit down'
+      ? 'waiting for someone to join'
       : 'your opponent is picking a game with you';
 
   async function leave() {
@@ -77,13 +77,13 @@ export default function TableReminder({ signedIn }: { signedIn: boolean }) {
     <div className={`table-reminder${playing ? ' urgent' : ''}`} role="status">
       <span className="reminder-dot" aria-hidden="true" />
       <span className="reminder-text">
-        You're still at table <strong>{mine.code}</strong>: {what}.
+        You're still in room <strong>{mine.code}</strong>: {what}.
       </span>
       <Link to={`/play/${mine.code}`} className="pill dark">
-        Back to table
+        Back to room
       </Link>
       <button type="button" className="reminder-leave" disabled={busy} onClick={leave}>
-        {confirming ? 'Leave and forfeit?' : 'Leave table'}
+        {confirming ? 'Leave and forfeit?' : 'Leave room'}
       </button>
     </div>
   );

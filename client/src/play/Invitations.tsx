@@ -34,7 +34,7 @@ export function Invitations({ hideCode }: { hideCode?: string }) {
     <div className="invitations" aria-live="polite">
       {shown.map((invite) => (
         <div key={invite.code} className="banner invited">
-          <strong>{invite.from.username}</strong> invited you to play at table{' '}
+          <strong>{invite.from.username}</strong> invited you to play in room{' '}
           <strong>{invite.code}</strong>.
           <span className="actions">
             <Link to={`/play/${invite.code}`} onClick={() => dismiss(invite.code)}>

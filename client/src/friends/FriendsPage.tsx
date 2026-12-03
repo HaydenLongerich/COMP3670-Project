@@ -20,7 +20,7 @@ function activity(friend: Friend): string {
   if (!friend.online) return 'Offline';
   if (!friend.table) return 'Online';
   if (friend.table.game) return TABLE_GAMES[friend.table.game].name;
-  return friend.table.open ? 'At a table, seat free' : 'Picking a game';
+  return friend.table.open ? 'In a room, seat free' : 'Picking a game';
 }
 
 /**
@@ -124,7 +124,7 @@ export default function FriendsPage() {
           Invite
         </button>
       ) : (
-        <span className="bubble-action muted">Table full</span>
+        <span className="bubble-action muted">Room full</span>
       )}
       <button type="button" className="quiet-remove" disabled={busy} onClick={() => remove(friend)}>
         {confirming === friend.user.id ? 'Click again to remove' : 'Remove'}

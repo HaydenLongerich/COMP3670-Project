@@ -1,0 +1,236 @@
+/* Play lobby (LobbyPage.tsx): one big box with the four code slots and Join / Host, then the
+   five games as a fanned hand of cards that lift and straighten when you point at one.
+   Selectors start with .play.lobby so they beat play.css's general `.play button` rules and the
+   pop theme's button hover. */
+
+/* ---------- The big box ---------- */
+
+.play.lobby .lobby-console {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 28px 44px;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 48px 40px;
+}
+
+/* Four boxes, one big letter each. A real (invisible) input sits on top of them, so typing,
+   pasting, Enter and mobile keyboards all just work. */
+.play.lobby .code-slots {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  cursor: text;
+}
+
+.play.lobby .code-slots input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  opacity: 0;
+  font-size: 16px; /* stops phones zooming in on focus */
+  cursor: text;
+}
+
+.play.lobby .code-slots .slot {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 88px;
+  border: 3px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--surface, #ffffff);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 56px;
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 1;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+
+/* A box with a letter in it gets the hard shadow, like the other boxes on the site. */
+.play.lobby .code-slots .slot.filled {
+  box-shadow: 4px 4px 0 var(--pop-drop, var(--line-strong));
+}
+
+/* While typing, the next empty box turns pink and its outline blinks like a caret. */
+.play.lobby .code-slots:focus-within .slot.next {
+  border-color: var(--pop-pink, #ff5da2);
+  box-shadow: 4px 4px 0 var(--pop-pink, #ff5da2);
+  transform: translate(-1px, -1px);
+  animation: slot-blink 1s steps(1) infinite;
+}
+
+@keyframes slot-blink {
+  50% {
+    border-color: var(--line-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play.lobby .code-slots:focus-within .slot.next {
+    animation: none;
+  }
+}
+
+.play.lobby .console-buttons {
+  display: flex;
+  gap: 14px;
+}
+
+.play.lobby .console-btn {
+  margin: 0;
+  min-width: 150px;
+  padding: 16px 30px;
+  border: none;
+  border-radius: 999px;
+  color: var(--pop-ink, #1f1720);
+  font-size: 17px;
+  font-weight: 800;
+  text-shadow: none;
+  box-shadow: var(--gloss-shadow);
+}
+
+.play.lobby .console-btn.host {
+  background: var(--mustard);
+}
+
+.play.lobby .console-btn.join {
+  background: var(--peony);
+}
+
+.play.lobby .console-btn.host:hover:not(:disabled),
+.play.lobby .console-btn.join:hover:not(:disabled) {
+  transform: translate(-1px, -2px);
+}
+
+.play.lobby .console-btn.host:hover:not(:disabled) {
+  background: var(--mustard);
+}
+
+.play.lobby .console-btn.join:hover:not(:disabled) {
+  background: var(--peony);
+}
+
+/* ---------- The hand of cards ---------- */
+
+.play.lobby .card-fan {
+  display: flex;
+  justify-content: center;
+  padding: 56px 0 64px;
+}
+
+/* Each slot holds its card's place in the fan (tilted and dropped by --rot / --drop from
+   LobbyPage). The slot never moves, so pointing at it doesn't flicker as the card lifts. */
+.play.lobby .fan-slot {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 196px;
+  margin: 0 -12px;
+  transform: translateY(var(--drop)) rotate(var(--rot));
+  transform-origin: 50% 130%;
+  transition: translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.play.lobby .fan-slot:hover,
+.play.lobby .fan-slot:focus-within {
+  z-index: 5;
+}
+
+/* The neighbours lean out of the way of the card you point at. */
+.play.lobby .fan-slot:hover ~ .fan-slot {
+  translate: 22px 0;
+}
+
+.play.lobby .fan-slot:has(~ .fan-slot:hover) {
+  translate: -22px 0;
+}
+
+.play.lobby .fan-slot .game-card {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 10px 10px 18px;
+  border: none;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s;
+}
+
+/* Pointed at (or tabbed to): the card lifts out of the hand, straightens and grows a little. */
+.play.lobby .fan-slot:hover .game-card:not(:disabled),
+.play.lobby .fan-slot .game-card:focus-visible {
+  transform: translateY(calc(-34px - var(--drop))) rotate(calc(var(--rot) * -1)) scale(1.07);
+}
+
+.play.lobby .fan-slot .game-card:active:not(:disabled) {
+  transform: translateY(calc(-28px - var(--drop))) rotate(calc(var(--rot) * -1)) scale(1.03);
+}
+
+.play.lobby .fan-slot .game-card:disabled {
+  cursor: progress;
+}
+
+.play.lobby .fan-hint {
+  margin: 0 0 40px;
+  text-align: center;
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play.lobby .fan-slot,
+  .play.lobby .fan-slot .game-card {
+    transition: none;
+  }
+}
+
+/* Narrow screens: no room for a fan, so the cards sit in a plain grid. */
+@media (max-width: 900px) {
+  .play.lobby .card-fan {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 16px;
+    padding-top: 32px;
+  }
+
+  .play.lobby .fan-slot {
+    margin: 0;
+    transform: none;
+    translate: none !important;
+  }
+
+  .play.lobby .fan-slot:hover .game-card:not(:disabled) {
+    transform: translateY(-6px);
+  }
+}
+
+@media (max-width: 560px) {
+  .play.lobby .lobby-console {
+    padding: 32px 20px;
+  }
+
+  .play.lobby .code-slots .slot {
+    width: 54px;
+    height: 66px;
+    font-size: 40px;
+  }
+
+  .play.lobby .console-btn {
+    min-width: 0;
+    padding: 14px 22px;
+  }
+}
