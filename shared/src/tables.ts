@@ -33,24 +33,23 @@ export interface TableGameInfo {
   blurb: string;
 }
 
-/** Order the games appear in the game picker. */
-export const TABLE_GAME_ORDER: readonly TableGame[] = [
-  'tictactoe',
-  'connect4',
-  'hangman',
-  'battleship',
-  'trivia',
-  'sos',
-];
-
+/** Written in order of points (fewest first); ties keep the order they are written in. */
 export const TABLE_GAMES: Record<TableGame, TableGameInfo> = {
   tictactoe: { name: 'Tic Tac Toe', points: 1, blurb: 'Get three in a row.' },
+  hangman: { name: 'Hangman', points: 2, blurb: 'One picks a word, the other guesses it.' },
   sos: { name: 'SOS', points: 2, blurb: 'Write S or O and spell out S-O-S lines.' },
   connect4: { name: 'Connect 4', points: 3, blurb: 'Drop discs and connect four.' },
-  hangman: { name: 'Hangman', points: 2, blurb: 'One picks a word, the other guesses it.' },
   battleship: { name: 'Battleship', points: 3, blurb: 'Hide your fleet and sink theirs.' },
   trivia: { name: 'Trivia Royale', points: 5, blurb: '10 questions, 15 seconds each.' },
 };
+
+/**
+ * The order games appear everywhere (Home, the Play lobby, the game picker, profiles): by
+ * series points, fewest first. Sorted here so a new game lands in the right place by itself.
+ */
+export const TABLE_GAME_ORDER: readonly TableGame[] = (
+  Object.keys(TABLE_GAMES) as TableGame[]
+).sort((a, b) => TABLE_GAMES[a].points - TABLE_GAMES[b].points);
 
 // ---- Replies: an HTTP-style status code plus data or an error (Lect2 slide 23) -----------
 // The slide shows a few sample codes (200, 301, 400, 404, 505); 403, 409 and 500 are

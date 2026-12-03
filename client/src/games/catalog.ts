@@ -1,4 +1,4 @@
-import { TABLE_GAMES, type TableGame } from '@group22/shared';
+import { TABLE_GAMES, TABLE_GAME_ORDER, type TableGame } from '@group22/shared';
 
 // The games as shown on Home and the Play page's game shelf. Names, points and
 // blurbs come from the server's game list (TABLE_GAMES), so they always match what a
@@ -67,7 +67,8 @@ const LOOK: Record<TableGame, Look> = {
   },
 };
 
-export const GAMES: GameInfo[] = (Object.keys(LOOK) as TableGame[]).map((key) => ({
+/** In order of points, like everywhere else (TABLE_GAME_ORDER). */
+export const GAMES: GameInfo[] = TABLE_GAME_ORDER.map((key) => ({
   key,
   name: TABLE_GAMES[key].name,
   description: TABLE_GAMES[key].blurb,
