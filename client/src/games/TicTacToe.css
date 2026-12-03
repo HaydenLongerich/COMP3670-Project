@@ -55,14 +55,14 @@
   }
 
   .x-card {
-    border: 1px solid #ff69eb99;
+    border: 1px solid #e5393599;
     box-shadow:
       0 1px 2px #5a3a501f,
       0 10px 30px #5a3a501a;
   }
 
   .o-card {
-    border: 1px solid #ffdc5e99;
+    border: 1px solid #1e63c499;
     box-shadow:
       0 1px 2px #5a3a501f,
       0 10px 30px #5a3a501a;
@@ -82,11 +82,11 @@
   }
 
   .x-card h2 {
-    color: var(--text-mid, #e000c2);
+    color: #d32f2f;
   }
 
   .o-card h2 {
-    color: #ad8800;
+    color: #1e63c4;
   }
 
   .player-symbol {
@@ -96,11 +96,11 @@
   }
 
   .x-symbol {
-    color: var(--text-mid, #e000c2);
+    color: #d32f2f;
   }
 
   .o-symbol {
-    color: #ad8800;
+    color: #1e63c4;
   }
 
   /* Center section */
@@ -169,11 +169,11 @@
   }
 
   .cell.x {
-    color: var(--text-mid, #e000c2);
+    color: #d32f2f;
   }
 
   .cell.o {
-    color: #ad8800;
+    color: #1e63c4;
   }
 
   .cell:disabled {

@@ -130,14 +130,14 @@
 
   /* Every square colour, so dark mode can swap the whole sea at once (see the end of this
      file). Light mode keeps Hayden's mockup colours. */
-  --sea: #dcebf5;
-  --sea-line: #64a5c5;
-  --sea-hover: #b9d8ec;
-  --hit: radial-gradient(circle, #fa9394, #f84c4f 75%);
-  --hit-line: #f97a7c;
-  --miss: radial-gradient(circle, #94c8e2, #d2e6f0 75%);
-  --miss-line: #a7b4f9;
-  --miss-ink: #0e2bd2;
+  --sea: #b9dcf2;
+  --sea-line: #5b9cc4;
+  --sea-hover: #93c6e8;
+  --hit: radial-gradient(circle, #ff8a80, #e53935 75%);
+  --hit-line: #c62828;
+  --miss: radial-gradient(circle, #ffffff, #e6eef3 75%);
+  --miss-line: #8fb3cc;
+  --miss-ink: #37424a;
   /* The toy boats (ToyShip.tsx): hulls in the game-tile colours, ink lines, a hard shadow. */
   --toy-ink: #111111;
   --toy-shadow: #111111;
@@ -145,7 +145,7 @@
   --toy-sunk: #6e6575;
   --toy-crack: #111111;
   /* A hit on a ship: a round marker, so the ship still shows. */
-  --marker-fill: #ff5da2;
+  --marker-fill: #e53935;
   --marker-ring: #111111;
   --marker-ink: #111111;
   /* The gap around a ship: caramel, from the site palette. */

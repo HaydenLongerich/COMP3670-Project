@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { Link } from 'react-router';
+import { useNavigate } from 'react-router';
 import type { TableInvite } from '@group22/shared';
 import { socket } from '../socket';
 
@@ -27,6 +27,7 @@ function subscribe(listener: () => void) {
 
 /** The invites waiting for you. `hideCode`: the table you're already at. */
 export function Invitations({ hideCode }: { hideCode?: string }) {
+  const navigate = useNavigate();
   const all = useSyncExternalStore(subscribe, () => invites);
   const shown = all.filter((invite) => invite.code !== hideCode);
   if (shown.length === 0) return null;
@@ -37,9 +38,15 @@ export function Invitations({ hideCode }: { hideCode?: string }) {
           <strong>{invite.from.username}</strong> invited you to play in room{' '}
           <strong>{invite.code}</strong>.
           <span className="actions">
-            <Link to={`/play/${invite.code}`} onClick={() => dismiss(invite.code)}>
+            <button
+              type="button"
+              onClick={() => {
+                dismiss(invite.code);
+                navigate(`/play/${invite.code}`);
+              }}
+            >
               Join
-            </Link>
+            </button>
             <button type="button" onClick={() => dismiss(invite.code)}>
               Not now
             </button>
