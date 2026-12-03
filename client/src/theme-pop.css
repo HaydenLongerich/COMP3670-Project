@@ -513,3 +513,9 @@ h1 span,
 .site-footer p {
   opacity: 0.75;
 }
+
+/* Footer links: the hover used to turn them --ink, the footer's own colour, so they vanished.
+   Pink from the palette instead, in both modes. */
+.site-footer .footer-links a:hover {
+  color: var(--pop-pink);
+}

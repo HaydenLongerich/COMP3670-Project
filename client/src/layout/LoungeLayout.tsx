@@ -106,6 +106,7 @@ export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
             <NavLink to="/play">Play</NavLink>
             <NavLink to="/chats">Chat</NavLink>
             <NavLink to="/friends">Friends</NavLink>
+            <NavLink to="/connection">Connection</NavLink>
           </nav>
         </div>
 
@@ -144,8 +145,8 @@ export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
             <Link to="/play">Play</Link>
             <Link to="/chats">Chat</Link>
             <Link to="/friends">Friends</Link>
-            <Link to="/profile">Profile</Link>
             <Link to="/connection">Connection</Link>
+            <Link to="/profile">Profile</Link>
           </nav>
         </div>
       </footer>
