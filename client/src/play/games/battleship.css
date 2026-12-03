@@ -128,7 +128,57 @@
     margin: 0;
   }
 
+  /* Every square colour, so dark mode can swap the whole sea at once (see the end of this
+     file). Light mode keeps Hayden's mockup colours. */
+  --sea: #dcebf5;
+  --sea-line: #64a5c5;
+  --sea-hover: #b9d8ec;
+  --hit: radial-gradient(circle, #fa9394, #f84c4f 75%);
+  --hit-line: #f97a7c;
+  --miss: radial-gradient(circle, #94c8e2, #d2e6f0 75%);
+  --miss-line: #a7b4f9;
+  --miss-ink: #0e2bd2;
+  /* The toy boats (ToyShip.tsx): hulls in the game-tile colours, ink lines, a hard shadow. */
+  --toy-ink: #111111;
+  --toy-shadow: #111111;
+  --toy-cabin: #fff6e5;
+  --toy-sunk: #6e6575;
+  --toy-crack: #111111;
+  /* A hit on a ship: a round marker, so the ship still shows. */
+  --marker-fill: #ff5da2;
+  --marker-ring: #111111;
+  --marker-ink: #111111;
+  /* The gap around a ship: caramel, from the site palette. */
+  --gap-fill: #ffd7a8;
+  --gap-line: #f3a75c;
+  /* Placing: where the ship would go, and its gap. Green fits, red doesn't. */
+  --fit: #43c463;
+  --fit-line: #1f9a3d;
+  --fit-gap: #c9f2d3;
+  --fit-gap-line: #43c463;
+  --bad: #f7787c;
+  --bad-line: #e0353b;
+  --bad-gap: #fdd8d9;
+  --bad-gap-line: #f7787c;
+
+  .board .cell {
+    background: var(--sea);
+    border: 1px solid var(--sea-line);
+  }
+
+  .board .cell.hit {
+    background: var(--hit);
+    border-color: var(--hit-line);
+  }
+
+  .board .cell.miss {
+    background: var(--miss);
+    border-color: var(--miss-line);
+    color: var(--miss-ink);
+  }
+
   .cell:hover:not(:disabled) {
+    background: var(--sea-hover);
     border-color: #fadf7e;
   }
 
@@ -140,53 +190,169 @@
 
   /* The one-square gap around a ship that no other ship may use (while placing, and around
      sunk ships, where those squares are known to be empty). */
-  .cell.zone,
-  .cell.zone-preview {
-    background: repeating-linear-gradient(45deg, #fdf1e2, #fdf1e2 4px, #f6dcbd 4px, #f6dcbd 8px);
-    border: 1px dashed #e7a35e;
-  }
-
-  .cell.zone-preview {
-    background: repeating-linear-gradient(45deg, #eaf6ec, #eaf6ec 4px, #cfe9d3 4px, #cfe9d3 8px);
-    border-color: #7fb487;
-  }
-
-  .cell.zone-preview.bad {
-    background: repeating-linear-gradient(45deg, #fbeaea, #fbeaea 4px, #f3cfcf 4px, #f3cfcf 8px);
-    border-color: #fa8183;
+  .board .cell.zone {
+    background: var(--gap-fill);
+    border-color: var(--gap-line);
   }
 
   /* A miss that landed in a gap keeps its miss look. */
-  .cell.zone.miss {
-    background: radial-gradient(circle, #94c8e2, #d2e6f0 75%);
-    border-style: solid;
+  .board .cell.zone.miss {
+    background: var(--miss);
+    border-color: var(--miss-line);
   }
 
-  /* Where the ship you're placing would go: green if it fits, red if not. */
-  .cell.preview {
-    background: var(--surface-soft, #d2f0d6);
-    border-color: #9dbea1;
+  /* Where the ship you're placing would go, and the gap it needs: green if it fits, red if not. */
+  .board .cell.zone-preview {
+    background: var(--fit-gap);
+    border-color: var(--fit-gap-line);
   }
 
-  .cell.preview.bad {
-    background: var(--surface-soft, #f1d4d4);
-    border-color: #fa8183;
+  .board .cell.zone-preview.bad {
+    background: var(--bad-gap);
+    border-color: var(--bad-gap-line);
+  }
+
+  .board .cell.preview {
+    background: var(--fit);
+    border: 2px solid var(--fit-line);
+    box-shadow: 0 0 8px #43c46380;
+  }
+
+  .board .cell.preview.bad {
+    background: var(--bad);
+    border-color: var(--bad-line);
+    box-shadow: 0 0 8px #f7787c80;
+  }
+
+  .legend-ship {
+    background: var(--peony);
+    border: 1.5px solid var(--toy-ink);
+  }
+
+  .legend-hit {
+    background: var(--hit);
+  }
+
+  .legend-miss {
+    background: var(--miss);
   }
 
   .legend-zone {
-    background: repeating-linear-gradient(45deg, #fdf1e2, #fdf1e2 3px, #f0c999 3px, #f0c999 6px);
-    border: 1px dashed #e7a35e;
+    background: var(--gap-fill);
+    border: 1px solid var(--gap-line);
   }
 
-  .cell.sunk {
-    background: linear-gradient(#f1d6d6, #f8eaea);
-    border-color: #fa8183;
-    animation: none;
+  /* ---- Ships: drawn over the squares, which go see-through under them ---- */
+
+  .board {
+    position: relative;
+  }
+
+  .board .cell {
+    position: relative;
+    z-index: 1;
+  }
+
+  .ship-layer {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    left: calc(var(--c) * (var(--cell) + var(--gap)));
+    top: calc(var(--r) * (var(--cell) + var(--gap)));
+    width: calc(var(--len) * var(--cell) + (var(--len) - 1) * var(--gap));
+    height: var(--cell);
+  }
+
+  /* Vertical ships are the same drawing turned a quarter turn, bow pointing down. */
+  .ship-layer.vertical {
+    left: calc((var(--c) + 1) * (var(--cell) + var(--gap)) - var(--gap));
+    transform: rotate(90deg);
+    transform-origin: 0 0;
+  }
+
+  .ship-layer .toy-ship {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .toy-shadow {
+    fill: var(--toy-shadow);
+  }
+
+  .toy-hull {
+    fill: var(--hull);
+    stroke: var(--toy-ink);
+    stroke-width: 2.2px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .toy-cabin {
+    fill: var(--toy-cabin);
+    stroke: var(--toy-ink);
+    stroke-width: 1.6px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .toy-porthole {
+    fill: var(--toy-ink);
+  }
+
+  .toy-ship.sunk .toy-hull {
+    fill: var(--toy-sunk);
+  }
+
+  .toy-crack {
+    fill: none;
+    stroke: var(--toy-crack);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
   }
 
   /* Their ships that were still afloat, shown once the game is over. */
-  .cell.revealed {
-    opacity: 0.55;
+  .ship-layer.revealed {
+    opacity: 0.6;
+  }
+
+  /* The ship you're placing: a green ring if it fits, red if not. */
+  .ship-layer.fit,
+  .ship-layer.bad {
+    outline: 3px solid var(--fit-line);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
+  .ship-layer.bad {
+    outline-color: var(--bad-line);
+    opacity: 0.85;
+  }
+
+  .board .cell.ship,
+  .board .cell.ship:hover,
+  .board .cell.preview,
+  .board .cell.preview.bad {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .board .cell.ship.hit {
+    background: radial-gradient(
+      circle,
+      var(--marker-fill) 0 30%,
+      var(--marker-ring) 31% 38%,
+      transparent 39%
+    );
+    border-color: transparent;
+    color: var(--marker-ink);
+    font-size: 13px;
+  }
+
+  .board .cell.ship.sunk {
+    animation: none;
   }
 
   /* The latest shot. */
@@ -210,5 +376,50 @@
     &.size-large {
       --cell: 22px;
     }
+  }
+}
+
+/* Dark mode: a night sea in the site's plum and navy, with the same meanings. */
+[data-theme='dark'] .play .battleship.live {
+  --sea: #1f1b2b;
+  --sea-line: #2e2840;
+  --sea-hover: #2b2540;
+  --hit: radial-gradient(circle, #ff8f92, #d8343a 75%);
+  --hit-line: #ff8f92;
+  --miss: radial-gradient(circle, #3b7fa3, #1d3b50 75%);
+  --miss-line: #4f8fb8;
+  --miss-ink: #cdeaff;
+  --toy-cabin: none;
+  --toy-sunk: #3a3248;
+  --toy-crack: #ff86c8;
+  --marker-fill: #111111;
+  --marker-ring: #111111;
+  --marker-ink: #ff69eb;
+  --gap-fill: #2f2533;
+  --gap-line: #6b4a3c;
+  --fit: #3fcf68;
+  --fit-line: #8ff0a8;
+  --fit-gap: #173a24;
+  --fit-gap-line: #3fcf68;
+  --bad: #e0474e;
+  --bad-line: #ff9ca0;
+  --bad-gap: #3d1b22;
+  --bad-gap-line: #e0474e;
+
+  .sea .cols span,
+  .sea .rows span {
+    color: #7d6c7a;
+  }
+
+  .turn {
+    color: var(--ink-3);
+  }
+
+  .turn.you {
+    color: var(--mustard-ink);
+  }
+
+  .setup-line {
+    color: var(--ink-3);
   }
 }
