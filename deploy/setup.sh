@@ -75,8 +75,14 @@ fi
 # Reach GitHub over SSH: port 22 if it answers, else GitHub's port-443 SSH (some campus networks
 # stall one of them). Short timeouts so nothing hangs forever.
 SSH_CFG=$APP_HOME/.ssh/config
-reach() { as_app timeout 20 ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
-  -p "$2" -T "git@$1" 2>&1 | grep -qiE "successfully authenticated|permission denied"; }
+# ssh always exits non-zero here (no shell access, or key not added yet), so capture its output
+# first and only look at the text; piping it straight into grep fails under 'set -o pipefail'.
+reach() {
+  local out
+  out=$(as_app timeout 20 ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
+    -p "$2" -T "git@$1" 2>&1 || true)
+  grep -qiE "successfully authenticated|permission denied" <<<"$out"
+}
 if [ ! -f "$SSH_CFG" ]; then
   say "Checking how this VM can reach GitHub"
   if reach github.com 22; then
