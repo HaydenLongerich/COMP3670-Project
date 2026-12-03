@@ -15,7 +15,9 @@
 //   2  all five table games in `games`; a finished match can be a draw (decided_by = 'draw',
 //      no winner); v_win_record counts draws
 
-export const SCHEMA_VERSION = 2;
+//   3  group chat admins and non-reusable room IDs
+
+export const SCHEMA_VERSION = 3;
 
 const NOW = `(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`;
 
@@ -102,6 +104,40 @@ WHERE m.status = 'finished'
 GROUP BY mp.user_id, r.game_id;
 `;
 
+export const chatRoomsTable = (name: string) => /* sql */ `
+CREATE TABLE ${name} (
+    room_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    name           TEXT,                                -- null for DMs
+    type           TEXT NOT NULL CHECK (type IN ('dm', 'group')),
+    created_by     INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
+    created_at     TEXT NOT NULL DEFAULT ${NOW},
+    CHECK (type = 'dm' OR name IS NOT NULL)
+);
+`;
+
+export const roomMembersTable = (name: string) => /* sql */ `
+CREATE TABLE ${name} (
+    room_id        INTEGER NOT NULL REFERENCES chat_rooms(room_id) ON DELETE CASCADE,
+    user_id        INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    role           TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('owner', 'admin', 'member')),
+    joined_at      TEXT NOT NULL DEFAULT ${NOW},
+    PRIMARY KEY (room_id, user_id)
+) WITHOUT ROWID;
+`;
+
+export const ROOM_MEMBER_RULES = /* sql */ `
+CREATE INDEX idx_room_members_user ON room_members (user_id);
+
+-- Groups hold at most 10 people, DMs exactly 2
+CREATE TRIGGER trg_room_size_limit
+BEFORE INSERT ON room_members
+WHEN (SELECT COUNT(*) FROM room_members WHERE room_id = NEW.room_id) >=
+     (SELECT CASE type WHEN 'dm' THEN 2 ELSE 10 END FROM chat_rooms WHERE room_id = NEW.room_id)
+BEGIN
+    SELECT RAISE(ABORT, 'room is full');
+END;
+`;
+
 export const schema = /* sql */ `
 -- -------------------------------------------------------------------
 -- Users and login sessions
@@ -169,32 +205,9 @@ CREATE INDEX idx_friendships_user2 ON friendships (user_id_2);
 -- -------------------------------------------------------------------
 -- Chat rooms: DMs or groups of up to 10, also used as game lobbies
 -- -------------------------------------------------------------------
-CREATE TABLE chat_rooms (
-    room_id        INTEGER PRIMARY KEY,
-    name           TEXT,                                -- null for DMs
-    type           TEXT NOT NULL CHECK (type IN ('dm', 'group')),
-    created_by     INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
-    created_at     TEXT NOT NULL DEFAULT ${NOW},
-    CHECK (type = 'dm' OR name IS NOT NULL)
-);
-
-CREATE TABLE room_members (
-    room_id        INTEGER NOT NULL REFERENCES chat_rooms(room_id) ON DELETE CASCADE,
-    user_id        INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-    role           TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('owner', 'member')),
-    joined_at      TEXT NOT NULL DEFAULT ${NOW},
-    PRIMARY KEY (room_id, user_id)
-) WITHOUT ROWID;
-CREATE INDEX idx_room_members_user ON room_members (user_id);
-
--- Groups hold at most 10 people, DMs exactly 2
-CREATE TRIGGER trg_room_size_limit
-BEFORE INSERT ON room_members
-WHEN (SELECT COUNT(*) FROM room_members WHERE room_id = NEW.room_id) >=
-     (SELECT CASE type WHEN 'dm' THEN 2 ELSE 10 END FROM chat_rooms WHERE room_id = NEW.room_id)
-BEGIN
-    SELECT RAISE(ABORT, 'room is full');
-END;
+${chatRoomsTable('chat_rooms')}
+${roomMembersTable('room_members')}
+${ROOM_MEMBER_RULES}
 
 -- -------------------------------------------------------------------
 -- Tournaments and brackets

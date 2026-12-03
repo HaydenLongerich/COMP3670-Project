@@ -8,7 +8,10 @@ import {
   GAMES_SEED,
   MATCH_VIEWS,
   MATCHES_INDEX,
+  ROOM_MEMBER_RULES,
+  chatRoomsTable,
   matchesTable,
+  roomMembersTable,
   schema,
   SCHEMA_VERSION,
 } from './schema';
@@ -54,6 +57,7 @@ function migrate(conn: DatabaseSync): void {
 
   // One step per version, for databases made by older code.
   if (current < 2) migrateToV2(conn);
+  if (current < 3) migrateToV3(conn);
 }
 
 /**
@@ -94,6 +98,35 @@ function migrateToV2(conn: DatabaseSync): void {
     conn.exec('PRAGMA foreign_keys = ON;');
   }
   console.log(`[db] upgraded ${config.dbPath} to schema v2`);
+}
+
+/** Keep room IDs and history while adding the admin role and preventing ID reuse on deletion. */
+function migrateToV3(conn: DatabaseSync): void {
+  conn.exec('PRAGMA foreign_keys = OFF;');
+  conn.exec('BEGIN');
+  try {
+    conn.exec(`
+      ${chatRoomsTable('chat_rooms_v3')}
+      INSERT INTO chat_rooms_v3 SELECT * FROM chat_rooms;
+      ${roomMembersTable('room_members_v3')}
+      INSERT INTO room_members_v3 SELECT * FROM room_members;
+      DROP TABLE room_members;
+      DROP TABLE chat_rooms;
+      ALTER TABLE chat_rooms_v3 RENAME TO chat_rooms;
+      ALTER TABLE room_members_v3 RENAME TO room_members;
+      ${ROOM_MEMBER_RULES}
+    `);
+    if (conn.prepare('PRAGMA foreign_key_check').get()) {
+      throw new Error('Group chat migration would break a foreign key.');
+    }
+    conn.exec('PRAGMA user_version = 3; COMMIT;');
+  } catch (error) {
+    conn.exec('ROLLBACK');
+    throw error;
+  } finally {
+    conn.exec('PRAGMA foreign_keys = ON;');
+  }
+  console.log(`[db] upgraded ${config.dbPath} to schema v3`);
 }
 
 export const db = open(config.dbPath);

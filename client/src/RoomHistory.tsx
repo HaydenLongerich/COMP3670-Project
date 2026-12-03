@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { socket } from './socket';
 import type { ChatMessage } from '@group22/shared';
 
@@ -8,28 +8,33 @@ function mergeMessages(current: ChatMessage[] | null, incoming: ChatMessage[]): 
   return [...byId.values()].sort((left, right) => Number(left.id) - Number(right.id));
 }
 
-export default function RoomHistory({ roomId }: { roomId: string }) {
+const messageTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+
+export default function RoomHistory({
+  roomId,
+  username,
+}: {
+  roomId: string;
+  username: string | null;
+}) {
   const [messages, setMessages] = useState<ChatMessage[] | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(false);
+  const [refresh, setRefresh] = useState(0);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
   const historyRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const followLatest = useRef(true);
 
   useEffect(() => {
     const history = historyRef.current;
-
-    if (history) {
-      history.scrollTop = history.scrollHeight;
-    }
+    if (history && followLatest.current) history.scrollTop = history.scrollHeight;
   }, [messages]);
 
   async function handleSend(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-
     const body = draft.trim();
-    if (body === '' || sending) return;
+    if (!body || sending) return;
 
     if (!socket.connected) {
       setSendError('Connecting to chat. Your draft is still here.');
@@ -37,106 +42,129 @@ export default function RoomHistory({ roomId }: { roomId: string }) {
       return;
     }
 
-    inputRef.current?.focus();
+    event.currentTarget.querySelector('input')?.focus();
     setSending(true);
     setSendError('');
-
     try {
       const reply = await socket.timeout(5000).emitWithAck('chat:send', { roomId, body });
-
       if (!reply.ok) {
         setSendError(reply.error);
         return;
       }
-
+      followLatest.current = true;
       setMessages((current) => mergeMessages(current, [reply.data]));
       setDraft('');
     } catch {
-      setSendError('No reply from the server. Check the room history before retrying.');
+      setSendError('No reply from the server. Check the messages before retrying.');
     } finally {
       setSending(false);
     }
   }
 
   useEffect(() => {
-    let active = true;
-    let historyRequest: AbortController | undefined;
+    let pending: AbortController | undefined;
 
     async function loadHistory() {
-      historyRequest?.abort();
-      const controller = new AbortController();
-      historyRequest = controller;
+      pending?.abort();
+      const request = new AbortController();
+      pending = request;
 
       try {
-        const response = await fetch(`/api/rooms/${roomId}/messages`, { signal: controller.signal });
+        const response = await fetch('/api/rooms/' + roomId + '/messages', {
+          signal: request.signal,
+        });
         if (!response.ok) throw new Error('Could not load messages');
         const history: ChatMessage[] = await response.json();
-        if (controller.signal.aborted) return;
+        if (request.signal.aborted) return;
         setMessages((current) => mergeMessages(current, history));
-        setError('');
+        setError(false);
       } catch {
-        if (!controller.signal.aborted) setError('Could not load messages');
+        if (!request.signal.aborted) setError(true);
       }
     }
 
     function onMessage(message: ChatMessage) {
-      if (message.roomId !== roomId) return;
-
-      setMessages((current) => mergeMessages(current, [message]));
-    }
-
-    function joinRoom() {
-      setSendError('');
-      socket.emit('room:join', roomId, (reply) => {
-        if (!active) return;
-        if (reply.ok) void loadHistory();
-        else console.error(reply.error);
-      });
+      if (message.roomId === roomId) {
+        setMessages((current) => mergeMessages(current, [message]));
+      }
     }
 
     socket.on('chat:message', onMessage);
-    socket.on('connect', joinRoom);
+    socket.on('connect', loadHistory);
     void loadHistory();
-    if (socket.connected) joinRoom();
-
     return () => {
-      active = false;
-      historyRequest?.abort();
+      pending?.abort();
       socket.off('chat:message', onMessage);
-      socket.off('connect', joinRoom);
-      if (socket.connected) socket.emit('room:leave', roomId);
+      socket.off('connect', loadHistory);
     };
-  }, [roomId]);
+  }, [roomId, refresh]);
 
-  if (error) return <p>{error}</p>;
-  if (messages === null) return <p>Loading messages…</p>;
   return (
-    <section className="chat-panel" aria-label="Room chat">
-      <div className="chat-history" ref={historyRef}>
-        {messages.length === 0 ? (
-          <p>No messages yet.</p>
-        ) : (
-          <ul>
-            {messages.map((message) => (
-              <li key={message.id}>
-                <strong>{message.sender.username}</strong> {message.body}
-                <time className="chat-timestamp" dateTime={message.sentAt}>{new Date(message.sentAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</time>
-              </li>
-            ))}
+    <section className="chat-panel" aria-label="Chat thread">
+      <div
+        className="chat-history"
+        ref={historyRef}
+        onScroll={(event) => {
+          const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
+          followLatest.current = scrollHeight - scrollTop - clientHeight < 80;
+        }}
+      >
+        {error && (
+          <p className="inbox-note" role="alert">
+            Could not load messages.{' '}
+            <button type="button" onClick={() => setRefresh((current) => current + 1)}>
+              Retry
+            </button>
+          </p>
+        )}
+        {!error && !messages && (
+          <p className="inbox-note" role="status">
+            Loading messages…
+          </p>
+        )}
+        {!error && messages?.length === 0 && (
+          <p className="inbox-note">No messages yet. Say hello!</p>
+        )}
+        {messages && (
+          <ul aria-label="Messages">
+            {messages.map((message) => {
+              const mine = message.sender.username === username;
+              return (
+                <li key={message.id} data-mine={mine}>
+                  <div className="chat-message-meta">
+                    <strong>{mine ? 'You' : message.sender.username}</strong>
+                    <time dateTime={message.sentAt}>
+                      {messageTime.format(new Date(message.sentAt))}
+                    </time>
+                  </div>
+                  <p className="chat-bubble">{message.body}</p>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
       <form onSubmit={handleSend} className="chat-composer">
-        <label>
-          Message
-          <input value={draft} onChange={(event) => setDraft(event.target.value)} readOnly={sending} ref={inputRef} />
-        </label>
-        <button type="submit" disabled={sending || draft.trim() === ''}>
+        <input
+          aria-label="Message"
+          placeholder="Write a message…"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          readOnly={sending}
+        />
+        <button
+          className="pill dark"
+          type="submit"
+          disabled={sending || !draft.trim() || !messages}
+        >
           {sending ? 'Sending…' : 'Send'}
         </button>
-        {sendError && <p role="alert">{sendError}</p>}
+        {sendError && (
+          <p className="inbox-error" role="alert">
+            {sendError}
+          </p>
+        )}
       </form>
     </section>
   );
-
 }

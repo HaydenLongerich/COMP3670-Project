@@ -3,10 +3,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { config } from './config';
-import { createSocketServer, disconnectSession } from './socket';
+import { createSocketServer, disconnectSession, userRoom } from './socket';
 import * as argon2 from 'argon2';
 import cookieParser from 'cookie-parser';
-import chatRouter from './routes/chat';
+import createChatRouter from './routes/chat';
 import profileRouter from './routes/profile';
 import {
   createSession,
@@ -147,7 +147,10 @@ app.post('/api/login', async (req, res) => {
   res.json({ message: 'Login successful' });
 });
 
-app.use('/api/rooms', chatRouter);
+app.use(
+  '/api/rooms',
+  createChatRouter((memberIds) => io.to(memberIds.map(userRoom)).emit('chat:rooms-changed')),
+);
 app.use('/api/profile', profileRouter);
 
 // In production the server also serves the built React app (one origin, no CORS).

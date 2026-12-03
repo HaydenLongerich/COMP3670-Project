@@ -1,38 +1,60 @@
 // Chat helpers, ready for the 'chat:send' and 'room:join' socket handlers.
 // They return the same shapes as shared/src/models.ts.
-import type { ChatMessage, RoomId, UserId } from '@group22/shared';
+import type { ChatMessage, ChatRoomSummary, RoomId, UserId } from '@group22/shared';
 import { db, fromId, toId, transaction } from './connection';
 
-export interface RoomSummary {
-  id: RoomId;
+interface NewRoom {
   type: 'dm' | 'group';
-  name: string | null;
-  latestMessage: ChatMessage | null;
+  name?: string;
+  createdBy: UserId;
+  memberIds: UserId[];
+}
+
+function insertRoom(opts: NewRoom): RoomId {
+  const { lastInsertRowid } = db
+    .prepare('INSERT INTO chat_rooms (name, type, created_by) VALUES (?, ?, ?)')
+    .run(opts.name ?? null, opts.type, Number(opts.createdBy));
+  const roomId = Number(lastInsertRowid);
+  const add = db.prepare('INSERT INTO room_members (room_id, user_id, role) VALUES (?, ?, ?)');
+  add.run(roomId, Number(opts.createdBy), 'owner');
+  for (const id of new Set(opts.memberIds)) {
+    if (id !== opts.createdBy) add.run(roomId, Number(id), 'member');
+  }
+  return toId(roomId);
 }
 
 /**
  * Create a DM or group and add its members. The creator becomes the owner.
  * Throws 'room is full' if there are more than 10 members (2 for a DM).
  */
-export function createRoom(opts: {
-  type: 'dm' | 'group';
-  name?: string;
-  createdBy: UserId;
-  memberIds: UserId[];
-}): RoomId {
-  return transaction(() => {
-    const { lastInsertRowid } = db
-      .prepare('INSERT INTO chat_rooms (name, type, created_by) VALUES (?, ?, ?)')
-      .run(opts.name ?? null, opts.type, Number(opts.createdBy));
-    const roomId = Number(lastInsertRowid);
+export function createRoom(opts: NewRoom): RoomId {
+  return transaction(() => insertRoom(opts));
+}
 
-    const add = db.prepare('INSERT INTO room_members (room_id, user_id, role) VALUES (?, ?, ?)');
-    add.run(roomId, Number(opts.createdBy), 'owner');
-    for (const id of new Set(opts.memberIds)) {
-      if (id !== opts.createdBy) add.run(roomId, Number(id), 'member');
-    }
-    return toId(roomId);
+export function openDirectRoom(userId: UserId, peerId: UserId): RoomId {
+  return transaction(() => {
+    const existing = db
+      .prepare(
+        `SELECT r.room_id
+         FROM room_members mine
+         JOIN room_members peer ON peer.room_id = mine.room_id AND peer.user_id = ?
+         JOIN chat_rooms r ON r.room_id = mine.room_id AND r.type = 'dm'
+         WHERE mine.user_id = ?
+         ORDER BY r.room_id
+         LIMIT 1`,
+      )
+      .get(Number(peerId), Number(userId)) as { room_id: number } | undefined;
+    return existing
+      ? toId(existing.room_id)
+      : insertRoom({ type: 'dm', createdBy: userId, memberIds: [peerId] });
   });
+}
+
+export function listRoomMemberIds(roomId: RoomId): UserId[] {
+  const rows = db
+    .prepare('SELECT user_id FROM room_members WHERE room_id = ?')
+    .all(Number(roomId)) as { user_id: number }[];
+  return rows.map((row) => toId(row.user_id));
 }
 
 export function isRoomMember(roomId: RoomId, userId: UserId): boolean {
@@ -46,17 +68,38 @@ export function isRoomMember(roomId: RoomId, userId: UserId): boolean {
 }
 
 /** Rooms a user belongs to, for the chat sidebar. */
-export function listRoomsForUser(userId: UserId): RoomSummary[] {
+export function listRoomsForUser(userId: UserId): ChatRoomSummary[] {
   const rows = db
     .prepare(
-      `SELECT r.room_id, r.type, r.name
+      `SELECT r.room_id, r.type, r.name, u.user_id AS peer_id, u.username AS peer_name
        FROM room_members m JOIN chat_rooms r ON r.room_id = m.room_id
+       LEFT JOIN room_members peer
+         ON r.type = 'dm' AND peer.room_id = r.room_id AND peer.user_id <> m.user_id
+       LEFT JOIN users u ON u.user_id = peer.user_id
        WHERE m.user_id = ?
        ORDER BY r.type, r.name`,
     )
-    .all(Number(userId)) as { room_id: number; type: 'dm' | 'group'; name: string | null}[];
+    .all(Number(userId)) as {
+    room_id: number;
+    type: 'dm' | 'group';
+    name: string | null;
+    peer_id: number | null;
+    peer_name: string | null;
+  }[];
 
-  return rows.map((r) => ({ id: toId(r.room_id), type: r.type, name: r.name, latestMessage: getRecentMessages(toId(r.room_id), 1)[0] ?? null }));
+  return rows.map((row) => {
+    const id = toId(row.room_id);
+    return {
+      id,
+      type: row.type,
+      name: row.name,
+      peer:
+        row.peer_id !== null && row.peer_name !== null
+          ? { id: toId(row.peer_id), username: row.peer_name }
+          : null,
+      latestMessage: getRecentMessages(id, 1)[0] ?? null,
+    };
+  });
 }
 
 /** Save a chat message and return it as a ChatMessage, ready to broadcast. */
