@@ -408,6 +408,13 @@
     font-size: 13px;
   }
 
+  .setup-caption {
+    align-self: center;
+    margin-right: 8px;
+    color: var(--ink-3, #816175);
+    font-size: 13px;
+  }
+
   .setup-sizes {
     display: flex;
     justify-content: center;
@@ -429,11 +436,11 @@
       border-left: none;
     }
 
-    button:first-child {
+    button:first-of-type {
       border-radius: 8px 0 0 8px;
     }
 
-    button:last-child {
+    button:last-of-type {
       border-radius: 0 8px 8px 0;
     }
 

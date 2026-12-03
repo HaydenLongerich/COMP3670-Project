@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { TABLE_GAMES, type GameMove, type TableReply, type TableView } from '@group22/shared';
+import {
+  TABLE_GAMES,
+  type GameMove,
+  type Proposal,
+  type TableReply,
+  type TableView,
+} from '@group22/shared';
 import { api, toastError } from './api';
 import { gameOf, renderBoard, isPlayable } from './boards';
 import ConnectionPanel from './ConnectionPanel';
@@ -145,7 +151,7 @@ function TableScreen({ code }: { code: string }) {
           table={view}
           busy={busy}
           onPropose={(game, options) =>
-            void run(() => api.propose({ kind: 'play', game, options }))
+            void run(() => api.propose({ kind: 'play', game, options } as Proposal))
           }
         />
       )}

@@ -11,6 +11,7 @@
     "test": "node --import tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
+    "an-array-of-english-words": "^2.0.0",
     "argon2": "^0.45.2",
     "cookie-parser": "^1.4.7",
     "express": "^5.3.0",

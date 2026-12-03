@@ -9,6 +9,76 @@
     padding: 0;
   }
 
+  /* Tried letters: solid green if in the word, red if not, so they stand out from the
+     outlined letters still to try. */
+  .key.correct,
+  .key.correct:disabled {
+    opacity: 1;
+    background: #43c463;
+    border: 2px solid #111111;
+    color: #111111;
+    font-weight: bold;
+    box-shadow: 2px 2px 0 #111111;
+  }
+
+  .key.wrong,
+  .key.wrong:disabled {
+    opacity: 1;
+    background: #f3dde6;
+    border: 2px solid #e0353b;
+    color: #e0353b;
+    font-weight: bold;
+    box-shadow: none;
+  }
+
+  /* Letters still to try go faint while you can't guess (picking, or it's your word). */
+  .key:disabled:not(.correct, .wrong) {
+    opacity: 0.45;
+  }
+
+  .tried {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 14px;
+    margin: -12px 0 22px;
+    font-size: 15px;
+  }
+
+  .tried b {
+    letter-spacing: 3px;
+  }
+
+  .tried .hits b {
+    color: #1f9a3d;
+  }
+
+  .tried .misses b {
+    color: #e0353b;
+  }
+
+  /* Between rounds: who got it, the whole word, and Next round. */
+  .round-result {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  .round-result.solved {
+    color: #1f9a3d;
+  }
+
+  .round-result.out {
+    color: #e0353b;
+  }
+
+  .next-round {
+    display: block;
+    margin: 24px auto 0;
+    min-width: 180px;
+    font-size: 17px;
+  }
+
   .letter-box.missed {
     color: var(--text-mid, #d8090c);
     border-bottom-color: #fa8183;
@@ -19,100 +89,107 @@
     color: #1cc430;
   }
 
-  /* The race: one lane per player, in their seat colour (blue seat 1, gold seat 2). */
-  .race {
+  .letter-box.secret {
+    color: var(--ink-3, #b9a0b2);
+    opacity: 0.55;
+  }
+
+  /* Round, score and who picks, above the board. */
+  .match-bar {
     max-width: 760px;
-    margin: 0 auto 25px;
-    display: grid;
-    gap: 8px;
-  }
-
-  .lane {
-    display: grid;
-    grid-template-columns: 110px 1fr 260px;
+    margin: 0 auto 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: center;
-    gap: 12px;
-    text-align: left;
+    gap: 8px 16px;
+    font-size: 15px;
   }
 
-  .lane .who {
+  .match-bar .round,
+  .match-bar .picker {
+    color: var(--ink-3, #816175);
+  }
+
+  .match-bar .score {
     font-weight: bold;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: 18px;
   }
 
-  .lane .track {
-    height: 12px;
-    background: var(--surface-soft, #f3e8ef);
-    border-radius: 10px;
-    overflow: hidden;
-
-    div {
-      height: 100%;
-      transition: width 0.3s;
-    }
+  .seat-you {
+    color: var(--text-mid, #e000c2);
   }
 
-  .lane .count {
-    color: #816175;
+  .seat-them {
+    color: var(--mustard-ink, #ad8800);
+  }
+
+  .last-round {
+    max-width: 760px;
+    margin: 0 auto 18px;
+    color: var(--ink-3, #816175);
     font-size: 14px;
   }
 
-  .lane.seat0 {
-    .who {
-      color: var(--text-mid, #e000c2);
-    }
-    .track div {
-      background: #ff69eb;
-    }
+  /* The picker's word form. */
+  .pick-word,
+  .waiting {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
-  .lane.seat1 {
-    .who {
-      color: #ad8800;
-    }
-    .track div {
-      background: var(--surface-soft, #ffdc5e);
-    }
+  .pick-word .category,
+  .waiting .category {
+    margin-bottom: 25px;
   }
 
-  .lane.out .count {
+  .pick-word input {
+    width: min(320px, 100%);
+    font-size: 26px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .pick-word .hint {
+    min-height: 1.3em;
+    margin: 14px 0 20px;
+    color: var(--ink-3, #816175);
+    font-size: 14px;
+  }
+
+  .pick-word .hint.bad {
     color: var(--text-mid, #d8090c);
-  }
-
-  .lane.solved .count {
-    color: #1cc430;
-  }
-
-  .race .small {
-    margin: 4px 0 0;
-    font-size: 13px;
   }
 }
 
-/* Narrow (phones): name and count on one line, the progress bar under them. */
-@container (max-width: 560px) {
-  .play .hangman.live {
-    .lane {
-      grid-template-columns: 1fr auto;
-      grid-template-areas:
-        'who count'
-        'track track';
-      row-gap: 4px;
-    }
+[data-theme='dark'] .play .hangman.live {
+  .letter-box.missed {
+    color: #ff8f92;
+  }
 
-    .lane .who {
-      grid-area: who;
-    }
+  .round-result.solved {
+    color: #6fe08f;
+  }
 
-    .lane .count {
-      grid-area: count;
-      font-size: 13px;
-    }
+  .round-result.out {
+    color: #ff8f92;
+  }
 
-    .lane .track {
-      grid-area: track;
-    }
+  .key.wrong,
+  .key.wrong:disabled {
+    background: #3d1b22;
+    border-color: #ff8f92;
+    color: #ff8f92;
+  }
+
+  .tried .hits b {
+    color: #6fe08f;
+  }
+
+  .tried .misses b {
+    color: #ff8f92;
   }
 }

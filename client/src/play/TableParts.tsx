@@ -6,10 +6,13 @@ import {
   BATTLESHIP_SIZES,
   BATTLESHIP_SIZE_RULES,
   DEFAULT_BATTLESHIP_OPTIONS,
+  HANGMAN_ROUNDS,
   TABLE_GAMES,
   TABLE_GAME_ORDER,
   describeBattleshipOptions,
+  describeHangmanOptions,
   type BattleshipOptions,
+  type HangmanOptions,
   type Friend,
   type GameOptions,
   type Proposal,
@@ -40,13 +43,15 @@ export function seriesPoints(history: SeriesResult[]): [number, number] {
 
 const pts = (n: number) => `+${n} ${n === 1 ? 'point' : 'points'}`;
 
-export function describeProposal(proposal: Proposal): string {
+export function describeProposal(proposal: Proposal, table: TableView): string {
   if (proposal.kind === 'play') {
     const info = TABLE_GAMES[proposal.game];
-    const setup =
-      proposal.game === 'battleship' && proposal.options
-        ? `, ${describeBattleshipOptions(proposal.options)}`
-        : '';
+    let setup = '';
+    if (proposal.game === 'battleship' && proposal.options) {
+      setup = `, ${describeBattleshipOptions(proposal.options)}`;
+    } else if (proposal.game === 'hangman' && proposal.options) {
+      setup = `, ${describeHangmanOptions(proposal.options, (seat) => nameOf(table, seat))}`;
+    }
     return `play ${info.name} (${pts(info.points)}${setup})`;
   }
   return proposal.kind === 'end' ? 'end the series' : 'start a new series';
@@ -261,7 +266,7 @@ export function ProposalBanner({
     return (
       <div className="banner outgoing">
         Waiting for {nameOf(table, other(table.you))} to answer:{' '}
-        {describeProposal(pending.proposal)}
+        {describeProposal(pending.proposal, table)}
         <button type="button" disabled={busy} onClick={onCancel}>
           Cancel
         </button>
@@ -271,7 +276,8 @@ export function ProposalBanner({
 
   return (
     <div className="banner incoming">
-      <strong>{nameOf(table, pending.by)}</strong> wants to {describeProposal(pending.proposal)}.
+      <strong>{nameOf(table, pending.by)}</strong> wants to{' '}
+      {describeProposal(pending.proposal, table)}.
       <span className="actions">
         <button type="button" className="green" disabled={busy} onClick={() => onRespond(true)}>
           Accept
@@ -297,6 +303,15 @@ export function GamePicker({
   const waitingOnMe = !!table.proposal;
   // Battleship's setup, kept here so "Play again" reuses it.
   const [battleship, setBattleship] = useState<BattleshipOptions>(DEFAULT_BATTLESHIP_OPTIONS);
+  const [hangman, setHangman] = useState<HangmanSetupChoice>(DEFAULT_HANGMAN_CHOICE);
+  const setupFor = (game: TableGame): GameOptions | undefined => {
+    if (game === 'battleship') return battleship;
+    if (game === 'hangman') {
+      const first = hangman.first === 'me' ? table.you : other(table.you);
+      return { rounds: hangman.rounds, order: hangman.order, first };
+    }
+    return undefined;
+  };
   return (
     <div className="picker">
       <h2>{table.history.length === 0 ? 'Pick the first game' : 'Pick the next game'}</h2>
@@ -312,11 +327,18 @@ export function GamePicker({
               {game === 'battleship' && ready && (
                 <BattleshipSetup options={battleship} onChange={setBattleship} />
               )}
+              {game === 'hangman' && ready && (
+                <HangmanSetup
+                  choice={hangman}
+                  them={nameOf(table, other(table.you))}
+                  onChange={setHangman}
+                />
+              )}
               <button
                 type="button"
                 className="gold"
                 disabled={!ready || busy || waitingOnMe}
-                onClick={() => onPropose(game, game === 'battleship' ? battleship : undefined)}
+                onClick={() => onPropose(game, setupFor(game))}
               >
                 {!ready ? 'Coming soon' : lastGame === game ? 'Play again' : 'Propose'}
               </button>
@@ -367,6 +389,100 @@ function BattleshipSetup({
           Small ships (+{BATTLESHIP_SIZE_RULES[options.size].smallShips})
         </span>
       </label>
+    </div>
+  );
+}
+
+/** Hangman's setup as the proposer sees it: "me" / "them" rather than seats. */
+interface HangmanSetupChoice {
+  rounds: HangmanOptions['rounds'];
+  order: HangmanOptions['order'];
+  first: 'me' | 'them';
+}
+
+const DEFAULT_HANGMAN_CHOICE: HangmanSetupChoice = { rounds: 1, order: 'alternate', first: 'me' };
+
+/** A row of buttons where one is chosen. */
+function Choice<T extends string | number>({
+  label,
+  caption,
+  value,
+  options,
+  disabled = false,
+  onChange,
+}: {
+  label: string;
+  /** Short text in front of the buttons, like "Rounds". */
+  caption?: string;
+  value: T;
+  options: { value: T; label: string; title?: string }[];
+  disabled?: boolean;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="setup-sizes" role="radiogroup" aria-label={label}>
+      {caption && <span className="setup-caption">{caption}</span>}
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          role="radio"
+          aria-checked={value === option.value}
+          className={value === option.value ? 'chosen' : ''}
+          title={option.title}
+          disabled={disabled}
+          onClick={() => onChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Hangman's setup on its picker card: rounds, how the word picker is chosen, who goes first. */
+function HangmanSetup({
+  choice,
+  them,
+  onChange,
+}: {
+  choice: HangmanSetupChoice;
+  them: string;
+  onChange: (choice: HangmanSetupChoice) => void;
+}) {
+  const random = choice.order === 'random';
+  return (
+    <div className="game-setup">
+      <Choice
+        label="Rounds"
+        caption="Rounds"
+        value={choice.rounds}
+        options={HANGMAN_ROUNDS.map((rounds) => ({
+          value: rounds,
+          label: String(rounds),
+          title: rounds === 1 ? 'One round' : `Best of ${rounds} rounds`,
+        }))}
+        onChange={(rounds) => onChange({ ...choice, rounds })}
+      />
+      <Choice
+        label="Who picks the word"
+        value={choice.order}
+        options={[
+          { value: 'alternate', label: 'Take turns', title: 'The word picker swaps each round' },
+          { value: 'random', label: 'Random', title: 'The word picker is drawn each round' },
+        ]}
+        onChange={(order) => onChange({ ...choice, order })}
+      />
+      <Choice
+        label="Who picks first"
+        value={choice.first}
+        disabled={random}
+        options={[
+          { value: 'me', label: 'Me first', title: 'You pick the first word' },
+          { value: 'them', label: 'Them first', title: `${them} picks the first word` },
+        ]}
+        onChange={(first) => onChange({ ...choice, first })}
+      />
     </div>
   );
 }
