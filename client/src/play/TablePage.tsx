@@ -15,12 +15,10 @@ import {
   FinalScoreboard,
   GamePicker,
   InviteCard,
+  OpenSeats,
   ProposalBanner,
-  SeriesLog,
   describeResult,
-  nameOf,
-  other,
-  seriesPoints,
+  othersAt,
 } from './TableParts';
 import { initials } from '../initials';
 import PageBackground, { TABLE_GAME_BACKGROUNDS } from '../layout/PageBackground';
@@ -52,7 +50,7 @@ function statusLine(table: TableView): string {
   const last = table.history.at(-1);
   switch (table.status) {
     case 'waiting':
-      return 'Waiting for a second player.';
+      return 'Waiting for someone to join.';
     case 'choosing':
       return last ? `${describeResult(table, last)}. Pick the next game.` : 'Pick a game to start.';
     case 'playing': {
@@ -69,6 +67,8 @@ function TableScreen({ code }: { code: string }) {
   const { view, error, connected } = useTable(code);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState<'forfeit' | 'leave' | null>(null);
+  /** The drawer's tab; until picked, Series once a game has been played, else Room. */
+  const [drawerTab, setDrawerTab] = useState<'series' | 'room' | null>(null);
 
   /** Send a request; buttons are disabled until the reply comes back. */
   async function run<T>(request: () => Promise<TableReply<T>>): Promise<TableReply<T>> {
@@ -120,7 +120,10 @@ function TableScreen({ code }: { code: string }) {
   }
 
   const playing = view.status === 'playing';
-  const opponentHere = view.players[other(view.you)] !== null;
+  // Gave up a game that goes on without you (Trivia with three or more): nothing to forfeit.
+  const live = view.game;
+  const out = playing && live?.game === 'trivia' && live.view.out[view.you] === true;
+  const othersHere = othersAt(view).length > 0;
   const proposalBanner = (
     <ProposalBanner
       table={view}
@@ -132,7 +135,6 @@ function TableScreen({ code }: { code: string }) {
 
   const game = gameOf(view);
 
-  const points = seriesPoints(view.history);
   const info = game ? TABLE_GAMES[game.game] : null;
   const title = info ? info.name : statusTitle(view);
   const subtitle = info
@@ -143,29 +145,70 @@ function TableScreen({ code }: { code: string }) {
       ? `${view.history.length} played so far`
       : '';
 
-  // Broadcast layout: a scoreboard band, the game in the middle with the room's news beside it,
-  // and the series and buttons along the bottom. Sized to the window, so nothing scrolls.
+  const kicker = `Room ${view.code}${playing ? ` · game ${view.history.length + 1}` : ''}`;
+  const tab = drawerTab ?? (view.history.length > 0 ? 'series' : 'room');
+
+  // Rail and drawer: the players down a slim rail on the left, the game in the middle under
+  // one header line, and the series and room details in a drawer on the right. Sized to the
+  // window, so the page never scrolls; only a game too big for its space scrolls inside it.
   return (
     <div className="page play table-page room">
       {/* While a game is on the table, show that game's background. */}
       {game && <PageBackground name={TABLE_GAME_BACKGROUNDS[game.game]} />}
 
-      <header className="room-band" aria-label="Scoreboard">
-        <SeatPanel table={view} seat={0} points={points[0]} />
-        <div className="room-title">
-          <small>
-            Room {view.code}
-            {view.history.length > 0 && view.status === 'playing'
-              ? ` · game ${view.history.length + 1}`
-              : ''}
-          </small>
-          <h1>{title}</h1>
-          {subtitle && <span>{subtitle}</span>}
-        </div>
-        <SeatPanel table={view} seat={1} points={points[1]} />
-      </header>
+      <nav className="room-rail" aria-label="Players">
+        {view.players.map((player, seat) => (
+          <RailSeat key={seat} table={view} seat={seat} />
+        ))}
+        <button
+          type="button"
+          className="red leave"
+          disabled={busy}
+          onClick={() => (playing ? confirmThen('leave', () => void leave()) : void leave())}
+        >
+          {confirming === 'leave' ? 'Sure? You lose' : 'Leave'}
+        </button>
+      </nav>
 
-      <div className="room-main">
+      <main className="room-main">
+        <header className="room-head">
+          <div className="room-heading">
+            <small>{kicker}</small>
+            <h1>
+              {title}
+              {subtitle && <span> · {subtitle}</span>}
+            </h1>
+          </div>
+          <div className="room-actions">
+            <Link to="/play" className="button-link">
+              Lobby
+            </Link>
+            {playing && !out && (
+              <button
+                type="button"
+                className="red"
+                disabled={busy}
+                onClick={() => confirmThen('forfeit', () => void run(api.forfeit))}
+              >
+                {confirming === 'forfeit' ? 'Click again to forfeit' : 'Forfeit'}
+              </button>
+            )}
+            {othersHere && (view.status === 'choosing' || playing) && (
+              <button
+                type="button"
+                className="gold"
+                disabled={busy || !!view.proposal}
+                onClick={() => void run(() => api.propose({ kind: 'end' }))}
+              >
+                End series
+              </button>
+            )}
+          </div>
+        </header>
+
+        {!connected && <div className="banner offline">Connection lost. Reconnecting...</div>}
+        {view.status !== 'ended' && proposalBanner}
+
         <section className="room-stage">
           {view.status === 'ended' && (
             <FinalScoreboard
@@ -176,7 +219,7 @@ function TableScreen({ code }: { code: string }) {
               proposalBanner={proposalBanner}
             />
           )}
-          {(view.status === 'waiting' || (view.status === 'ended' && !opponentHere)) && (
+          {(view.status === 'waiting' || (view.status === 'ended' && !othersHere)) && (
             <InviteCard table={view} />
           )}
           <GameArea table={view} onMove={(move) => void api.move(move).then(toastError)} />
@@ -190,90 +233,100 @@ function TableScreen({ code }: { code: string }) {
             />
           )}
         </section>
+      </main>
 
-        <aside className="room-side" aria-label="Room news">
-          {!connected && <div className="banner offline">Connection lost. Reconnecting...</div>}
-          <p className="status-line">{statusLine(view)}</p>
-          {view.status !== 'ended' && proposalBanner}
-          <Invitations hideCode={view.code} />
-          {view.status !== 'ended' && <SeriesLog table={view} />}
-        </aside>
-      </div>
-
-      <footer className="room-bar">
-        <ol className="room-series" aria-label="Series so far">
-          {view.history.map((result, i) => (
-            <li
-              key={i}
-              className={result.winner === null ? 'draw' : `seat${result.winner}`}
-              title={describeResult(view, result)}
+      <aside className="room-drawer" aria-label="Series and room">
+        <div className="room-tabs" role="tablist">
+          {(['series', 'room'] as const).map((name) => (
+            <button
+              key={name}
+              type="button"
+              role="tab"
+              aria-selected={tab === name}
+              onClick={() => setDrawerTab(name)}
             >
-              {TABLE_GAMES[result.game].name} ·{' '}
-              {result.winner === null ? 'draw' : nameOf(view, result.winner)}
-            </li>
+              {name === 'series' ? 'Series' : 'Room'}
+            </button>
           ))}
-        </ol>
-        <div className="room-actions">
-          <Link to="/play" className="button-link">
-            Lobby (keep my seat)
-          </Link>
-          {playing && (
-            <button
-              type="button"
-              className="red"
-              disabled={busy}
-              onClick={() => confirmThen('forfeit', () => void run(api.forfeit))}
-            >
-              {confirming === 'forfeit' ? 'Click again to forfeit' : 'Forfeit'}
-            </button>
-          )}
-          {opponentHere && (view.status === 'choosing' || playing) && (
-            <button
-              type="button"
-              className="gold"
-              disabled={busy || !!view.proposal}
-              onClick={() => void run(() => api.propose({ kind: 'end' }))}
-            >
-              End series
-            </button>
-          )}
-          <button
-            type="button"
-            className="red leave"
-            disabled={busy}
-            onClick={() => (playing ? confirmThen('leave', () => void leave()) : void leave())}
-          >
-            {confirming === 'leave' ? 'Click again: you lose this game' : 'Leave room'}
-          </button>
         </div>
-      </footer>
+
+        {tab === 'series' ? (
+          <div className="room-panel" role="tabpanel">
+            <p className="status-line">{statusLine(view)}</p>
+            {view.history.length === 0 ? (
+              <p className="muted">Your first game shows up here.</p>
+            ) : (
+              <ol className="room-series">
+                {view.history.map((result, i) => (
+                  <li
+                    key={i}
+                    className={
+                      result.winner !== null
+                        ? `seat${result.winner}`
+                        : result.winnerName === null
+                          ? 'draw'
+                          : 'gone'
+                    }
+                  >
+                    <span>{TABLE_GAMES[result.game].name}</span>
+                    <strong title={describeResult(view, result)}>
+                      {result.winnerName ?? 'Draw'}
+                      {result.winnerName && ` +${result.points}`}
+                    </strong>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        ) : (
+          <div className="room-panel" role="tabpanel">
+            <OpenSeats table={view} />
+            <Invitations hideCode={view.code} />
+          </div>
+        )}
+
+        <div className="room-code">
+          <small>Room code</small>
+          <strong>{view.code}</strong>
+        </div>
+      </aside>
+
       <Toasts />
     </div>
   );
 }
 
-/** One side of the scoreboard band: avatar, name, online or not, series points. */
-function SeatPanel({ table, seat, points }: { table: TableView; seat: Seat; points: number }) {
+const SEAT_COLORS = ['seat0', 'seat1', 'seat2', 'seat3'];
+
+/** One seat in the rail: an avatar with the series points on it, or a dashed open seat. */
+function RailSeat({ table, seat }: { table: TableView; seat: Seat }) {
   const player = table.players[seat];
-  return (
-    <div className={`room-seat seat${seat} ${player ? '' : 'empty'}`}>
-      <span className="avatar">{player ? initials(player.user.username) : '?'}</span>
-      <span className="who">
-        <strong>{player ? player.user.username : 'Empty seat'}</strong>
-        <small>
-          {seat === table.you
-            ? 'You'
-            : player
-              ? player.online
-                ? 'Online'
-                : 'Offline'
-              : 'Waiting for a player'}
-        </small>
+  if (!player) {
+    return (
+      <span className="rail-seat open" title="Open seat">
+        <span className="avatar" aria-hidden="true">
+          +
+        </span>
+        <small>Open</small>
       </span>
-      <strong className="points" aria-label={`${points} series points`}>
-        {points}
-      </strong>
-    </div>
+    );
+  }
+  const name = player.user.username;
+  const you = seat === table.you;
+  const state = you ? 'you' : player.online ? 'online' : 'offline';
+  return (
+    <span
+      className={`rail-seat ${SEAT_COLORS[seat]} ${you ? 'you' : ''} ${player.online ? '' : 'away'}`}
+      title={`${name} (${state}) · ${player.points} series points`}
+    >
+      <span className="avatar">
+        {initials(name)}
+        <span className="badge" aria-label={`${player.points} series points`}>
+          {player.points}
+        </span>
+      </span>
+      <small>{you ? 'You' : name}</small>
+    </span>
   );
 }
 

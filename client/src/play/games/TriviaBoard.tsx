@@ -41,11 +41,13 @@ function useCountdown(msLeft: number, seq: number, running: boolean): number {
 
 type Tone = 'gold' | 'good' | 'bad';
 
+const CARD_CLASS = ['player-one', 'player-two', 'player-three', 'player-four'];
+
 /** One player's card: name, score, and how they're doing on this question. */
 function PlayerCard(props: { seat: Seat; label: string; score: number; note: [string, Tone] }) {
   const [note, tone] = props.note;
   return (
-    <div className={`player-card ${props.seat === 0 ? 'player-one' : 'player-two'}`}>
+    <div className={`player-card ${CARD_CLASS[props.seat] ?? ''}`}>
       <div className="avatar">{initials(props.label)}</div>
       <h2 className="name" title={props.label}>
         {props.label}
@@ -57,11 +59,15 @@ function PlayerCard(props: { seat: Seat; label: string; score: number; note: [st
   );
 }
 
-/** Live Trivia Royale: the same 10 questions for both players, 15 seconds each. */
+/** Live Trivia Royale: the same 10 questions for everyone (2-4 players), 15 seconds each. */
 export default function TriviaBoard({ view, table, over, winner, send }: BoardProps<'trivia'>) {
   const you = table.you;
-  const them: Seat = you === 0 ? 1 : 0;
+  /** Everyone who started this game, by seat. */
+  const seats = view.scores.map((_, seat) => seat);
+  const others = seats.filter((seat) => seat !== you);
   const name = (seat: Seat) => table.players[seat]?.user.username ?? `Player ${seat + 1}`;
+  /** Still answering this question: in the game and not answered yet. */
+  const thinking = others.filter((seat) => !view.out[seat] && !view.answered[seat]);
   const done = view.phase === 'done';
   const asking = !over && view.phase === 'question';
   const revealing = !over && view.phase === 'reveal';
@@ -72,7 +78,8 @@ export default function TriviaBoard({ view, table, over, winner, send }: BoardPr
   const [sent, setSent] = useState<{ number: number; choice: number } | null>(null);
   const yours = view.yourAnswer ?? (sent?.number === view.number ? sent.choice : null);
   const timeUp = asking && left <= 0;
-  const canAnswer = asking && yours === null && !timeUp;
+  const youreOut = view.out[you] === true;
+  const canAnswer = asking && yours === null && !timeUp && !youreOut;
   const reveal = view.reveal;
 
   const choose = (choice: number) => {
@@ -81,7 +88,7 @@ export default function TriviaBoard({ view, table, over, winner, send }: BoardPr
   };
 
   // What each seat picked, once it's revealed.
-  const pickOf = (seat: Seat) => (seat === you ? view.yourAnswer : (reveal?.theirAnswer ?? null));
+  const pickOf = (seat: Seat) => (seat === you ? view.yourAnswer : (reveal?.picks[seat] ?? null));
 
   const result = (): string => {
     if (winner === null) {
@@ -94,15 +101,19 @@ export default function TriviaBoard({ view, table, over, winner, send }: BoardPr
   let status: [string, Tone];
   if (done) status = ['Game Finished!', 'gold'];
   else if (over) status = [result(), 'gold'];
+  else if (youreOut) status = ["You're out of this game. Watching the others…", 'bad'];
   else if (reveal) {
     if (view.yourAnswer === null) status = ["Time's Up!", 'bad'];
     else if (view.yourAnswer === reveal.correct) status = ['Correct Answer!', 'good'];
     else status = ['Wrong Answer!', 'bad'];
-  } else if (yours !== null) status = [`Answer locked in. Waiting for ${name(them)}…`, 'gold'];
-  else if (timeUp) status = ["Time's Up!", 'bad'];
+  } else if (yours !== null) {
+    const who = thinking.length === 1 ? name(thinking[0]) : 'the others';
+    status = [`Answer locked in. Waiting for ${who}…`, 'gold'];
+  } else if (timeUp) status = ["Time's Up!", 'bad'];
   else status = ['Choose your answer', 'gold'];
 
   const noteFor = (seat: Seat): [string, Tone] => {
+    if (view.out[seat]) return ['Out', 'bad'];
     if (done) {
       if (winner === null) return ['Tie', 'gold'];
       return winner === seat ? [`Winner! +${POINTS}`, 'good'] : ['', 'gold'];
@@ -113,7 +124,7 @@ export default function TriviaBoard({ view, table, over, winner, send }: BoardPr
       return pick === reveal.correct ? ['Correct', 'good'] : ['Wrong', 'bad'];
     }
     // Before the reveal you only learn *that* they answered, never what.
-    const answered = seat === you ? yours !== null : view.theyAnswered;
+    const answered = seat === you ? yours !== null : view.answered[seat];
     if (answered) return ['Answered', 'good'];
     return timeUp ? ['No answer', 'bad'] : ['Thinking…', 'gold'];
   };
@@ -131,6 +142,7 @@ export default function TriviaBoard({ view, table, over, winner, send }: BoardPr
 
   const card = (seat: Seat) => (
     <PlayerCard
+      key={seat}
       seat={seat}
       label={seat === you ? `${name(seat)} (you)` : name(seat)}
       score={view.scores[seat]}
@@ -138,10 +150,15 @@ export default function TriviaBoard({ view, table, over, winner, send }: BoardPr
     />
   );
 
+  // Cards on both sides of the quiz: even seats on the left, odd seats on the right.
+  const side = (parity: number) => (
+    <div className="trivia-side">{seats.filter((seat) => seat % 2 === parity).map(card)}</div>
+  );
+
   return (
-    <div className="trivia live">
+    <div className={`trivia live ${seats.length > 2 ? 'crowd' : ''}`}>
       <div className="game-area">
-        {card(0)}
+        {side(0)}
 
         <div className="quiz-panel">
           <p className="question-count" id="questionCount">
@@ -165,8 +182,11 @@ export default function TriviaBoard({ view, table, over, winner, send }: BoardPr
           {done ? (
             <div id="answers">
               <p className="quiz-result">
-                {name(0)}: {view.scores[0]} / {view.total} &nbsp;&nbsp; {name(1)}: {view.scores[1]}{' '}
-                / {view.total}
+                {seats.map((seat) => (
+                  <span key={seat}>
+                    {name(seat)}: {view.scores[seat]} / {view.total}
+                  </span>
+                ))}
               </p>
             </div>
           ) : (
@@ -174,7 +194,7 @@ export default function TriviaBoard({ view, table, over, winner, send }: BoardPr
               view={view}
               yours={yours}
               locked={!canAnswer}
-              tags={{ you: { seat: you, label: 'You' }, them: { seat: them, label: name(them) } }}
+              tags={seats.map((seat) => ({ seat, label: seat === you ? 'You' : name(seat) }))}
               onChoose={choose}
             />
           )}
@@ -192,7 +212,7 @@ export default function TriviaBoard({ view, table, over, winner, send }: BoardPr
           )}
         </div>
 
-        {card(1)}
+        {side(1)}
       </div>
     </div>
   );
@@ -208,7 +228,8 @@ function Answers(props: {
   view: TriviaView;
   yours: number | null;
   locked: boolean;
-  tags: { you: Tag; them: Tag };
+  /** Everyone's name tag, by seat. */
+  tags: Tag[];
   onChoose: (choice: number) => void;
 }) {
   const { view, yours, locked, tags, onChoose } = props;
@@ -221,12 +242,7 @@ function Answers(props: {
           if (i === reveal.correct) look = 'correct';
           else if (i === view.yourAnswer) look = 'wrong';
         } else if (i === yours) look = 'picked';
-        const pickedBy = reveal
-          ? [
-              ...(i === view.yourAnswer ? [tags.you] : []),
-              ...(i === reveal.theirAnswer ? [tags.them] : []),
-            ]
-          : [];
+        const pickedBy = reveal ? tags.filter((tag) => reveal.picks[tag.seat] === i) : [];
         return (
           <button
             key={i}

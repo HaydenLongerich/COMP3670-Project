@@ -3,6 +3,7 @@
 // each player only gets their own view. No Socket.IO in this file (that's handlers.ts),
 // so it can be unit-tested with a fake clock.
 import {
+  MAX_SEATS,
   TABLE_GAMES,
   describeBattleshipOptions,
   describeHangmanOptions,
@@ -26,7 +27,7 @@ import {
 } from '@group22/shared';
 import { newTableCode, normalizeTableCode } from './codes';
 import { RequestError } from '../replies';
-import { isRecord, otherSeat, type EngineContext } from './engine';
+import { isRecord, type EngineContext } from './engine';
 import { engineFor, type AnyEngine } from './registry';
 
 /**
@@ -84,8 +85,8 @@ export interface TableOptions {
 /** One game that ended, as handed to onGameFinished. */
 export interface GameResult {
   game: TableGame;
-  /** The two players who started it (either may have left since). */
-  playerIds: [UserId, UserId];
+  /** The players who started it, by seat (any may have left since). */
+  playerIds: UserId[];
   /** null for a draw or an abandoned game. */
   winnerId: UserId | null;
   reason: ResultReason;
@@ -115,16 +116,19 @@ interface Game {
   winner: Seat | null;
   reason: ResultReason | null;
   timer: unknown;
-  /** Who sat in seat 0 and seat 1 when it started, and when (for saving the result). */
-  playerIds: [UserId, UserId];
+  /** Who sat in each seat when it started, and when (for saving the result). */
+  playerIds: UserId[];
   startedAt: number;
+  /** Seats that gave up, left or didn't come back (games for more than two play on). */
+  out: Set<Seat>;
 }
 
 interface Table {
   code: string;
   /** Sequence number of the latest state sent out (Lect4 slides 29-30). */
   seq: number;
-  players: [Player | null, Player | null];
+  /** Index = seat, MAX_SEATS long. */
+  players: (Player | null)[];
   ended: boolean;
   proposal: PendingProposal | null;
   history: SeriesResult[];
@@ -194,7 +198,7 @@ export class TableManager {
     this.clockClear(player.dropTimer);
     player.dropTimer = null;
     this.cancelCleanup(table);
-    this.tellOther(table, player.seat, `${user.username} is back.`, 'good');
+    this.tellOthers(table, player.seat, `${user.username} is back.`, 'good');
     this.broadcast(table);
   }
 
@@ -218,18 +222,20 @@ export class TableManager {
     const found = this.find(user.id);
     if (!found) return;
     const { table, player } = found;
-    const other = table.players[otherSeat(player.seat)];
-    if (other && this.isOnline(other.user.id)) {
-      if (this.isPlaying(table)) {
-        const gameId = table.game!.id;
+    const others = this.seated(table).filter((p) => p !== player && this.isOnline(p.user.id));
+    if (others.length > 0) {
+      if (this.inGame(table, player.seat)) {
+        const game = table.game!;
         player.dropTimer = this.clock.setTimeout(
-          () => this.dropTimeout(table, player, gameId),
+          () => this.dropTimeout(table, player, game.id),
           DISCONNECT_FORFEIT_MS,
         );
         const secs = DISCONNECT_FORFEIT_MS / 1000;
-        this.tell(other, `${user.username} disconnected. Back within ${secs}s or you win.`, 'bad');
+        const or = game.playerIds.length === 2 ? 'you win' : "they're out of this game";
+        const text = `${user.username} disconnected. Back within ${secs}s or ${or}.`;
+        for (const other of others) this.tell(other, text, 'bad');
       } else {
-        this.tell(other, `${user.username} went offline.`, 'info');
+        for (const other of others) this.tell(other, `${user.username} went offline.`, 'info');
       }
     }
     if (table.players.every((p) => !p || !this.isOnline(p.user.id))) this.scheduleCleanup(table);
@@ -244,7 +250,7 @@ export class TableManager {
     const table: Table = {
       code: newTableCode((code) => this.tables.has(code)),
       seq: 0,
-      players: [null, null],
+      players: Array.from({ length: MAX_SEATS }, () => null),
       ended: false,
       proposal: null,
       history: [],
@@ -274,19 +280,24 @@ export class TableManager {
     if (mine) return this.viewFor(table, mine.seat);
 
     const free = table.players.indexOf(null);
-    if (free === -1) throw new TableError(409, `Room ${code} is full (2 players).`);
+    if (free === -1) throw new TableError(409, `Room ${code} is full (${MAX_SEATS} players).`);
+    if (this.isPlaying(table)) {
+      throw new TableError(409, `Room ${code} is in the middle of a game. Join when it ends.`);
+    }
     // The server decides who may sit down, never the browser (security-I slide 6).
-    const seated = table.players.find((p) => p !== null);
-    if (seated && !this.mayJoin(table, user.id)) {
-      throw new TableError(403, `Room ${code} is for ${seated.user.username}'s friends only.`);
+    const host = this.seated(table)[0];
+    if (host && !this.mayJoin(table, user.id)) {
+      throw new TableError(403, `Room ${code} is for ${host.user.username}'s friends only.`);
     }
     this.leaveForNewTable(user);
 
-    // A new opponent means a fresh series.
-    if (table.ended || table.history.length > 0) this.resetSeries(table);
-    const seat = free as Seat;
+    // After a series has ended, new company means a fresh one. Mid-series, the newcomer
+    // starts on 0 points, and anything that was being asked is asked again with them in.
+    if (table.ended) this.resetSeries(table);
+    table.proposal = null;
+    const seat = free;
     this.sit(table, seat, user);
-    this.tellOther(table, seat, `${user.username} joined. Pick a game!`, 'good');
+    this.tellOthers(table, seat, `${user.username} joined. Pick a game!`, 'good');
     this.broadcast(table);
     return this.viewFor(table, seat);
   }
@@ -298,19 +309,25 @@ export class TableManager {
     const { table, player } = found;
     this.seatOf.delete(user.id);
 
-    const other = table.players[otherSeat(player.seat)];
-    if (this.isPlaying(table) && other) this.finishGame(table, other.seat, 'forfeit');
+    const others = this.seated(table).filter((p) => p !== player);
+    if (others.length > 0 && this.inGame(table, player.seat)) {
+      this.quitGame(table, player.seat, 'forfeit');
+    }
     this.clockClear(player.dropTimer);
     table.players[player.seat] = null;
     table.proposal = null;
+    // Their wins stay in the series by name, but no longer belong to that seat.
+    for (const result of table.history) if (result.winner === player.seat) result.winner = null;
     this.onActivity(user.id);
 
-    if (!other) {
+    if (others.length === 0) {
       this.deleteTable(table);
       return;
     }
-    if (table.history.length > 0) table.ended = true; // show the final scoreboard
-    this.tell(other, `${user.username} left the room.`, 'info');
+    if (!this.isPlaying(table)) this.closeGaps(table);
+    // Nobody left to play: show the final scoreboard.
+    if (others.length === 1 && table.history.length > 0) table.ended = true;
+    for (const other of others) this.tell(other, `${user.username} left the room.`, 'info');
     this.broadcast(table);
   }
 
@@ -318,8 +335,7 @@ export class TableManager {
     const { table, player } = this.mustFind(user.id);
     const proposal = parseProposal(raw);
     if (!proposal) throw new TableError(400, 'Bad proposal.');
-    const other = table.players[otherSeat(player.seat)];
-    if (!other) throw new TableError(409, 'Wait for someone to join first.');
+    if (this.seated(table).length < 2) throw new TableError(409, 'Wait for someone to join first.');
 
     const status = this.status(table);
     if (proposal.kind === 'play') {
@@ -330,6 +346,8 @@ export class TableManager {
       if (!engine) {
         throw new TableError(400, `${TABLE_GAMES[proposal.game].name} isn't ready yet.`);
       }
+      const tooMany = this.tooManyFor(table, proposal.game);
+      if (tooMany) throw new TableError(409, tooMany);
       if (engine.parseOptions) {
         const options = engine.parseOptions(isRecord(raw) ? raw.options : undefined);
         if (options === null) throw new TableError(400, 'Bad game settings.');
@@ -342,9 +360,10 @@ export class TableManager {
     }
 
     if (table.proposal && table.proposal.by !== player.seat) {
-      this.tell(other, `${user.username} suggested ${describe(proposal, table)} instead.`, 'info');
+      const text = `${user.username} suggested ${describe(proposal, table)} instead.`;
+      this.tellOthers(table, player.seat, text, 'info');
     }
-    table.proposal = { by: player.seat, proposal };
+    table.proposal = { by: player.seat, proposal, accepted: [] };
     this.broadcast(table);
   }
 
@@ -354,24 +373,38 @@ export class TableManager {
     const pending = table.proposal;
     if (!pending) throw new TableError(409, 'There is nothing to answer.');
     if (pending.by === player.seat) {
-      throw new TableError(403, 'Wait for the other player to answer.');
+      throw new TableError(403, 'Wait for the others to answer.');
+    }
+    if (pending.accepted.includes(player.seat)) {
+      throw new TableError(409, 'You already said yes. Waiting for the others.');
     }
 
-    table.proposal = null;
-    const proposer = table.players[pending.by];
+    // One no is enough to call it off.
     if (accept !== true) {
-      if (proposer) {
-        this.tell(
-          proposer,
-          `${user.username} said no to ${describe(pending.proposal, table)}.`,
-          'bad',
-        );
-      }
+      table.proposal = null;
+      const text = `${user.username} said no to ${describe(pending.proposal, table)}.`;
+      this.tellOthers(table, player.seat, text, 'bad');
       this.broadcast(table);
       return;
     }
 
+    // Everyone else at the table has to say yes.
+    pending.accepted.push(player.seat);
+    const waiting = this.seated(table).some(
+      (p) => p.seat !== pending.by && !pending.accepted.includes(p.seat),
+    );
+    if (waiting) {
+      this.broadcast(table);
+      return;
+    }
+
+    table.proposal = null;
     const proposal = pending.proposal;
+    const tooMany = proposal.kind === 'play' && this.tooManyFor(table, proposal.game);
+    if (tooMany) {
+      this.broadcast(table);
+      throw new TableError(409, tooMany);
+    }
     if (proposal.kind === 'play') this.startGame(table, proposal.game, proposal.options);
     else if (proposal.kind === 'end') this.endSeries(table);
     else this.resetSeries(table);
@@ -407,9 +440,9 @@ export class TableManager {
   forfeit(user: PublicUser): void {
     const { table, player } = this.mustFind(user.id);
     if (!this.isPlaying(table)) throw new TableError(409, 'No game is running.');
-    const points = TABLE_GAMES[table.game!.game].points;
-    this.finishGame(table, otherSeat(player.seat), 'forfeit');
-    this.tellOther(table, player.seat, `${user.username} gave up. You win! (+${points})`, 'good');
+    if (!this.inGame(table, player.seat)) throw new TableError(409, "You're not in this game.");
+    this.quitGame(table, player.seat, 'forfeit');
+    this.announceQuit(table, player, 'gave up');
     this.broadcast(table);
   }
 
@@ -463,7 +496,7 @@ export class TableManager {
     if (table.friendsOnly === raw) return;
     table.friendsOnly = raw;
     const now = raw ? 'friends only' : 'open to anyone with the code';
-    this.tellOther(table, player.seat, `${user.username} made the room ${now}.`, 'info');
+    this.tellOthers(table, player.seat, `${user.username} made the room ${now}.`, 'info');
     this.broadcast(table);
   }
 
@@ -528,7 +561,11 @@ export class TableManager {
     return {
       online: this.isOnline(userId),
       table: found
-        ? { code: found.table.code, game, open: found.table.players.includes(null) }
+        ? {
+            code: found.table.code,
+            game,
+            open: found.table.players.includes(null) && !this.isPlaying(found.table),
+          }
         : null,
     };
   }
@@ -555,41 +592,111 @@ export class TableManager {
   private dropTimeout(table: Table, player: Player, gameId: number) {
     player.dropTimer = null;
     if (table.players[player.seat] !== player || this.isOnline(player.user.id)) return;
-    if (!this.isPlaying(table) || table.game!.id !== gameId) return;
-    const points = TABLE_GAMES[table.game!.game].points;
-    this.finishGame(table, otherSeat(player.seat), 'disconnect');
-    const name = player.user.username;
-    this.tellOther(table, player.seat, `${name} didn't come back. You win! (+${points})`, 'good');
+    if (!this.inGame(table, player.seat) || table.game!.id !== gameId) return;
+    this.quitGame(table, player.seat, 'disconnect');
+    this.announceQuit(table, player, "didn't come back");
     this.broadcast(table);
+  }
+
+  /**
+   * `seat` gave up, left or didn't come back mid-game. With two players the other one wins.
+   * Games for more than two (Trivia) go on without them while two or more are still in.
+   */
+  private quitGame(table: Table, seat: Seat, reason: 'forfeit' | 'disconnect') {
+    const game = table.game!;
+    game.out.add(seat);
+    const stillIn = game.playerIds.map((_, s) => s).filter((s) => !game.out.has(s));
+    const engine = this.engineOf(game);
+    if (stillIn.length >= 2 && engine.drop) {
+      engine.drop(game.state, seat, this.ctx());
+      this.settle(table);
+    } else {
+      this.finishGame(table, stillIn.length === 1 ? stillIn[0] : null, reason);
+    }
+  }
+
+  /** Tell the others that `quitter` is out of the game, and who won if that ended it. */
+  private announceQuit(table: Table, quitter: Player, what: string) {
+    const game = table.game!;
+    const name = `${quitter.user.username} ${what}`;
+    const winner = game.over && game.winner !== null ? table.players[game.winner] : null;
+    for (const other of this.seated(table)) {
+      if (other === quitter) continue;
+      if (other === winner) {
+        this.tell(other, `${name}. You win! (+${TABLE_GAMES[game.game].points})`, 'good');
+      } else if (winner) {
+        this.tell(other, `${name}. ${winner.user.username} wins.`, 'info');
+      } else {
+        this.tell(other, game.over ? `${name}.` : `${name} and is out of this game.`, 'info');
+      }
+    }
+  }
+
+  /** null if `game` can be played by everyone seated, else why not. */
+  private tooManyFor(table: Table, game: TableGame): string | null {
+    const { name, maxPlayers } = TABLE_GAMES[game];
+    const seated = this.seated(table).length;
+    if (seated <= maxPlayers) return null;
+    return `${name} is for ${maxPlayers} players, and there are ${seated} of you here.`;
   }
 
   private startGame(table: Table, game: TableGame, options?: unknown) {
     const engine = this.engines(game);
     if (!engine) throw new TableError(400, `${TABLE_GAMES[game].name} isn't ready yet.`);
-    const [first, second] = table.players;
-    if (!first || !second) throw new TableError(409, 'Wait for a second player to join.');
+    this.closeGaps(table);
+    const players = this.seated(table);
+    if (players.length < 2) throw new TableError(409, 'Wait for a second player to join.');
     table.gamesStarted += 1;
     table.game = {
       game,
       id: table.gamesStarted,
-      state: engine.create(this.ctx(), options),
+      state: engine.create(this.ctx(), options, players.length),
       over: false,
       winner: null,
       reason: null,
       timer: null,
-      playerIds: [first.user.id, second.user.id],
+      playerIds: players.map((p) => p.user.id),
       startedAt: this.clock.now(),
+      out: new Set(),
     };
     this.scheduleDeadline(table);
     this.tableActivity(table);
   }
 
   private afterGameChange(table: Table) {
+    this.settle(table);
+    this.broadcast(table);
+  }
+
+  /** After the game's state changed: finish it if it's decided, else wait for its next deadline. */
+  private settle(table: Table) {
     const game = table.game!;
     const outcome = this.engineOf(game).outcome(game.state);
     if (outcome) this.finishGame(table, outcome.winner, outcome.winner === null ? 'draw' : 'win');
     else this.scheduleDeadline(table);
-    this.broadcast(table);
+  }
+
+  /**
+   * Move everyone up into empty seats (0, 1, ... with no gaps), so the next game's seats match
+   * the room's and two-player games always get seats 0 and 1. Between games only.
+   */
+  private closeGaps(table: Table) {
+    const seated = this.seated(table);
+    if (seated.every((player, i) => player.seat === i)) return;
+    const moved = new Map<Seat, Seat>();
+    seated.forEach((player, i) => {
+      moved.set(player.seat, i);
+      player.seat = i;
+    });
+    table.players = Array.from({ length: MAX_SEATS }, (_, i) => seated[i] ?? null);
+    for (const result of table.history) {
+      if (result.winner !== null) result.winner = moved.get(result.winner) ?? null;
+    }
+    // The last board was drawn for the old seats.
+    if (table.game) {
+      this.clockClear(table.game.timer);
+      table.game = null;
+    }
   }
 
   private finishGame(table: Table, winner: Seat | null, reason: ResultReason) {
@@ -603,7 +710,8 @@ export class TableManager {
     const winnerPlayer = winner === null ? null : table.players[winner];
     const points = winnerPlayer && reason !== 'abandoned' ? TABLE_GAMES[game.game].points : 0;
     if (winnerPlayer) winnerPlayer.points += points;
-    table.history.push({ game: game.game, winner, points, reason });
+    const winnerName = winnerPlayer?.user.username ?? null;
+    table.history.push({ game: game.game, winner, winnerName, points, reason });
     this.saveResult(game);
 
     for (const player of table.players) {
@@ -702,7 +810,7 @@ export class TableManager {
 
   private status(table: Table): TableStatus {
     if (table.ended) return 'ended';
-    if (table.players.includes(null)) return 'waiting';
+    if (this.seated(table).length < 2) return 'waiting';
     return this.isPlaying(table) ? 'playing' : 'choosing';
   }
 
@@ -720,7 +828,7 @@ export class TableManager {
       code: table.code,
       seq: table.seq,
       you: seat,
-      players: [this.publicPlayer(table.players[0]), this.publicPlayer(table.players[1])],
+      players: table.players.map((player) => this.publicPlayer(player)),
       status: this.status(table),
       friendsOnly: table.friendsOnly,
       proposal: table.proposal,
@@ -771,11 +879,15 @@ export class TableManager {
     this.out.lobby(userId, tables);
   }
 
-  /** May this player take the free seat? Open tables: anyone. Friends-only: friends. */
+  /**
+   * May this player take a free seat? Open tables: anyone. Friends-only: friends of the host
+   * (whoever sits in seat 0), and anyone invited from a chat.
+   */
   private mayJoin(table: Table, userId: UserId): boolean {
     if (!table.friendsOnly || !this.friends) return true;
     if (table.invited.has(userId)) return true;
-    return table.players.every((p) => !p || this.friends!.areFriends(userId, p.user.id));
+    const host = this.seated(table)[0];
+    return !host || this.friends.areFriends(userId, host.user.id);
   }
 
   /** May this player see the table in the lobby? Same rule, and you always see your own. */
@@ -790,8 +902,20 @@ export class TableManager {
     if (player) this.out.notice(player.user.id, { text, tone });
   }
 
-  private tellOther(table: Table, seat: Seat, text: string, tone: Notice['tone']) {
-    this.tell(table.players[otherSeat(seat)], text, tone);
+  /** Tell everyone at the table except `seat`. */
+  private tellOthers(table: Table, seat: Seat, text: string, tone: Notice['tone']) {
+    for (const player of this.seated(table))
+      if (player.seat !== seat) this.tell(player, text, tone);
+  }
+
+  private seated(table: Table): Player[] {
+    return table.players.filter((player) => player !== null);
+  }
+
+  /** Is `seat` playing the running game (not out of it)? */
+  private inGame(table: Table, seat: Seat): boolean {
+    const game = table.game;
+    return this.isPlaying(table) && seat < game!.playerIds.length && !game!.out.has(seat);
   }
 
   private find(userId: UserId): { table: Table; player: Player } | null {

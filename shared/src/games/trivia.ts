@@ -1,6 +1,6 @@
 // Trivia Royale, with Adam's rules (GameDesign/TriviaRoyale/script.js on his game-design
 // branch): 10 questions, 15 seconds each, 4 answers, +1 per correct answer, and more correct
-// answers wins +5 series points. Both players answer the same question at the same time.
+// answers wins +5 series points. Everyone (2-4 players) answers the same question at the same time.
 
 /** Questions in one game. */
 export const TRIVIA_QUESTIONS = 10;
@@ -37,15 +37,17 @@ export interface TriviaView {
   msLeft: number;
   /** The answer you picked (0-3), or null if you haven't answered. */
   yourAnswer: number | null;
-  /** Whether the other player has answered this question. Not what they picked. */
-  theyAnswered: boolean;
+  /** By seat: who has answered this question. Not what they picked. */
+  answered: boolean[];
   /**
    * Only at the reveal, or once the game is over (even by a forfeit): the right answer and
-   * the other player's pick (null = they didn't answer in time).
+   * everyone's pick by seat (null = no answer in time).
    */
-  reveal: { correct: number; theirAnswer: number | null } | null;
+  reveal: { correct: number; picks: (number | null)[] } | null;
   /** Correct answers so far, by seat. Only revealed questions count. */
-  scores: [number, number];
+  scores: number[];
+  /** By seat: gave up or left mid-game, so no longer playing. */
+  out: boolean[];
 }
 
 /** Pick one answer, 0-3 (A-D). One answer per question, and it can't be changed. */

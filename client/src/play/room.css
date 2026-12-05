@@ -1,7 +1,7 @@
-/* The room (/play/:code) in the "broadcast" layout: a scoreboard band across the top, the game
-   in the middle with the room's news beside it, and the series and buttons along the bottom.
-   The whole room fits the window under the top bar, so nothing scrolls; only the game area
-   scrolls inside itself if a game is taller than the space. Each game keeps its own board. */
+/* The room (/play/:code), "rail and drawer": the players down a slim rail on the left, the game
+   in the middle under one header line, and the series and room details in a drawer on the
+   right. No panels around the game. The room fits the window under the top bar, so the page
+   never scrolls; a game too big for its space shrinks to fit (TablePage's useFitToStage). */
 
 /* The site footer would push the room past the window. */
 body:has(.play.room) .site-footer {
@@ -14,112 +14,140 @@ body:has(.play.room) .site-footer {
 
   box-sizing: border-box;
   height: calc(100vh - 64px);
-  max-width: 1440px;
-  padding: 12px 20px 16px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 14px;
+  grid-template-columns: 96px minmax(0, 1fr) 300px;
 
-  /* ---- Scoreboard band ---- */
+  /* ---- Left rail: one avatar per seat, points on a badge ---- */
 
-  .room-band {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 340px) minmax(0, 1fr);
-    border: 3px solid var(--room-line);
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 5px 5px 0 var(--room-drop);
+  .room-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    min-height: 0;
+    padding: 24px 0;
+    overflow-y: auto;
+    background: var(--pop-ink, #111111);
+    border-right: 2px solid var(--room-line);
+
+    .leave {
+      margin: auto 0 0;
+      padding: 10px 12px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
   }
 
-  .room-seat {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    min-width: 0;
-    padding: 8px 22px;
-    color: var(--pop-ink, #111111);
+  .rail-seat {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    width: 80px;
+    color: var(--pop-cream, #fff6e5);
 
     .avatar {
-      width: 50px;
-      height: 50px;
-      flex: 0 0 auto;
+      position: relative;
+      width: 56px;
+      height: 56px;
       display: grid;
       place-items: center;
       border: 3px solid var(--pop-ink, #111111);
       border-radius: 50%;
       background: #ffffff;
+      color: var(--pop-ink, #111111);
       font-family: var(--display);
-      font-size: 22px;
-      font-weight: 800;
-    }
-
-    .who {
-      display: grid;
-      min-width: 0;
-
-      strong {
-        overflow: hidden;
-        font-family: var(--display);
-        font-size: 22px;
-        font-weight: 800;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      small {
-        font-size: 13px;
-        font-weight: 700;
-      }
-    }
-
-    .points {
-      margin-left: auto;
-      font-family: var(--display);
-      font-size: 50px;
+      font-size: 20px;
       font-weight: 900;
-      line-height: 1;
+    }
+
+    .badge {
+      position: absolute;
+      right: -8px;
+      bottom: -6px;
+      min-width: 24px;
+      height: 24px;
+      box-sizing: border-box;
+      padding: 0 5px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--pop-cream, #fff6e5);
+      border-radius: 999px;
+      background: var(--pop-ink, #111111);
+      color: var(--pop-cream, #fff6e5);
+      font-size: 12px;
+    }
+
+    small {
+      max-width: 100%;
+      overflow: hidden;
+      font-size: 12px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
 
-  .room-seat.seat0 {
+  .rail-seat.you .avatar {
+    box-shadow:
+      0 0 0 3px var(--pop-ink, #111111),
+      0 0 0 6px var(--pop-cream, #fff6e5);
+  }
+
+  .rail-seat.away .avatar {
+    opacity: 0.5;
+  }
+
+  .rail-seat.seat0 .avatar {
     background: var(--carnation, #ff86c8);
   }
 
-  /* Seat 2 mirrors seat 1: points on the inside, avatar on the outer edge. */
-  .room-seat.seat1 {
-    flex-direction: row-reverse;
+  .rail-seat.seat1 .avatar {
     background: var(--mustard, #ffdc5e);
-
-    .who {
-      justify-items: end;
-      text-align: right;
-    }
-
-    .points {
-      margin-left: 0;
-      margin-right: auto;
-    }
   }
 
-  .room-seat.empty {
-    background: var(--surface-soft, #fffaf0);
-    color: var(--ink-2);
+  .rail-seat.seat2 .avatar {
+    background: var(--pop-lilac, #b79cff);
+  }
+
+  .rail-seat.seat3 .avatar {
+    background: #3bceac;
+  }
+
+  .rail-seat.open {
+    color: #a99fb8;
 
     .avatar {
-      border-style: dashed;
+      border: 3px dashed #a99fb8;
+      background: transparent;
+      color: #a99fb8;
+      font-size: 24px;
     }
   }
 
-  .room-title {
+  /* ---- Middle: one header line, then the game ---- */
+
+  .room-main {
     display: flex;
     flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    min-height: 0;
+    padding: 20px 28px;
+  }
+
+  .room-head {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 2px;
-    padding: 10px 16px;
-    background: var(--pop-ink, #111111);
-    color: var(--pop-cream, #fff6e5);
-    text-align: center;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+  }
+
+  .room-heading {
+    display: grid;
+    min-width: 0;
 
     small {
       color: var(--mustard, #ffdc5e);
@@ -131,39 +159,44 @@ body:has(.play.room) .site-footer {
 
     h1 {
       margin: 0;
-      color: inherit;
-      font-size: 26px;
-      line-height: 1.15;
-    }
+      color: var(--ink);
+      font-size: 28px;
+      line-height: 1.2;
 
-    span {
-      font-size: 13px;
-      font-weight: 600;
+      span {
+        color: var(--ink-3, #a99fb8);
+        font-size: 17px;
+        font-weight: 700;
+      }
     }
   }
 
-  /* ---- Game and news ---- */
+  .room-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
 
-  .room-main {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 14px;
-    min-height: 0;
+    button,
+    .button-link {
+      margin: 0;
+      white-space: nowrap;
+    }
+  }
+
+  .room-main > .banner {
+    margin: 0;
   }
 
   .room-stage {
+    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: safe center;
     gap: 16px;
     min-height: 0;
-    padding: 16px;
     overflow: auto;
-    background: var(--surface);
-    border: 3px solid var(--room-line);
-    border-radius: 20px;
-    box-shadow: 4px 4px 0 var(--room-drop);
 
     > * {
       max-width: 100%;
@@ -171,6 +204,18 @@ body:has(.play.room) .site-footer {
 
     > .card {
       margin: 0;
+    }
+  }
+
+  /* Every game gets the stage's full width and centres itself in it. Some boards (Trivia,
+     Hangman) size themselves from their box, and would shrink to nothing otherwise. */
+  .table-game {
+    width: 100%;
+    margin: 0;
+
+    /* The header already names the game and what it's worth. */
+    > h2 {
+      display: none;
     }
   }
 
@@ -225,122 +270,148 @@ body:has(.play.room) .site-footer {
     }
   }
 
-  /* The band already names the game and what it's worth. */
-  .table-game {
-    margin: 0;
+  /* ---- Right drawer: Series | Room tabs, the code at the bottom ---- */
 
-    > h2 {
-      display: none;
-    }
-  }
-
-  .room-side {
+  .room-drawer {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 16px;
     min-height: 0;
-    padding: 16px;
-    overflow: auto;
-    background: var(--surface);
-    border: 3px solid var(--room-line);
-    border-radius: 20px;
-    box-shadow: 4px 4px 0 var(--room-drop);
-
-    .status-line {
-      margin: 0;
-      font-family: var(--display);
-      font-size: 17px;
-      font-weight: 700;
-    }
-
-    .banner {
-      margin: 0;
-    }
-
-    .series-log {
-      margin: 0;
-      max-width: none;
-
-      h3 {
-        margin: 0 0 6px;
-        font-size: 15px;
-      }
-
-      ol {
-        margin: 0;
-        padding-left: 20px;
-      }
-
-      li {
-        font-size: 14px;
-      }
-    }
+    padding: 20px 24px;
+    border-left: 2px solid var(--line-soft, #fff6e526);
   }
 
-  /* ---- Bottom bar ---- */
-
-  .room-bar {
+  .room-tabs {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 60px;
-    padding: 8px 12px;
-    background: var(--surface);
-    border: 3px solid var(--room-line);
-    border-radius: 18px;
-    box-shadow: 4px 4px 0 var(--room-drop);
-  }
+    gap: 20px;
 
-  .room-series {
-    display: flex;
-    gap: 8px;
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    overflow-x: auto;
-    list-style: none;
-
-    li {
-      flex: 0 0 auto;
-      padding: 5px 12px;
-      border: 2px solid var(--pop-ink, #111111);
-      border-radius: 999px;
-      color: var(--pop-ink, #111111);
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
+    button {
+      margin: 0;
+      padding: 0 0 6px;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      color: var(--ink-3, #a99fb8);
+      font-size: 15px;
+      font-weight: 800;
+      transform: none;
     }
 
-    .seat0 {
-      background: var(--carnation, #ff86c8);
-    }
-
-    .seat1 {
-      background: var(--mustard, #ffdc5e);
-    }
-
-    .draw {
-      background: var(--surface-soft, #fffaf0);
+    button[aria-selected='true'] {
+      border-bottom-color: var(--pop-pink, #ff5da2);
       color: var(--ink);
     }
   }
 
-  .room-actions {
+  .room-panel {
     display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-left: auto;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+    overflow-y: auto;
 
-    button,
-    .button-link {
+    p {
       margin: 0;
-      white-space: nowrap;
+    }
+
+    .status-line {
+      font-family: var(--display);
+      font-size: 16px;
+      font-weight: 700;
+    }
+  }
+
+  .room-series {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line-soft, #fff6e526);
+      font-size: 14px;
+    }
+
+    .seat0 strong {
+      color: var(--carnation, #ff86c8);
+    }
+
+    .seat1 strong {
+      color: var(--mustard, #ffdc5e);
+    }
+
+    .seat2 strong {
+      color: var(--pop-lilac, #b79cff);
+    }
+
+    .seat3 strong {
+      color: #3bceac;
+    }
+
+    .draw strong,
+    .gone strong {
+      color: var(--ink-3, #a99fb8);
+    }
+  }
+
+  .open-seats {
+    display: grid;
+    gap: 10px;
+
+    .code {
+      font-family: var(--display);
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .invite-actions {
+      justify-content: flex-start;
+      gap: 8px;
+    }
+
+    .invite-copy {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .invite-privacy button {
+      padding: 5px 10px;
+      font-size: 13px;
+    }
+
+    .invite-friends {
+      justify-content: flex-start;
+      gap: 6px;
+    }
+  }
+
+  .room-code {
+    display: grid;
+    gap: 2px;
+    margin-top: auto;
+
+    small {
+      color: var(--ink-3, #a99fb8);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    strong {
+      font-family: var(--display);
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 4px;
     }
   }
 }
 
-/* Small screens: stack everything and let the page scroll like the rest of the site. */
+/* Small screens: the rail becomes a row of players on top, then the game, then the drawer,
+   and the page scrolls like the rest of the site. */
 @media (max-width: 900px) {
   body:has(.play.room) .site-footer {
     display: block;
@@ -348,41 +419,162 @@ body:has(.play.room) .site-footer {
 
   .play.room {
     height: auto;
-    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
 
-    .room-band {
-      grid-template-columns: 1fr 1fr;
-    }
+    .room-rail {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 14px;
+      border-right: 0;
+      border-bottom: 2px solid var(--room-line);
 
-    .room-title {
-      grid-column: 1 / -1;
-      grid-row: 1;
-    }
-
-    .room-seat {
-      padding: 10px 14px;
-
-      .points {
-        font-size: 40px;
+      .leave {
+        margin: 0 0 0 auto;
+        align-self: center;
       }
     }
 
     .room-main {
-      grid-template-columns: 1fr;
+      padding: 16px;
     }
 
-    .room-stage,
-    .room-side {
+    .room-stage {
       overflow: visible;
     }
 
-    .room-bar {
-      flex-wrap: wrap;
+    .room-drawer {
+      border-left: 0;
+      border-top: 2px solid var(--line-soft, #fff6e526);
     }
+  }
+}
 
-    .room-actions {
-      flex-wrap: wrap;
-      margin-left: 0;
-    }
+/* ---- Waiting for a player: the room code as tiles, Copy link, who can join, friends ---- */
+
+.play.room .invite-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  margin: auto;
+}
+
+.play.room .invite-code {
+  display: flex;
+  gap: 14px;
+
+  span {
+    width: 92px;
+    height: 108px;
+    display: grid;
+    place-items: center;
+    border: 3px solid var(--pop-ink, #111111);
+    border-radius: 18px;
+    background: var(--pop-cream, #fff6e5);
+    box-shadow: 5px 5px 0 var(--room-drop);
+    color: var(--pop-ink, #111111);
+    font-family: var(--display);
+    font-size: 60px;
+    font-weight: 900;
+  }
+
+  span:nth-child(odd) {
+    transform: rotate(-3deg);
+  }
+
+  span:nth-child(even) {
+    transform: rotate(3deg);
+  }
+}
+
+.play.room .invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+
+  button {
+    margin: 0;
+  }
+}
+
+.play.room .invite-copy {
+  padding: 12px 24px;
+  border: 3px solid var(--pop-ink, #111111);
+  border-radius: 14px;
+  background: var(--pop-pink, #ff5da2);
+  color: var(--pop-ink, #111111);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* Friends | Anyone: one pill, the chosen half filled. */
+.play.room .invite-privacy {
+  display: inline-flex;
+  padding: 4px;
+  border: 3px solid var(--room-line);
+  border-radius: 14px;
+
+  button {
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    transform: none;
+  }
+
+  button[aria-pressed='true'] {
+    opacity: 1;
+    background: var(--pop-lilac, #b79cff);
+    color: var(--pop-ink, #111111);
+  }
+}
+
+.play.room .invite-friends {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 6px 6px 8px;
+    border: 2px solid var(--room-line);
+    border-radius: 999px;
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--pop-ink, #111111);
+    border-radius: 50%;
+    background: var(--carnation, #ff86c8);
+    color: var(--pop-ink, #111111);
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .name {
+    font-weight: 700;
+  }
+
+  button {
+    margin: 0;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
   }
 }

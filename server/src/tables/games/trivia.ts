@@ -1,9 +1,10 @@
-// Trivia Royale: both players get the same 10 questions and answer at the same time.
+// Trivia Royale: 2-4 players get the same 10 questions and answer at the same time.
 // - 15 s per question, one answer each, and it can't be changed (Adam's rules).
-// - A question is revealed when both have answered or the time is up. The reveal shows for
-//   4 s, then the next question starts by itself, so both players move on together (Adam's
+// - A question is revealed when everyone has answered or the time is up. The reveal shows for
+//   4 s, then the next question starts by itself, so everyone moves on together (Adam's
 //   one-player version had a Next button instead).
-// - +1 per correct answer. After 10 questions, more correct answers wins (+5); equal = draw.
+// - +1 per correct answer. After 10 questions, the most correct answers wins (+5); a tie for
+//   the top = draw. Someone who gives up or leaves is out: the rest play on without them.
 //
 // Networking ideas:
 // - The server is the referee and the clock (client-server, Lect2 slide 4: clients don't talk
@@ -11,7 +12,7 @@
 //   not provide: timing" (Lect2 slide 11). So each phase has a deadline on the server, like
 //   the timeout a TCP sender sets (Lect4 slides 31-32): when it runs out, the server stops
 //   waiting and moves on. An answer that arrives after it gets 409 "Time's up!".
-// - The right answer and the other player's pick are only sent at the reveal. Packets can be
+// - The right answer and the other players' picks are only sent at the reveal. Packets can be
 //   sniffed (Lect-1 slide 45) and an attacker can eavesdrop (security-I slide 6), and ws:// is
 //   plain text, so anything sent early could be read off the network or out of DevTools.
 // - Scores only count revealed questions, so a score changing early can't give away whether
@@ -25,7 +26,7 @@ import {
   type TriviaPhase,
   type TriviaView,
 } from '@group22/shared';
-import { conflict, isIntIn, isRecord, otherSeat, type GameEngine } from '../engine';
+import { conflict, isIntIn, isRecord, type GameEngine } from '../engine';
 
 export interface TriviaQuestion {
   category: string;
@@ -269,7 +270,9 @@ export interface TriviaState {
   /** When the current phase ends (server clock, ms). null once done. */
   endsAt: number | null;
   /** picks[question][seat]: the answer that seat picked, or null. */
-  picks: [Pick, Pick][];
+  picks: Pick[][];
+  /** By seat: gave up or left, so no longer playing. */
+  out: boolean[];
 }
 
 /** `count` different questions in random order (Fisher-Yates shuffle, then take the first). */
@@ -287,13 +290,14 @@ const isRevealed = (state: TriviaState, question: number) =>
   question < state.index || state.phase !== 'question';
 
 /** Correct answers by seat, counting revealed questions only. */
-function scores(state: TriviaState): [number, number] {
-  const score: [number, number] = [0, 0];
+function scores(state: TriviaState): number[] {
+  const score = state.out.map(() => 0);
   state.picks.forEach((picks, question) => {
     if (!isRevealed(state, question)) return;
     const { correct } = state.questions[question];
-    if (picks[0] === correct) score[0] += 1;
-    if (picks[1] === correct) score[1] += 1;
+    picks.forEach((pick, seat) => {
+      if (pick === correct) score[seat] += 1;
+    });
   });
   return score;
 }
@@ -301,7 +305,7 @@ function scores(state: TriviaState): [number, number] {
 function startQuestion(state: TriviaState, now: number) {
   state.phase = 'question';
   state.endsAt = now + TRIVIA_ANSWER_MS;
-  state.picks.push([null, null]);
+  state.picks.push(state.out.map(() => null));
 }
 
 function startReveal(state: TriviaState, now: number) {
@@ -309,14 +313,21 @@ function startReveal(state: TriviaState, now: number) {
   state.endsAt = now + TRIVIA_REVEAL_MS;
 }
 
+/** Everyone still playing has answered the current question. */
+function allIn(state: TriviaState): boolean {
+  const picks = state.picks[state.index];
+  return state.out.every((out, seat) => out || picks[seat] !== null);
+}
+
 export const trivia: GameEngine<TriviaState, TriviaMove, TriviaView> = {
-  create(ctx) {
+  create(ctx, _options, players = 2) {
     const state: TriviaState = {
       questions: pickQuestions(ctx.random),
       index: 0,
       phase: 'question',
       endsAt: null,
       picks: [],
+      out: Array.from({ length: players }, () => false),
     };
     startQuestion(state, ctx.now);
     return state;
@@ -328,6 +339,7 @@ export const trivia: GameEngine<TriviaState, TriviaMove, TriviaView> = {
   },
 
   move(state, seat, { choice }, ctx) {
+    if (state.out[seat] !== false) return { status: 403, error: "You're out of this game." };
     if (state.phase === 'reveal') return conflict('Wait for the next question.');
     if (state.phase === 'done') return conflict('The quiz is over.');
     // The server's clock decides, even if the deadline's timer hasn't fired yet.
@@ -336,14 +348,13 @@ export const trivia: GameEngine<TriviaState, TriviaMove, TriviaView> = {
     if (picks[seat] !== null) return conflict('You already answered.');
 
     picks[seat] = choice;
-    if (picks[otherSeat(seat)] !== null) startReveal(state, ctx.now); // both in: reveal now
+    if (allIn(state)) startReveal(state, ctx.now); // everyone in: reveal now
     return null;
   },
 
   view(state, seat, ctx) {
     const question = state.questions[state.index];
     const picks = state.picks[state.index];
-    const them = otherSeat(seat);
     // Shown at the reveal, or once the game is over however it ended (a forfeit too).
     const showAnswer = state.phase !== 'question' || ctx.over;
     return {
@@ -354,18 +365,17 @@ export const trivia: GameEngine<TriviaState, TriviaMove, TriviaView> = {
       question: question.question,
       answers: [...question.answers],
       msLeft: ctx.over || state.endsAt === null ? 0 : Math.max(0, state.endsAt - ctx.now),
-      yourAnswer: picks[seat],
-      theyAnswered: picks[them] !== null,
-      reveal: showAnswer ? { correct: question.correct, theirAnswer: picks[them] } : null,
+      yourAnswer: picks[seat] ?? null,
+      answered: picks.map((pick) => pick !== null),
+      reveal: showAnswer ? { correct: question.correct, picks: [...picks] } : null,
       scores: scores(state),
+      out: [...state.out],
     };
   },
 
   outcome(state) {
     if (state.phase !== 'done') return null;
-    const [first, second] = scores(state);
-    if (first === second) return { winner: null };
-    return { winner: first > second ? 0 : 1 };
+    return { winner: topScorer(state) };
   },
 
   nextDeadline(state) {
@@ -385,4 +395,27 @@ export const trivia: GameEngine<TriviaState, TriviaMove, TriviaView> = {
       state.endsAt = null;
     }
   },
+
+  drop(state, seat, ctx) {
+    state.out[seat] = true;
+    // Don't keep the others waiting for an answer that won't come.
+    if (state.phase === 'question' && allIn(state)) startReveal(state, ctx.now);
+  },
 };
+
+/** The one player still in with the most correct answers; null if the top is shared. */
+function topScorer(state: TriviaState): number | null {
+  const score = scores(state);
+  let best: number | null = null;
+  let tied = false;
+  score.forEach((points, seat) => {
+    if (state.out[seat]) return;
+    if (best === null || points > score[best]) {
+      best = seat;
+      tied = false;
+    } else if (points === score[best]) {
+      tied = true;
+    }
+  });
+  return tied ? null : best;
+}

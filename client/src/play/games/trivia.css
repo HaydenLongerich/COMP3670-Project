@@ -12,6 +12,28 @@
     color: inherit;
   }
 
+  /* The site-wide .avatar is a small 30px circle; on these cards it's a big initials badge. */
+  .player-card .avatar {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 6px;
+    border: 3px solid var(--pop-ink, #111111);
+    font-size: 28px;
+    font-weight: 900;
+  }
+
+  .player-two .avatar {
+    background: var(--mustard, #ffdc5e);
+  }
+
+  .player-three .avatar {
+    background: var(--pop-lilac, #b79cff);
+  }
+
+  .player-four .avatar {
+    background: #3bceac;
+  }
+
   .player-card .name {
     max-width: 100%;
     color: inherit;
@@ -98,7 +120,48 @@
     border: 1px solid var(--line-soft, #ffdc5e);
   }
 
+  .tag.seat2 {
+    color: #6a4ca3;
+    border: 1px solid #b79cff;
+  }
+
+  .tag.seat3 {
+    color: #12816a;
+    border: 1px solid #3bceac;
+  }
+
+  /* Seats 3 and 4 (rooms of more than two). */
+  .player-three {
+    border: 2px solid #b79cff99;
+  }
+
+  .player-three .score {
+    color: #6a4ca3;
+  }
+
+  .player-four {
+    border: 2px solid #3bceac99;
+  }
+
+  .player-four .score {
+    color: #12816a;
+  }
+
+  .trivia-side {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
   .quiz-result {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 24px;
+  }
+
+  .quiz-result {
+    margin: 0;
     grid-column: 1 / -1;
     font-size: 18px;
     color: var(--text-mid, #4e3b47);
@@ -116,6 +179,27 @@
   }
 }
 
+/* Three or four players: two smaller cards on each side of the quiz. */
+.play .trivia.live.crowd {
+  .player-card {
+    min-height: 0;
+    padding: 14px 12px;
+  }
+
+  .avatar {
+    display: none;
+  }
+
+  .player-card p {
+    margin: 2px 0;
+  }
+
+  .score {
+    margin-top: 2px;
+    font-size: 36px;
+  }
+}
+
 /* Not enough room for the cards on both sides (they need about 950px): the quiz goes on top
    and the two cards sit side by side under it, like Hayden's small-screen layout. */
 @container (max-width: 950px) {
@@ -129,6 +213,10 @@
       order: -1;
       flex-basis: 100%;
       min-height: 0;
+    }
+
+    .trivia-side {
+      display: contents;
     }
 
     .player-card {

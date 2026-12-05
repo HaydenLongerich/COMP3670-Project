@@ -139,12 +139,14 @@ const engines = (game: TableGame): AnyEngine | undefined =>
 const ayush: PublicUser = { id: '1', username: 'ayush' };
 const mimi: PublicUser = { id: '2', username: 'mimi' };
 const drew: PublicUser = { id: '3', username: 'drew' };
+const sam: PublicUser = { id: '4', username: 'sam' };
+const kai: PublicUser = { id: '5', username: 'kai' };
 
 function setup() {
   const clock = new FakeClock();
   const inbox = new Inbox();
   const tables = new TableManager(inbox, { clock, random: () => 0.1, engines });
-  for (const user of [ayush, mimi, drew]) tables.connected(user);
+  for (const user of [ayush, mimi, drew, sam, kai]) tables.connected(user);
   tables.watchLobby(drew); // drew has the lobby open in these tests
   return { clock, inbox, tables };
 }
@@ -201,7 +203,9 @@ test('joining errors use HTTP-style status codes', () => {
   const { tables, code } = seated();
   rejects(() => tables.join(drew, 'K7'), 400); // not a code
   rejects(() => tables.join(drew, 'ZZZZ'), 404); // no such table
-  rejects(() => tables.join(drew, code), 409); // full
+  tables.join(drew, code);
+  tables.join(sam, code);
+  rejects(() => tables.join(kai, code), 409); // full: 4 players
 });
 
 test('joining your own table again just returns your seat (after a refresh)', () => {
@@ -266,7 +270,9 @@ test("the winner gets the game's series points (Connect 4 = 3)", () => {
   const view = inbox.last(mimi);
   assert.equal(view.status, 'choosing');
   assert.equal(view.players[0]?.points, TABLE_GAMES.connect4.points);
-  assert.deepEqual(view.history, [{ game: 'connect4', winner: 0, points: 3, reason: 'win' }]);
+  assert.deepEqual(view.history, [
+    { game: 'connect4', winner: 0, winnerName: 'ayush', points: 3, reason: 'win' },
+  ]);
 });
 
 test('a draw gives nobody points', () => {
@@ -293,6 +299,7 @@ test('End Series mid-game abandons it (no points); a new series resets the score
   assert.deepEqual(view.history[0], {
     game: 'connect4',
     winner: null,
+    winnerName: null,
     points: 0,
     reason: 'abandoned',
   });
@@ -329,6 +336,7 @@ test('dropping out mid-game: 45 s to come back, then the other player wins', () 
   assert.deepEqual(view.history[0], {
     game: 'connect4',
     winner: 0,
+    winnerName: 'ayush',
     points: 3,
     reason: 'disconnect',
   });
@@ -409,7 +417,7 @@ test('a real Trivia game: the server clock runs it, no answer leaks early, the w
   for (const question of pickQuestions(() => 0.1)) {
     assert.equal(triviaOf(mimi).view.question, question.question);
     tables.move(ayush, { gameId, game: 'trivia', move: { choice: question.correct } });
-    assert.equal(triviaOf(mimi).view.theyAnswered, true);
+    assert.deepEqual(triviaOf(mimi).view.answered, [true, false]);
     clock.advance(TRIVIA_ANSWER_MS); // mimi lets the time run out
     assert.equal(triviaOf(mimi).view.phase, 'reveal');
     clock.advance(TRIVIA_REVEAL_MS); // the next question starts by itself
@@ -417,7 +425,13 @@ test('a real Trivia game: the server clock runs it, no answer leaks early, the w
 
   const end = inbox.last(ayush);
   assert.equal(end.status, 'choosing');
-  assert.deepEqual(end.history.at(-1), { game: 'trivia', winner: 0, points: 5, reason: 'win' });
+  assert.deepEqual(end.history.at(-1), {
+    game: 'trivia',
+    winner: 0,
+    winnerName: 'ayush',
+    points: 5,
+    reason: 'win',
+  });
   assert.equal(end.players[0]?.points, 5);
   assert.deepEqual(triviaOf(mimi).view.scores, [10, 0]);
 
@@ -462,7 +476,7 @@ test("friends are told when a player's status changes, but not about a quick ref
 
   tables.forfeit(mimi);
   assert.deepEqual(drain().sort(), [ayush.id, mimi.id].sort(), 'the game ended');
-  assert.deepEqual(tables.presence(ayush.id).table, { code, game: null, open: false });
+  assert.deepEqual(tables.presence(ayush.id).table, { code, game: null, open: true }); // 2 of 4
 
   tables.disconnected(mimi);
   tables.connected(mimi); // a refresh
@@ -493,7 +507,7 @@ function withFriends(...pairs: [PublicUser, PublicUser][]) {
     engines,
     friends: { areFriends: (a, b) => friendships.has(key(a, b)) },
   });
-  for (const user of [ayush, mimi, drew]) tables.connected(user);
+  for (const user of [ayush, mimi, drew, sam, kai]) tables.connected(user);
   const befriend = (a: PublicUser, b: PublicUser) => friendships.add(key(a.id, b.id));
   return { clock, inbox, tables, befriend };
 }
@@ -514,10 +528,10 @@ test('a new table is friends-only: a stranger gets 403, a friend sits down', () 
 });
 
 test('a full table is still 409 for everyone, friend or not', () => {
-  const { tables } = withFriends([ayush, mimi], [ayush, drew]);
+  const { tables } = withFriends([ayush, mimi], [ayush, drew], [ayush, sam], [ayush, kai]);
   const { code } = tables.host(ayush);
-  tables.join(mimi, code);
-  rejects(() => tables.join(drew, code), 409);
+  for (const user of [mimi, drew, sam]) tables.join(user, code);
+  rejects(() => tables.join(kai, code), 409);
 });
 
 test('the lobby only lists a friends-only table to friends of the players there', () => {
@@ -568,7 +582,7 @@ test('invites: friends only, online only, a free seat; no table yet opens one', 
 
   tables.join(mimi, view.code);
   rejects(() => tables.invite(ayush, mimi.id), 409); // already at your table
-  rejects(() => tables.invite(ayush, drew.id), 409); // table full
+  assert.equal(tables.invite(ayush, drew.id).code, view.code); // seats left: rooms take 4
 
   tables.leave(mimi);
   tables.disconnected(drew);
@@ -590,19 +604,22 @@ test('a chat invite reaches every other member and lets non-friends sit and see 
   );
   assert.ok(sawTable(inbox, drew, view.code), 'an invited stranger sees it in the lobby');
   assert.equal(tables.join(drew, view.code).you, 1);
-  rejects(() => tables.join(mimi, view.code), 409); // still two seats
 
   // Inviting again uses the same table and skips whoever already sits there.
   tables.inviteAll(ayush, [ayush.id, mimi.id, drew.id]);
   assert.equal(inbox.invites.at(-1)?.to, mimi.id);
   assert.equal(inbox.invites.at(-1)?.invite.code, view.code);
+  assert.equal(tables.join(mimi, view.code).you, 2); // a room seats 4
 });
 
 test("presence says whether a friend's table has a free seat", () => {
-  const { tables } = withFriends([ayush, mimi]);
+  const { tables } = withFriends([ayush, mimi], [ayush, drew], [ayush, sam]);
   const { code } = tables.host(ayush);
   assert.equal(tables.presence(ayush.id).table?.open, true);
   tables.join(mimi, code);
+  assert.equal(tables.presence(ayush.id).table?.open, true); // 2 of 4
+  tables.join(drew, code);
+  tables.join(sam, code);
   assert.equal(tables.presence(ayush.id).table?.open, false);
 });
 
@@ -619,7 +636,7 @@ function recorded(game: TableGame = 'connect4') {
     engines,
     onGameFinished: (result) => saved.push(result),
   });
-  for (const user of [ayush, mimi, drew]) tables.connected(user);
+  for (const user of [ayush, mimi, drew, sam, kai]) tables.connected(user);
   const { code } = tables.host(ayush);
   tables.join(mimi, code);
   tables.propose(ayush, { kind: 'play', game });
@@ -747,4 +764,90 @@ test('battleship setup travels with the proposal and starts the game with it', (
   const again = inbox.last(ayush).game;
   if (again?.game !== 'battleship') throw new Error('no battleship game');
   assert.deepEqual(again.view.options, { size: 'medium', smallShips: false });
+});
+
+// ---- rooms of three or four ----------------------------------------------------------------
+
+/** ayush hosts; mimi and drew join (real games, so Trivia is the real one). */
+function threeSeated() {
+  const clock = new FakeClock();
+  const inbox = new Inbox();
+  const tables = new TableManager(inbox, { clock, random: () => 0.1, engines: engineFor });
+  for (const user of [ayush, mimi, drew, sam]) tables.connected(user);
+  const { code } = tables.host(ayush);
+  tables.join(mimi, code);
+  tables.join(drew, code);
+  return { clock, inbox, tables, code };
+}
+
+test('with three seated, a game needs a yes from both of the others', () => {
+  const { tables, inbox } = threeSeated();
+  assert.equal(inbox.last(drew).you, 2);
+  assert.equal(inbox.last(drew).players.length, 4);
+  tables.propose(ayush, { kind: 'play', game: 'trivia' });
+  tables.respond(mimi, true);
+  assert.equal(inbox.last(ayush).status, 'choosing');
+  assert.deepEqual(inbox.last(ayush).proposal?.accepted, [1]);
+  rejects(() => tables.respond(mimi, true), 409); // already said yes
+  tables.respond(drew, true);
+  assert.equal(inbox.last(ayush).status, 'playing');
+});
+
+test('one no calls it off, and two-player games are refused with three seated', () => {
+  const { tables, inbox } = threeSeated();
+  rejects(() => tables.propose(ayush, { kind: 'play', game: 'tictactoe' }), 409);
+  tables.propose(ayush, { kind: 'play', game: 'trivia' });
+  tables.respond(mimi, true);
+  tables.respond(drew, false);
+  assert.equal(inbox.last(ayush).proposal, null);
+  assert.match(inbox.lastNotice(ayush) ?? '', /drew said no/);
+});
+
+test('nobody can sit down mid-game; a newcomer joins between games on 0 points', () => {
+  const { tables, inbox, code } = threeSeated();
+  tables.propose(ayush, { kind: 'play', game: 'trivia' });
+  tables.respond(mimi, true);
+  tables.respond(drew, true);
+  rejects(() => tables.join(sam, code), 409);
+  tables.propose(ayush, { kind: 'end' }); // (ends the game; nobody wins)
+  tables.respond(mimi, true);
+  tables.respond(drew, true);
+  tables.propose(ayush, { kind: 'restart' });
+  tables.respond(mimi, true);
+  tables.respond(drew, true);
+  assert.equal(tables.join(sam, code).you, 3);
+  assert.equal(inbox.last(sam).players[3]?.points, 0);
+  assert.equal(inbox.last(sam).status, 'choosing');
+});
+
+test('in a three-player Trivia game, one giving up leaves the other two playing', () => {
+  const { tables, inbox } = threeSeated();
+  tables.propose(ayush, { kind: 'play', game: 'trivia' });
+  tables.respond(mimi, true);
+  tables.respond(drew, true);
+  tables.forfeit(drew);
+  const view = inbox.last(ayush);
+  assert.equal(view.status, 'playing');
+  if (view.game?.game !== 'trivia') throw new Error('no trivia game');
+  assert.deepEqual(view.game.view.out, [false, false, true]);
+  assert.match(inbox.lastNotice(ayush) ?? '', /drew gave up and is out/);
+
+  // Then mimi leaves too: ayush is the last one in, and wins.
+  tables.leave(mimi);
+  const end = inbox.last(ayush);
+  assert.equal(end.status, 'choosing'); // drew is still seated
+  assert.equal(end.history.at(-1)?.winnerName, 'ayush');
+  assert.equal(end.history.at(-1)?.reason, 'forfeit');
+});
+
+test('when someone leaves between games, everyone moves up to fill the gap', () => {
+  const { tables, inbox } = threeSeated();
+  tables.leave(mimi);
+  const view = inbox.last(drew);
+  assert.equal(view.you, 1);
+  assert.deepEqual(
+    view.players.map((p) => p?.user.username ?? null),
+    ['ayush', 'drew', null, null],
+  );
+  assert.equal(view.status, 'choosing');
 });

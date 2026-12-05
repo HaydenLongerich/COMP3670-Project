@@ -30,8 +30,11 @@ export const badMove = (error: string): MoveError => ({ status: 400, error });
  * stored in the registry as a GameEngine<unknown, ...>.
  */
 export interface GameEngine<S, M, V> {
-  /** `options` = the setup from the proposal, already checked by parseOptions. */
-  create(ctx: EngineContext, options?: unknown): S;
+  /**
+   * `options` = the setup from the proposal, already checked by parseOptions. `players` = how
+   * many are playing, in seats 0 to players - 1 (2 unless the game takes more).
+   */
+  create(ctx: EngineContext, options?: unknown, players?: number): S;
   /**
    * Games with setup choices (Battleship's board size): check untrusted options from a
    * proposal. Return null if they are malformed; a missing value means the defaults.
@@ -49,6 +52,12 @@ export interface GameEngine<S, M, V> {
   nextDeadline?(state: S): number | null;
   /** Called once that deadline has passed. */
   onDeadline?(state: S, ctx: EngineContext): void;
+  /**
+   * Games for more than two: `seat` gave up or left, and the game goes on without them. Only
+   * called while two or more others are still playing. Two-player games leave it out: there
+   * the other player simply wins.
+   */
+  drop?(state: S, seat: Seat, ctx: EngineContext): void;
 }
 
 export const otherSeat = (seat: Seat): Seat => (seat === 0 ? 1 : 0);

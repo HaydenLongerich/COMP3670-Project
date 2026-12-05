@@ -55,9 +55,7 @@ export default function TableReminder({ signedIn }: { signedIn: boolean }) {
   const playing = mine.game !== null;
   const what = playing
     ? `${TABLE_GAMES[mine.game!].name} is still going`
-    : mine.open
-      ? 'waiting for someone to join'
-      : 'your opponent is picking a game with you';
+    : 'your room is waiting for you';
 
   async function leave() {
     // Leaving mid-game forfeits it, so that takes a second click.

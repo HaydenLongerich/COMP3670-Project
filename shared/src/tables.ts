@@ -31,16 +31,33 @@ export interface TableGameInfo {
   /** Series points the winner gets. */
   points: number;
   blurb: string;
+  /** Most players one game can take. Every game needs at least 2. */
+  maxPlayers: number;
 }
 
 /** Written in order of points (fewest first); ties keep the order they are written in. */
 export const TABLE_GAMES: Record<TableGame, TableGameInfo> = {
-  tictactoe: { name: 'Tic Tac Toe', points: 1, blurb: 'Get three in a row.' },
-  hangman: { name: 'Hangman', points: 2, blurb: 'One picks a word, the other guesses it.' },
-  sos: { name: 'SOS', points: 2, blurb: 'Write S or O and spell out S-O-S lines.' },
-  connect4: { name: 'Connect 4', points: 3, blurb: 'Drop discs and connect four.' },
-  battleship: { name: 'Battleship', points: 3, blurb: 'Hide your fleet and sink theirs.' },
-  trivia: { name: 'Trivia Royale', points: 5, blurb: '10 questions, 15 seconds each.' },
+  tictactoe: { name: 'Tic Tac Toe', points: 1, blurb: 'Get three in a row.', maxPlayers: 2 },
+  hangman: {
+    name: 'Hangman',
+    points: 2,
+    blurb: 'One picks a word, the other guesses it.',
+    maxPlayers: 2,
+  },
+  sos: { name: 'SOS', points: 2, blurb: 'Write S or O and spell out S-O-S lines.', maxPlayers: 2 },
+  connect4: { name: 'Connect 4', points: 3, blurb: 'Drop discs and connect four.', maxPlayers: 2 },
+  battleship: {
+    name: 'Battleship',
+    points: 3,
+    blurb: 'Hide your fleet and sink theirs.',
+    maxPlayers: 2,
+  },
+  trivia: {
+    name: 'Trivia Royale',
+    points: 5,
+    blurb: '10 questions, 15 seconds each.',
+    maxPlayers: 4,
+  },
 };
 
 /**
@@ -69,8 +86,15 @@ export type TableAck<T = undefined> = (reply: TableReply<T>) => void;
 
 // ---- Tables, series and proposals ---------------------------------------------------------
 
-/** Seat 0 hosted the table, seat 1 joined it. */
-export type Seat = 0 | 1;
+/**
+ * Seat 0 hosted the room; the others joined it, in order. A room seats up to MAX_SEATS. When a
+ * new game starts the players move up to fill any empty seat, so a game always uses seats
+ * 0, 1, ... with no gaps, and two-player games always use seats 0 and 1.
+ */
+export type Seat = number;
+
+/** Most players one room can seat. */
+export const MAX_SEATS = 4;
 
 export interface TablePlayer {
   seat: Seat;
@@ -107,6 +131,8 @@ export type Proposal =
 export interface PendingProposal {
   by: Seat;
   proposal: Proposal;
+  /** Who has said yes so far. It goes ahead once everyone else at the table has. */
+  accepted: Seat[];
 }
 
 export type ResultReason = 'win' | 'draw' | 'forfeit' | 'disconnect' | 'abandoned';
@@ -114,8 +140,10 @@ export type ResultReason = 'win' | 'draw' | 'forfeit' | 'disconnect' | 'abandone
 /** One finished game in the series. */
 export interface SeriesResult {
   game: TableGame;
-  /** null = nobody won (draw, or abandoned by End Series). */
+  /** null = nobody won (draw, or abandoned by End Series), or the winner has since left. */
   winner: Seat | null;
+  /** The winner's name, kept after they leave. null = nobody won. */
+  winnerName: string | null;
   /** Series points the winner got for it. */
   points: number;
   reason: ResultReason;
@@ -167,7 +195,7 @@ export type GameMove = {
 
 export type TableStatus =
   | 'waiting' // only one player at the table
-  | 'choosing' // both seated, no game running
+  | 'choosing' // two or more seated, no game running
   | 'playing' // a game is running
   | 'ended'; // series over, final scoreboard showing
 
@@ -180,8 +208,8 @@ export interface TableView {
    */
   seq: number;
   you: Seat;
-  /** Index = seat. null = empty seat. */
-  players: [TablePlayer | null, TablePlayer | null];
+  /** Index = seat, MAX_SEATS long. null = empty seat. */
+  players: (TablePlayer | null)[];
   status: TableStatus;
   /**
    * Only friends of the player sitting here can take the free seat (the default). Either

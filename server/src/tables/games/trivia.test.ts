@@ -11,9 +11,9 @@ import type { EngineContext } from '../engine';
 import { QUESTIONS, pickQuestions, trivia, type TriviaState } from './trivia';
 
 /** A game with a fake clock: tests move `ctx.now` themselves. */
-function game() {
+function game(players = 2) {
   const ctx: EngineContext = { now: 1_000_000, random: () => 0 };
-  return { ctx, state: trivia.create(ctx) };
+  return { ctx, state: trivia.create(ctx, undefined, players) };
 }
 type Game = ReturnType<typeof game>;
 
@@ -37,8 +37,8 @@ function wait(g: Game, ms: number) {
 
 /** Play one question: each seat answers right, wrong, or not at all (null). */
 function round(g: Game, picks: Record<Seat, 'right' | 'wrong' | null>) {
-  for (const seat of [0, 1] as const) {
-    const pick = picks[seat];
+  for (const seat of g.state.out.keys()) {
+    const pick = picks[seat] ?? null;
     if (pick === null) continue;
     const refused = answer(g, seat, pick === 'right' ? right(g.state) : wrong(g.state));
     assert.equal(refused, null, `seat ${seat} was refused: ${refused?.error}`);
@@ -78,7 +78,7 @@ test('the right answer and the other pick stay hidden until the reveal', () => {
   assert.equal(mine.yourAnswer, right(g.state));
   assert.equal(mine.reveal, null);
   assert.equal(theirs.yourAnswer, null);
-  assert.equal(theirs.theyAnswered, true); // that they answered, not what
+  assert.deepEqual(theirs.answered, [true, false]); // that they answered, not what
   assert.equal(theirs.reveal, null);
   assert.deepEqual(theirs.scores, [0, 0]);
   // Only the current question is ever sent, never the rest of the game.
@@ -93,7 +93,10 @@ test('when both have answered, the question is revealed at once', () => {
   const seen = view(g, 1);
   assert.equal(seen.phase, 'reveal');
   assert.equal(seen.msLeft, TRIVIA_REVEAL_MS);
-  assert.deepEqual(seen.reveal, { correct: right(g.state), theirAnswer: right(g.state) });
+  assert.deepEqual(seen.reveal, {
+    correct: right(g.state),
+    picks: [right(g.state), wrong(g.state)],
+  });
   assert.deepEqual(seen.scores, [1, 0]);
 });
 
@@ -105,7 +108,7 @@ test("when time runs out it's revealed anyway, and no answer counts as wrong", (
   wait(g, 1);
   const seen = view(g, 0);
   assert.equal(seen.phase, 'reveal');
-  assert.deepEqual(seen.reveal, { correct: right(g.state), theirAnswer: null });
+  assert.deepEqual(seen.reveal, { correct: right(g.state), picks: [right(g.state), null] });
   assert.deepEqual(seen.scores, [1, 0]);
 });
 
@@ -127,7 +130,7 @@ test('after the reveal, the next question starts by itself for both players', ()
     assert.equal(seen.number, 2);
     assert.equal(seen.msLeft, TRIVIA_ANSWER_MS);
     assert.equal(seen.yourAnswer, null);
-    assert.equal(seen.theyAnswered, false);
+    assert.deepEqual(seen.answered, [false, false]);
     assert.equal(seen.reveal, null);
     assert.deepEqual(seen.scores, [1, 1]);
   }
@@ -193,5 +196,44 @@ test('once the game is over (a forfeit too), the answer is shown and the clock s
   const seen = view(g, 0, true);
   assert.equal(seen.phase, 'question');
   assert.equal(seen.msLeft, 0);
-  assert.deepEqual(seen.reveal, { correct: right(g.state), theirAnswer: wrong(g.state) });
+  assert.deepEqual(seen.reveal, { correct: right(g.state), picks: [null, wrong(g.state)] });
+});
+
+test('three or four can play: the reveal waits for everyone, and the top score wins', () => {
+  const g = game(4);
+  assert.equal(view(g, 3).scores.length, 4);
+  answer(g, 0, right(g.state));
+  answer(g, 1, right(g.state));
+  answer(g, 2, wrong(g.state));
+  assert.equal(view(g, 0).phase, 'question'); // seat 3 still thinking
+  assert.deepEqual(view(g, 3).answered, [true, true, true, false]);
+  answer(g, 3, right(g.state));
+  assert.equal(view(g, 0).phase, 'reveal');
+  wait(g, TRIVIA_REVEAL_MS);
+
+  for (let i = 1; i < TRIVIA_QUESTIONS; i++) {
+    round(g, { 0: 'right', 1: i < 5 ? 'right' : 'wrong', 2: 'wrong', 3: 'wrong' });
+  }
+  assert.deepEqual(view(g, 0).scores, [10, 5, 0, 1]);
+  assert.deepEqual(trivia.outcome(g.state), { winner: 0 });
+});
+
+test('a tie for the top is a draw, even with others behind', () => {
+  const g = game(3);
+  for (let i = 0; i < TRIVIA_QUESTIONS; i++) round(g, { 0: 'right', 1: 'right', 2: 'wrong' });
+  assert.deepEqual(trivia.outcome(g.state), { winner: null });
+});
+
+test('someone who drops out stops holding up the reveal and cannot win', () => {
+  const g = game(3);
+  answer(g, 0, right(g.state));
+  answer(g, 1, right(g.state));
+  trivia.drop!(g.state, 2, g.ctx);
+  assert.equal(view(g, 0).phase, 'reveal'); // seat 2 won't answer now
+  assert.deepEqual(view(g, 0).out, [false, false, true]);
+  assert.equal(answer(g, 2, 0)?.status, 403);
+  wait(g, TRIVIA_REVEAL_MS);
+
+  for (let i = 1; i < TRIVIA_QUESTIONS; i++) round(g, { 0: 'wrong', 1: 'right' });
+  assert.deepEqual(trivia.outcome(g.state), { winner: 1 });
 });

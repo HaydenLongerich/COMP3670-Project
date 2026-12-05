@@ -15,8 +15,8 @@ import { db, toId, transaction } from './connection';
 
 export interface FinishedGame {
   game: TableGame;
-  /** The two players who started the game (either may have left since). */
-  playerIds: [UserId, UserId];
+  /** The players who started the game (any may have left since). */
+  playerIds: UserId[];
   /** null for a draw or an abandoned game. */
   winnerId: UserId | null;
   reason: ResultReason;
