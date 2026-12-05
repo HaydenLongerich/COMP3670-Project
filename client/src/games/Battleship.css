@@ -142,7 +142,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    background: linear-gradient(145deg, #d8e9f2, #f5edf2);
+    background: linear-gradient(145deg, #b9dcf2, #e1f0fa);
     border: 1px solid #64a5c5;
     border-radius: 4px;
     color: var(--text-mid, #2b1d29);
@@ -161,13 +161,13 @@
   }
 
   .cell.ship {
-    background: linear-gradient(145deg, #5e4756, #d2c3cd);
-    border: 1px solid #31252c;
-    box-shadow: inset 0 0 6px #3b223555;
+    background: linear-gradient(145deg, #5f6b75, #aab4bc);
+    border: 1px solid #37424a;
+    box-shadow: inset 0 0 6px #1f2a3355;
   }
 
   .cell.hit {
-    background: radial-gradient(circle, #fa9394, #f84c4f 75%);
+    background: radial-gradient(circle, #ff8a80, #e53935 75%);
     border-color: #f97a7c;
     box-shadow:
       0 1px 2px #5a3a501f,
@@ -176,8 +176,8 @@
   }
 
   .cell.miss {
-    background: radial-gradient(circle, #94c8e2, #d2e6f0 75%);
-    border-color: #a7b4f9;
+    background: radial-gradient(circle, #ffffff, #e6eef3 75%);
+    border-color: #8fb3cc;
     color: var(--text-mid, #0e2bd2);
     animation: missEffect 0.35s ease-out;
   }
@@ -206,15 +206,16 @@
   }
 
   .legend-ship {
-    background: #8d6b81;
+    background: #78848e;
   }
 
   .legend-hit {
-    background: #f85a5d;
+    background: #e53935;
   }
 
   .legend-miss {
-    background: #7fb8d4;
+    background: #ffffff;
+    border: 1px solid #8fb3cc;
   }
 
   /* Control buttons */

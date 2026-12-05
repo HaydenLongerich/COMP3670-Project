@@ -41,7 +41,7 @@
   }
 
   #status.red-turn {
-    color: var(--text-mid, #d8090c);
+    color: #d32f2f;
   }
 
   #status.yellow-turn {

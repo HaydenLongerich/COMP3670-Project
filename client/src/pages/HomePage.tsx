@@ -368,13 +368,14 @@ export default function HomePage({
           </h1>
         ) : (
           <h1>
-            Game night, <em>anywhere</em> you are
+            <em>Handshake</em> <br />
+            Multiplayer games
           </h1>
         )}
         <p>
           {signedIn
             ? 'Tap a game to open a room, then invite a friend.'
-            : 'Chat with your group, challenge friends, and rack up series points across five quick games.'}
+            : 'Chat with your group, challenge friends, and rack up series points across six quick games.'}
         </p>
         {signedIn ? (
           <SkyPlay />

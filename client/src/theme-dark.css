@@ -220,8 +220,16 @@
   box-shadow: var(--tile-ring);
 }
 
-[data-theme='dark'] .game-art {
-  filter: saturate(0.85) brightness(0.85);
+/* The picture at the top of each card keeps its light mode look: full-colour gradient, white
+   glow, and the icon and points on white glass in the game's own colour. */
+[data-theme='dark'] .game-art .blob.a {
+  background: #ffffff;
+}
+
+[data-theme='dark'] .game-art .glass-icon,
+[data-theme='dark'] .game-art .points-chip {
+  background: #fffffff2;
+  color: var(--game-ink);
 }
 
 /* Wins in green: a brighter green on dark. */
