@@ -133,21 +133,17 @@
   --sea: #b9dcf2;
   --sea-line: #5b9cc4;
   --sea-hover: #93c6e8;
-  --hit: radial-gradient(circle, #ff8a80, #e53935 75%);
-  --hit-line: #c62828;
-  --miss: radial-gradient(circle, #ffffff, #e6eef3 75%);
-  --miss-line: #8fb3cc;
-  --miss-ink: #37424a;
+  /* Shots are pegs, like the board game: white for a miss, red for a hit, each with an ink
+     ring and a hard shadow. */
+  --peg-miss: #fff6e5;
+  --peg-hit: #e53935;
+  --peg-ink: #111111;
   /* The toy boats (ToyShip.tsx): hulls in the game-tile colours, ink lines, a hard shadow. */
   --toy-ink: #111111;
   --toy-shadow: #111111;
   --toy-cabin: #fff6e5;
   --toy-sunk: #6e6575;
   --toy-crack: #111111;
-  /* A hit on a ship: a round marker, so the ship still shows. */
-  --marker-fill: #e53935;
-  --marker-ring: #111111;
-  --marker-ink: #111111;
   /* The gap around a ship: caramel, from the site palette. */
   --gap-fill: #ffd7a8;
   --gap-line: #f3a75c;
@@ -166,15 +162,42 @@
     border: 1px solid var(--sea-line);
   }
 
-  .board .cell.hit {
-    background: var(--hit);
-    border-color: var(--hit-line);
+  /* A shot keeps the square's own look and puts a peg in it; the mark (x or dot) is only for
+     screen readers' text, so it is hidden. The gap around a sunk ship gets miss pegs too:
+     those squares are known to be empty, as if already fired at. */
+  .board .cell.hit,
+  .board .cell.miss,
+  .board .cell.zone.cleared {
+    color: transparent;
+    animation: none;
   }
 
-  .board .cell.miss {
-    background: var(--miss);
-    border-color: var(--miss-line);
-    color: var(--miss-ink);
+  .board .cell.hit::after,
+  .board .cell.miss::after,
+  .board .cell.zone.cleared::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 36%;
+    height: 36%;
+    border: 2px solid var(--peg-ink);
+    border-radius: 50%;
+    background: var(--peg-miss);
+    box-shadow: 2px 2px 0 var(--peg-ink);
+    transform: translate(-60%, -60%);
+    animation: peg-in 0.25s ease-out;
+  }
+
+  .board .cell.hit::after {
+    width: 44%;
+    height: 44%;
+    background: var(--peg-hit);
+  }
+
+  /* The gap's pegs were never fired, so they don't pop in. */
+  .board .cell.zone.cleared:not(.miss)::after {
+    animation: none;
   }
 
   .cell:hover:not(:disabled) {
@@ -195,10 +218,11 @@
     border-color: var(--gap-line);
   }
 
-  /* A miss that landed in a gap keeps its miss look. */
-  .board .cell.zone.miss {
-    background: var(--miss);
-    border-color: var(--miss-line);
+  /* A miss in a gap, and the gap around a sunk ship, show open sea under the peg. */
+  .board .cell.zone.miss,
+  .board .cell.zone.cleared {
+    background: var(--sea);
+    border-color: var(--sea-line);
   }
 
   /* Where the ship you're placing would go, and the gap it needs: green if it fits, red if not. */
@@ -229,12 +253,18 @@
     border: 1.5px solid var(--toy-ink);
   }
 
-  .legend-hit {
-    background: var(--hit);
+  .legend .legend-hit,
+  .legend .legend-miss {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--peg-ink);
+    border-radius: 50%;
+    background: var(--peg-miss);
+    box-shadow: 2px 2px 0 var(--peg-ink);
   }
 
-  .legend-miss {
-    background: var(--miss);
+  .legend .legend-hit {
+    background: var(--peg-hit);
   }
 
   .legend-zone {
@@ -339,16 +369,10 @@
     box-shadow: none;
   }
 
+  /* A hit on a ship you can see: the ship shows under its peg. */
   .board .cell.ship.hit {
-    background: radial-gradient(
-      circle,
-      var(--marker-fill) 0 30%,
-      var(--marker-ring) 31% 38%,
-      transparent 39%
-    );
+    background: transparent;
     border-color: transparent;
-    color: var(--marker-ink);
-    font-size: 13px;
   }
 
   .board .cell.ship.sunk {
@@ -359,6 +383,97 @@
   .cell.last {
     outline: 2px solid #fadf7e;
     outline-offset: 1px;
+  }
+}
+
+/* In a room on a big screen, the squares grow to fill the stage: as big as both seas allow
+   side by side (width) and with the lines above and below them (height), between 18px and
+   56px. --chrome-w and --chrome-h are everything that isn't a square or a gap between them;
+   placing has the buttons and the instructions too, so it needs more height. */
+@media (min-width: 901px) {
+  .play .room-stage .battleship.live {
+    --gap: 3px;
+    --chrome-w: 200px;
+    --chrome-h: 175px;
+    --cell: clamp(
+      18px,
+      min(
+        (100cqw - var(--chrome-w)) / (2 * var(--squares)) - var(--gap),
+        (100cqh - var(--chrome-h)) / var(--squares) - var(--gap)
+      ),
+      56px
+    );
+
+    &.placing {
+      --chrome-h: 265px;
+    }
+
+    /* The lines above the seas share one row, and so do the legend and the buttons below
+       them, so the height goes to the squares. */
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    column-gap: 18px;
+    row-gap: 10px;
+
+    .setup-line,
+    .turn {
+      margin: 0;
+    }
+
+    #status {
+      margin: 0;
+      padding: 6px 22px;
+    }
+
+    .game-area {
+      flex-basis: 100%;
+    }
+
+    .fleet-panel {
+      padding: 12px 16px 16px;
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+
+      h2,
+      p {
+        margin: 0;
+      }
+    }
+
+    .sea {
+      margin-top: 10px;
+    }
+
+    .legend,
+    .controls {
+      margin: 0;
+    }
+
+    .controls button {
+      padding: 9px 16px;
+    }
+
+    .instructions {
+      flex-basis: 100%;
+      margin: 0;
+    }
+
+    /* Bigger squares, bigger hit marks and coordinates. */
+    .cell {
+      font-size: calc(var(--cell) * 0.5);
+    }
+
+    .sea .cols span,
+    .sea .rows span {
+      font-size: clamp(12px, calc(var(--cell) * 0.32), 15px);
+    }
   }
 }
 
@@ -384,17 +499,11 @@
   --sea: #1f1b2b;
   --sea-line: #2e2840;
   --sea-hover: #2b2540;
-  --hit: radial-gradient(circle, #ff8f92, #d8343a 75%);
-  --hit-line: #ff8f92;
-  --miss: radial-gradient(circle, #3b7fa3, #1d3b50 75%);
-  --miss-line: #4f8fb8;
-  --miss-ink: #cdeaff;
+  --peg-hit: #ff5d6c;
+  --peg-ink: #0b0910;
   --toy-cabin: none;
   --toy-sunk: #3a3248;
   --toy-crack: #ff86c8;
-  --marker-fill: #111111;
-  --marker-ring: #111111;
-  --marker-ink: #ff69eb;
   --gap-fill: #2f2533;
   --gap-line: #6b4a3c;
   --fit: #3fcf68;
@@ -421,5 +530,18 @@
 
   .setup-line {
     color: var(--ink-3);
+  }
+}
+
+/* A peg dropping into its hole. */
+@keyframes peg-in {
+  from {
+    transform: translate(-60%, -110%) scale(1.3);
+    opacity: 0;
+  }
+
+  to {
+    transform: translate(-60%, -60%);
+    opacity: 1;
   }
 }

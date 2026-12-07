@@ -197,6 +197,8 @@ body:has(.play.room) .site-footer {
     gap: 16px;
     min-height: 0;
     overflow: auto;
+    /* Boards can size their squares from the stage (Battleship's cqw and cqh). */
+    container: room-stage / size;
 
     > * {
       max-width: 100%;
@@ -446,6 +448,8 @@ body:has(.play.room) .site-footer {
 
     .room-stage {
       overflow: visible;
+      /* The page scrolls here, so the stage takes its content's height. */
+      container-type: normal;
     }
 
     .room-drawer {

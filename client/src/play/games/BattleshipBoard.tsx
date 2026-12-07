@@ -48,7 +48,7 @@ class Paint {
     const size = this.rules.size;
     if (row < 0 || col < 0 || row >= size || col >= size) return;
     const square = this.squares.get(keyOf(row, col)) ?? { classes: [] };
-    square.classes.push(className);
+    square.classes.push(...className.split(' '));
     if (mark) square.mark = mark;
     this.squares.set(keyOf(row, col), square);
   }
@@ -62,11 +62,11 @@ class Paint {
   }
 
   /** The one-square gap around a ship, where no other ship may go. */
-  outline(ship: ShipPlacement & { ship: number }, className: string) {
+  outline(ship: ShipPlacement & { ship: number }, className: string, mark?: string) {
     const { fleet, size } = this.rules;
     for (const [row, col] of shipOutline(ship, fleet[ship.ship].size, size)) {
       // Never cover a ship that is already there (a bad preview's ring can reach one).
-      if (!this.has(row, col, 'ship')) this.add(row, col, className);
+      if (!this.has(row, col, 'ship')) this.add(row, col, className, mark);
     }
   }
 
@@ -190,7 +190,8 @@ export default function BattleshipBoard({
   // ---- What each sea shows ----
 
   // While placing, each ship's outline (the gap no other ship may use) is highlighted. Once
-  // a ship sinks its outline is shown too: with the gap rule those squares must be empty.
+  // a ship sinks its outline is shown too: with the gap rule those squares must be empty, so
+  // they look just like misses ('cleared').
   const mySea = new Paint(rules);
   if (placing) {
     placed.forEach((ship, i) => mySea.outline({ ...ship, ship: i }, 'zone'));
@@ -203,7 +204,7 @@ export default function BattleshipBoard({
     }
   } else {
     for (const ship of view.mine.ships ?? []) {
-      if (ship.sunk) mySea.outline(ship, 'zone');
+      if (ship.sunk) mySea.outline(ship, 'zone cleared', '•');
       mySea.ship(ship, ship.sunk ? 'ship sunk' : 'ship');
     }
     for (const shot of view.mine.shotsAt) {
@@ -213,7 +214,7 @@ export default function BattleshipBoard({
 
   const enemySea = new Paint(rules);
   for (const ship of view.theirs.ships) {
-    if (ship.sunk) enemySea.outline(ship, 'zone');
+    if (ship.sunk) enemySea.outline(ship, 'zone cleared', '•');
     enemySea.ship(ship, ship.sunk ? 'ship sunk' : 'ship revealed');
   }
   for (const shot of view.theirs.shots) {
@@ -284,7 +285,7 @@ export default function BattleshipBoard({
 
   return (
     <div
-      className={`battleship live size-${view.options.size}`}
+      className={`battleship live size-${view.options.size} ${placing ? 'placing' : ''}`}
       style={{ '--squares': rules.size } as CSSProperties}
     >
       <p className="setup-line">
