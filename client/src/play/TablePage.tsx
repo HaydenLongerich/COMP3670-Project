@@ -25,6 +25,7 @@ import { Toasts } from './toasts';
 import { useTable } from './useTable';
 import './play.css';
 import './room.css';
+import './room-pop.css';
 
 /** /play/:code — one table: scoreboard, proposals, the game, End Series. */
 export default function TablePage() {

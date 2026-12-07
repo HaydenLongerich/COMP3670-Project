@@ -541,3 +541,25 @@ h1 span,
   background: var(--surface);
   box-shadow: var(--tile-ring);
 }
+
+/* Toasts ("Drew accepted", "Not your turn") are popups too. */
+.toasts .toast {
+  border: 2px solid var(--pop-line, #111111);
+  border-left-width: 8px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--pop-drop, #111111);
+}
+
+.toasts .toast.good {
+  border-left-color: #43c463;
+}
+
+.toasts .toast.bad {
+  border-left-color: #e0353b;
+}
+
+.toasts .toast:not(.good, .bad) {
+  border-left-color: var(--pop-pink, #ff5da2);
+}
