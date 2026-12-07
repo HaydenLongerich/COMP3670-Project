@@ -311,6 +311,11 @@ body:has(.play.room) .site-footer {
     gap: 14px;
     min-height: 0;
     overflow-y: auto;
+    /* A scrolling panel crops what sticks out of it, like the buttons' outer ring and hard
+       shadow; this padding leaves them room, and the matching negative margin keeps the
+       panel lined up with the tabs above. */
+    margin: -4px -8px -8px -4px;
+    padding: 4px 8px 8px 4px;
 
     p {
       margin: 0;
