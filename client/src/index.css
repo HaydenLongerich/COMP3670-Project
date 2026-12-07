@@ -96,11 +96,18 @@ h1 span {
 
 /* ---------- Top bar ---------- */
 
+/* The top bar's height. Things that sit under it (the "still in a room" strip, the room page)
+   use this, so they follow when the bar gets taller on phones. */
+:root {
+  --topbar-h: 64px;
+}
+
 .topbar {
   position: sticky;
   top: 0;
   z-index: 50;
-  height: 64px;
+  height: var(--topbar-h);
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -309,7 +316,7 @@ h1 span {
 /* ---------- Page layout ---------- */
 
 .content {
-  min-height: calc(100vh - 64px);
+  min-height: calc(100vh - var(--topbar-h));
   /* Background glows may spread past the edges; never let them cause sideways scrolling. */
   overflow-x: clip;
 }
@@ -1326,6 +1333,7 @@ h1 span {
 
 .footer-links {
   display: flex;
+  flex-wrap: wrap;
   gap: 22px;
 }
 
@@ -1367,17 +1375,44 @@ h1 span {
 }
 
 @media (max-width: 640px) {
+  /* Phones: the top bar is too wide for one row, so it becomes two. The logo and the round
+     buttons share the first row; Play / Chat / Friends / Connection spread across the second. */
+  :root {
+    --topbar-h: 100px;
+  }
+
   .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 50px 38px;
+    align-content: center;
     padding: 0 14px;
   }
 
+  .topbar-left {
+    display: contents;
+  }
+
   .wordmark {
-    margin-right: 6px;
-    font-size: 0;
+    grid-row: 1;
+    grid-column: 1;
+    margin-right: 0;
+  }
+
+  .topbar-right {
+    grid-row: 1;
+    grid-column: 2;
+    gap: 6px;
+  }
+
+  .topbar nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: space-between;
   }
 
   .topbar nav a {
-    padding: 8px 9px;
+    padding: 6px 12px;
   }
 
   .me-name {
@@ -1416,4 +1451,17 @@ h1 span {
 [data-theme='dark'] .game-card .glass-icon,
 [data-theme='dark'] .game-card .points-chip {
   color: var(--pop-cream, #fff6e5);
+}
+
+/* Very small phones: the logo's word doesn't fit next to the buttons, so just the dot, and the
+   four links squeeze a little closer. */
+@media (max-width: 360px) {
+  .wordmark {
+    font-size: 0;
+  }
+
+  .topbar nav a {
+    padding: 6px 7px;
+    font-size: 13px;
+  }
 }

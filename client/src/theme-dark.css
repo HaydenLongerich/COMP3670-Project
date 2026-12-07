@@ -131,7 +131,7 @@
 /* "You're still at a table" strip under the top bar (layout/TableReminder.tsx). */
 .table-reminder {
   position: sticky;
-  top: 64px;
+  top: var(--topbar-h);
   z-index: 40;
   display: flex;
   align-items: center;
@@ -206,7 +206,12 @@
 @media (max-width: 640px) {
   .table-reminder {
     flex-wrap: wrap;
-    top: 56px;
+    row-gap: 10px;
+  }
+
+  /* The message gets its own line (next to the dot); the two buttons go underneath. */
+  .reminder-text {
+    flex-basis: calc(100% - 24px);
   }
 }
 
