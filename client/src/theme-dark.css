@@ -86,10 +86,6 @@
   box-shadow: 0 10px 24px #00000066;
 }
 
-[data-theme='dark'] .pill.ghost {
-  border-color: #ffffff26;
-}
-
 /* Profile stat tiles carry a pastel tint inline; at night they share one dark tile. */
 [data-theme='dark'] .stat {
   --tint: #231b26;
@@ -234,8 +230,7 @@
 
 /* Wins in green: a brighter green on dark. */
 [data-theme='dark'] .plain-list .result.win,
-[data-theme='dark'] .record-numbers .w,
-[data-theme='dark'] .dash-list li.online .dash-text span {
+[data-theme='dark'] .record-numbers .w {
   color: #6fdc9b;
 }
 

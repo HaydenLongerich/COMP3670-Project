@@ -48,19 +48,3 @@ export type ChatGroupUpdate =
 /** Games the site knows about: chess from the plan, plus the five from Adam's design doc. */
 export type GameType =
   'connect4' | 'chess' | 'tictactoe' | 'hangman' | 'battleship' | 'trivia' | 'sos';
-
-export interface GameInvite {
-  inviteId: string;
-  roomId: RoomId;
-  gameType: GameType;
-  from: PublicUser;
-}
-
-/** Generic wrapper so every game can share the same events. */
-export interface GameStateMessage<S = unknown> {
-  matchId: string;
-  gameType: GameType;
-  state: S;
-  over: boolean;
-  winnerId?: UserId;
-}
