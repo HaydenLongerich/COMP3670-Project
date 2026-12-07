@@ -1,14 +1,6 @@
 // Typed Socket.IO contract shared by client and server.
 // Add a new event here FIRST, then implement it on both sides.
-import type {
-  ChatMessage,
-  GameInvite,
-  GameStateMessage,
-  GameType,
-  PublicUser,
-  RoomId,
-  UserId,
-} from './models';
+import type { ChatMessage, PublicUser, RoomId, UserId } from './models';
 import type { FriendPresence, FriendsView } from './friends';
 import type {
   ConnectionInfo,
@@ -31,19 +23,11 @@ export interface ClientToServerEvents {
   /** Round-trip latency check. Server acks immediately with its timestamp. */
   'system:ping': (clientSentAt: number, ack: (serverTime: number) => void) => void;
 
-  'room:join': (roomId: RoomId, ack: Ack) => void;
-  'room:leave': (roomId: RoomId) => void;
-
   'chat:send': (payload: { roomId: RoomId; body: string }, ack: Ack<ChatMessage>) => void;
   /** You have seen everything in this chat so far (clears its unread dot on all your tabs). */
   'chat:read': (roomId: RoomId) => void;
 
-  'game:invite': (payload: { roomId: RoomId; gameType: GameType }, ack: Ack<GameInvite>) => void;
-  'game:accept': (inviteId: string, ack: Ack) => void;
-  'game:move': (payload: { matchId: string; move: unknown }, ack: Ack) => void;
-
-  // Local multiplayer tables (tables.ts). Separate from the chat-room game:* events above,
-  // so they can be joined up with rooms later. Replies carry HTTP-style status codes.
+  // Game rooms (tables.ts). Replies carry HTTP-style status codes.
   /** Start getting the list of tables (lobby:tables) whenever it changes. */
   'lobby:watch': (ack: TableAck<TableSummary[]>) => void;
   'lobby:unwatch': () => void;
@@ -91,10 +75,6 @@ export interface ClientToServerEvents {
 export interface ServerToClientEvents {
   'chat:message': (message: ChatMessage) => void;
   'chat:rooms-changed': () => void;
-  'room:presence': (payload: { roomId: RoomId; online: PublicUser[] }) => void;
-
-  'game:invited': (invite: GameInvite) => void;
-  'game:state': (state: GameStateMessage) => void;
 
   /** The list of tables changed (sent to everyone watching the lobby). */
   'lobby:tables': (tables: TableSummary[]) => void;

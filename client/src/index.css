@@ -94,18 +94,20 @@ h1 span {
   color: var(--ink-2);
 }
 
-/* The old full-screen background art doesn't fit the light look. */
-.page-bg {
-  display: none;
-}
-
 /* ---------- Top bar ---------- */
+
+/* The top bar's height. Things that sit under it (the "still in a room" strip, the room page)
+   use this, so they follow when the bar gets taller on phones. */
+:root {
+  --topbar-h: 64px;
+}
 
 .topbar {
   position: sticky;
   top: 0;
   z-index: 50;
-  height: 64px;
+  height: var(--topbar-h);
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -305,13 +307,6 @@ h1 span {
     inset 0 0 0 1px #ffffff;
 }
 
-.pill.ghost {
-  background: var(--surface-glass, #ffffff80);
-  color: var(--ink);
-  border-color: #ffffffcc;
-  backdrop-filter: blur(8px);
-}
-
 .pill.outline {
   background: var(--surface, white);
   color: var(--ink);
@@ -321,7 +316,7 @@ h1 span {
 /* ---------- Page layout ---------- */
 
 .content {
-  min-height: calc(100vh - 64px);
+  min-height: calc(100vh - var(--topbar-h));
   /* Background glows may spread past the edges; never let them cause sideways scrolling. */
   overflow-x: clip;
 }
@@ -363,18 +358,6 @@ h1 span {
 
 .section {
   margin-top: 88px;
-}
-
-.section-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 26px;
-}
-
-.section-head p {
-  margin: 0;
 }
 
 .see-all {
@@ -551,36 +534,6 @@ h1 span {
   text-shadow: 0 1px 12px #b0287e40;
 }
 
-.hero-actions {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.home-login {
-  max-width: 460px;
-  margin: -110px auto 0;
-  position: relative;
-  z-index: 2;
-}
-
-.home-cta {
-  text-align: center;
-}
-
-.home-cta h2 {
-  font-family: var(--display);
-  font-size: 30px;
-  font-weight: 600;
-}
-
-.home-cta p {
-  margin: 0 0 18px;
-}
-
 /* Hero: one-click Host a table, plus a small "got a code?" join box */
 
 .quick-join {
@@ -605,10 +558,6 @@ h1 span {
 
 .quick-join .pill {
   padding: 8px 18px;
-}
-
-.hero-actions button.pill.light {
-  border: none;
 }
 
 /* ---------- Home, option B: games in the sky, friends row, plain lists (no boxes) ---------- */
@@ -824,28 +773,10 @@ h1 span {
   text-decoration: none;
 }
 
-.plain-list a.row-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--ink);
-  font-weight: 400;
-}
-
-.plain-list a.row-link:hover {
-  color: var(--peony-ink);
-}
-
 .plain-list .code {
   font-family: var(--display);
   font-weight: 600;
   letter-spacing: 1px;
-}
-
-.plain-list .hash {
-  color: var(--peony-ink);
-  font-family: var(--display);
-  font-weight: 600;
 }
 
 .plain-list .result {
@@ -892,38 +823,7 @@ h1 span {
   color: var(--peony-ink);
 }
 
-/* Continue banner */
-
-.continue {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px 26px;
-  border-radius: var(--tile-radius);
-  background:
-    radial-gradient(167% 140% at 80% 0%, #ffffff33 0%, #ffffff00 100%),
-    linear-gradient(120deg, #ff69eb, #ff86c8 40%, #ffbf81);
-  color: white;
-  box-shadow:
-    inset 2px 2px 8px #ffffff40,
-    inset 1px 1px 4px #ffffff40,
-    0 18px 40px #ff69eb33;
-}
-
-.continue .pill.dark {
-  background: var(--surface, white);
-  color: var(--peony-ink);
-  text-shadow: none;
-}
-
 /* ---------- Game cards (Home + Play) ---------- */
-
-.game-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 18px;
-}
 
 .game-card {
   display: flex;
@@ -980,14 +880,8 @@ h1 span {
 }
 
 /* Play lobby: host / join / tables line up with the game shelf above them. */
-.play.lobby .lobby-actions,
-.play.lobby .tables,
 .play.lobby .banner {
   max-width: none;
-}
-
-.play.lobby .game-grid {
-  margin-bottom: 8px;
 }
 
 /* ---------- Home: friends + rooms ---------- */
@@ -1048,46 +942,6 @@ h1 span {
 .friend-chip small {
   color: var(--ink-3);
   font-size: 11px;
-}
-
-.room-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 16px;
-}
-
-.room-card {
-  display: grid;
-  gap: 6px;
-  padding: 22px 24px;
-  background: var(--tile);
-  border-radius: 24px;
-  box-shadow: var(--tile-ring);
-  color: var(--ink);
-  text-decoration: none;
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s;
-}
-
-.room-card:hover {
-  transform: translateY(-3px);
-  background: var(--tile-hover);
-  box-shadow:
-    var(--tile-ring),
-    0 16px 34px #5a3a5014;
-}
-
-.room-card strong {
-  font-size: 16px;
-}
-
-.room-card span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--ink-2);
-  font-size: 14px;
 }
 
 .empty {
@@ -1431,25 +1285,6 @@ h1 span {
   display: none;
 }
 
-.game-grid {
-  position: relative;
-  isolation: isolate;
-}
-
-.game-grid::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 8% -4% -10%;
-  background:
-    radial-gradient(35% 60% at 15% 50%, #ff69eb 0%, #ff69eb00 70%),
-    radial-gradient(35% 60% at 50% 60%, #ffa3a5 0%, #ffa3a500 70%),
-    radial-gradient(35% 60% at 85% 45%, #ffdc5e 0%, #ffdc5e00 70%);
-  filter: blur(50px);
-  opacity: 0.32;
-  pointer-events: none;
-}
-
 .site-footer {
   position: relative;
   overflow: hidden;
@@ -1498,6 +1333,7 @@ h1 span {
 
 .footer-links {
   display: flex;
+  flex-wrap: wrap;
   gap: 22px;
 }
 
@@ -1539,17 +1375,44 @@ h1 span {
 }
 
 @media (max-width: 640px) {
+  /* Phones: the top bar is too wide for one row, so it becomes two. The logo and the round
+     buttons share the first row; Play / Chat / Friends / Connection spread across the second. */
+  :root {
+    --topbar-h: 100px;
+  }
+
   .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 50px 38px;
+    align-content: center;
     padding: 0 14px;
   }
 
+  .topbar-left {
+    display: contents;
+  }
+
   .wordmark {
-    margin-right: 6px;
-    font-size: 0;
+    grid-row: 1;
+    grid-column: 1;
+    margin-right: 0;
+  }
+
+  .topbar-right {
+    grid-row: 1;
+    grid-column: 2;
+    gap: 6px;
+  }
+
+  .topbar nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: space-between;
   }
 
   .topbar nav a {
-    padding: 8px 9px;
+    padding: 6px 12px;
   }
 
   .me-name {
@@ -1588,4 +1451,17 @@ h1 span {
 [data-theme='dark'] .game-card .glass-icon,
 [data-theme='dark'] .game-card .points-chip {
   color: var(--pop-cream, #fff6e5);
+}
+
+/* Very small phones: the logo's word doesn't fit next to the buttons, so just the dot, and the
+   four links squeeze a little closer. */
+@media (max-width: 360px) {
+  .wordmark {
+    font-size: 0;
+  }
+
+  .topbar nav a {
+    padding: 6px 7px;
+    font-size: 13px;
+  }
 }

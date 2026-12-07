@@ -90,23 +90,6 @@ export function createSocketServer(httpServer: HttpServer): IO {
     registerTableHandlers(socket, tables);
     registerFriendsHandlers(socket, friends);
 
-    socket.on('room:leave', (roomId) => {
-      if (typeof roomId !== 'string') return;
-      void socket.leave(`chat:${roomId}`);
-    });
-
-    socket.on('room:join', async (roomId, ack) => {
-      if (typeof ack !== 'function') return;
-
-      if (typeof roomId !== 'string' || !isRoomMember(roomId, user.id)) {
-        ack({ ok: false, error: 'You are not a member of this room' });
-        return;
-      }
-
-      await socket.join(`chat:${roomId}`);
-      ack({ ok: true, data: undefined });
-    });
-
     socket.on('disconnect', (reason) => {
       console.log(`[socket] ${user.username} disconnected (${socket.id}, ${reason})`);
     });

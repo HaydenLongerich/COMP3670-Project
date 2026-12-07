@@ -149,7 +149,7 @@ export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
               <span className="wordmark-dot" aria-hidden="true" />
               Handshake
             </Link>
-            <p>Chat, challenge friends, and play a series. COMP-3670 · Group 22</p>
+            <p>Chat, challenge friends, and play a game. COMP-3670 · Group 22</p>
           </div>
           <nav className="footer-links" aria-label="Footer">
             <Link to="/play">Play</Link>

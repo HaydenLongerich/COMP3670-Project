@@ -1,7 +1,6 @@
-import type { TableGame } from '@group22/shared';
-
-// Full-screen art behind every page. The images live in src/assets/backgrounds/
-// and are picked in index.css by the data-bg name.
+// Names for the old full-screen page art, and which one a URL would use. The art itself and
+// the component that drew it were removed (the light look hid it); backgroundFor is kept in
+// case page backgrounds come back.
 export type BackgroundName =
   | 'home'
   | 'games'
@@ -27,19 +26,4 @@ export function backgroundFor(path: string): BackgroundName {
   if (section === 'chats' || section === 'chat') return 'chat';
   if (section === 'friends' || section === 'profile') return section;
   return 'home';
-}
-
-/** The background for a game being played at a live table. */
-export const TABLE_GAME_BACKGROUNDS: Record<TableGame, BackgroundName> = {
-  tictactoe: 'tic-tac-toe',
-  connect4: 'connect-4',
-  hangman: 'hangman',
-  battleship: 'battleship',
-  trivia: 'trivia-royale',
-  sos: 'table',
-};
-
-/** Later backgrounds cover earlier ones, so a page can swap in its own. */
-export default function PageBackground({ name }: { name: BackgroundName }) {
-  return <div className="page-bg" data-bg={name} aria-hidden="true" />;
 }

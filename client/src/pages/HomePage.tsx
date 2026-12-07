@@ -344,8 +344,8 @@ function SignedOutHome() {
           <span className="muted">Add friends and start a chat together.</span>
         </li>
         <li>
-          <strong>Play a series</strong>
-          <span className="muted">Every win adds series points.</span>
+          <strong>Play a game</strong>
+          <span className="muted">Every win adds points.</span>
         </li>
       </ol>
     </section>

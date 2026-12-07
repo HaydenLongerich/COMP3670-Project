@@ -155,8 +155,7 @@ h1 span,
 }
 
 .pill.light,
-.pill.outline,
-.pill.ghost {
+.pill.outline {
   background: var(--surface);
   color: var(--ink);
   border: none;
@@ -269,7 +268,6 @@ h1 span,
 
 /* No soft blurred glows anywhere: this look is flat. */
 .page::before,
-.game-grid::before,
 .site-footer::before {
   display: none;
 }

@@ -21,7 +21,6 @@ import {
   othersAt,
 } from './TableParts';
 import { initials } from '../initials';
-import PageBackground, { TABLE_GAME_BACKGROUNDS } from '../layout/PageBackground';
 import { Toasts } from './toasts';
 import { useTable } from './useTable';
 import './play.css';
@@ -153,9 +152,6 @@ function TableScreen({ code }: { code: string }) {
   // window, so the page never scrolls; only a game too big for its space scrolls inside it.
   return (
     <div className="page play table-page room">
-      {/* While a game is on the table, show that game's background. */}
-      {game && <PageBackground name={TABLE_GAME_BACKGROUNDS[game.game]} />}
-
       <nav className="room-rail" aria-label="Players">
         {view.players.map((player, seat) => (
           <RailSeat key={seat} table={view} seat={seat} />

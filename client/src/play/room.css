@@ -13,7 +13,7 @@ body:has(.play.room) .site-footer {
   --room-drop: var(--pop-drop, var(--line-strong));
 
   box-sizing: border-box;
-  height: calc(100vh - 64px);
+  height: calc(100vh - var(--topbar-h));
   max-width: none;
   margin: 0;
   padding: 0;
@@ -585,5 +585,21 @@ body:has(.play.room) .site-footer {
     padding: 6px 14px;
     border-radius: 999px;
     font-size: 13px;
+  }
+}
+
+/* Phones: the four big code boxes are 410px wide in total, wider than the screen. Shrink them
+   so the whole code fits (they still read as boxes, just smaller). */
+@media (max-width: 640px) {
+  .play.room .invite-code {
+    gap: 8px;
+
+    span {
+      width: min(66px, 19vw);
+      height: min(80px, 23vw);
+      border-radius: 14px;
+      box-shadow: 4px 4px 0 var(--room-drop);
+      font-size: min(44px, 12vw);
+    }
   }
 }
