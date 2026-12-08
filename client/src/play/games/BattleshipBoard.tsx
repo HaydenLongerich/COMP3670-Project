@@ -238,10 +238,12 @@ export default function BattleshipBoard({
         winner === you
           ? 'VICTORY! You destroyed the enemy fleet!'
           : 'DEFEAT! Your fleet was destroyed.';
+    } else if (reason === 'draw') {
+      status = 'Draw! Both fleets were sunk.';
     } else {
       status = winner === you ? 'You win!' : winner === them ? `${name(them)} wins.` : 'Game over.';
     }
-    tone = winner === you ? 'win' : 'lose';
+    tone = winner === null ? '' : winner === you ? 'win' : 'lose';
     turnLine = view.theirs.ships.some((ship) => !ship.sunk)
       ? `${name(them)}'s ships that were still afloat are shown on their board.`
       : '';
@@ -270,14 +272,20 @@ export default function BattleshipBoard({
     } else {
       status = myTurn ? 'Battle stations! You fire first.' : `${name(them)} fires first.`;
     }
-    const again = last?.hit === true;
-    turnLine = myTurn
-      ? again
-        ? 'Hit! Fire again - Select a target'
-        : 'Your Turn - Select a target'
-      : again
-        ? `${name(them)} hit, so they fire again...`
-        : `${name(them)} is aiming...`;
+    if (view.finalTurn) {
+      turnLine = myTurn
+        ? 'Final turn. Keep hitting to sink the enemy fleet and draw.'
+        : `${name(them)} has one final turn to sink your fleet and draw.`;
+    } else {
+      const again = last?.hit === true;
+      turnLine = myTurn
+        ? again
+          ? 'Hit! Fire again - Select a target'
+          : 'Your Turn - Select a target'
+        : again
+          ? `${name(them)} hit, so they fire again...`
+          : `${name(them)} is aiming...`;
+    }
   }
 
   const yourBoardActive = !over && view.phase === 'battle' && !myTurn;

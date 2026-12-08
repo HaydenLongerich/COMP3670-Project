@@ -47,8 +47,10 @@ export interface BattleshipState {
   shots: [number[], number[]];
   /** null while placing. Decided at random once both fleets are locked in. */
   turn: Seat | null;
+  first: Seat | null;
+  finalTurn: boolean;
   last: BattleshipView['last'];
-  winner: Seat | null;
+  result: { winner: Seat | null } | null;
 }
 
 const square = (rules: BattleshipRules, row: number, col: number) => row * rules.size + col;
@@ -101,8 +103,10 @@ export const battleship: GameEngine<BattleshipState, BattleshipMove, BattleshipV
       fleets: [null, null],
       shots: [[], []],
       turn: null,
+      first: null,
+      finalTurn: false,
       last: null,
-      winner: null,
+      result: null,
     };
   },
 
@@ -126,6 +130,8 @@ export const battleship: GameEngine<BattleshipState, BattleshipMove, BattleshipV
     const them = otherSeat(seat);
     const { rules } = state;
 
+    if (state.result) return conflict('The game is over.');
+
     if (move.type === 'place') {
       if (state.fleets[seat]) return conflict('Your fleet is already locked in.');
       if (move.ships.length !== rules.fleet.length) {
@@ -135,7 +141,10 @@ export const battleship: GameEngine<BattleshipState, BattleshipMove, BattleshipV
       if (problem) return badMove(problem);
       state.fleets[seat] = place(rules, move.ships);
       // Both ready: the battle starts and a random player fires first.
-      if (state.fleets[them]) state.turn = randomSeat(ctx.random);
+      if (state.fleets[them]) {
+        state.first = randomSeat(ctx.random);
+        state.turn = state.first;
+      }
       return null;
     }
 
@@ -161,8 +170,19 @@ export const battleship: GameEngine<BattleshipState, BattleshipMove, BattleshipV
       hit: !!hitShip,
       sunk: hitShip && isSunk(hitShip, myShots) ? hitShip.ship : null,
     };
-    if (enemyFleet.every((ship) => isSunk(ship, myShots))) state.winner = seat;
-    else if (!hitShip) state.turn = them; // a hit fires again, a miss passes the turn
+    if (enemyFleet.every((ship) => isSunk(ship, myShots))) {
+      if (state.finalTurn) {
+        state.result = { winner: null };
+      } else if (seat === state.first) {
+        state.finalTurn = true;
+        state.turn = them;
+      } else {
+        state.result = { winner: seat };
+      }
+    } else if (!hitShip) {
+      if (state.finalTurn) state.result = { winner: them };
+      else state.turn = them;
+    }
     return null;
   },
 
@@ -173,11 +193,12 @@ export const battleship: GameEngine<BattleshipState, BattleshipMove, BattleshipV
     const theirFleet = state.fleets[them];
     const shotsAtMe = state.shots[them];
     const myShots = state.shots[seat];
-    const over = ctx.over || state.winner !== null;
+    const over = ctx.over || state.result !== null;
     return {
       options: state.options,
       phase: state.turn === null ? 'placing' : 'battle',
       turn: state.turn,
+      finalTurn: state.finalTurn && !over,
       mine: {
         ships: myFleet ? myFleet.map((ship) => shipView(ship, shotsAtMe)) : null,
         shotsAt: shotViews(rules, shotsAtMe, myFleet),
@@ -197,6 +218,6 @@ export const battleship: GameEngine<BattleshipState, BattleshipMove, BattleshipV
   },
 
   outcome(state) {
-    return state.winner === null ? null : { winner: state.winner };
+    return state.result;
   },
 };

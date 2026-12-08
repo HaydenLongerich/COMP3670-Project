@@ -170,15 +170,64 @@ test('firing at the same square twice is refused (409) and you keep your turn', 
   assert.equal(state.turn, 0);
 });
 
-test('sinking the whole fleet wins', () => {
+const fleetTargets = LEFT.flatMap((placement, i) => shipSquares(placement, MEDIUM.fleet[i].size));
+
+test('when the starting player sinks the fleet, the other player can fire until a miss', () => {
   const state = started(0);
-  const targets = LEFT.flatMap((placement, i) => shipSquares(placement, MEDIUM.fleet[i].size));
-  for (const [row, col] of targets) {
-    assert.equal(battleship.outcome(state), null);
-    assert.equal(fire(state, 0, row, col), null); // every shot hits, so it stays your turn
+  for (const [row, col] of fleetTargets) {
+    assert.equal(fire(state, 0, row, col), null);
   }
+
+  assert.equal(battleship.outcome(state), null);
+  assert.equal(battleship.view(state, 0, live).finalTurn, true);
+  const reply = battleship.view(state, 1, live);
+  assert.equal(reply.finalTurn, true);
+  assert.equal(reply.turn, 1);
+  assert.equal(reply.mine.shipsLeft, 0);
+  assert.deepEqual(reply.theirs.ships, []);
+  assert.equal(fire(state, 0, 9, 9)?.status, 403);
+
+  assert.equal(fire(state, 1, 0, 0), null);
+  assert.equal(state.turn, 1);
+  assert.equal(battleship.outcome(state), null);
+  assert.equal(fire(state, 1, 0, 0)?.status, 409);
+  assert.equal(battleship.outcome(state), null);
+  assert.equal(fire(state, 1, 9, 9), null);
   assert.deepEqual(battleship.outcome(state), { winner: 0 });
-  assert.equal(battleship.view(state, 1, live).mine.shipsLeft, 0);
+  assert.equal(battleship.view(state, 1, live).finalTurn, false);
+});
+
+test('sinking both fleets results in a draw even when seat 1 fires first', () => {
+  const state = started(1);
+  const lastTarget = fleetTargets.at(-1)!;
+
+  for (const [row, col] of fleetTargets.slice(0, -1)) {
+    assert.equal(fire(state, 1, row, col), null);
+  }
+  assert.equal(fire(state, 1, 9, 9), null);
+  for (const [row, col] of fleetTargets.slice(0, -1)) {
+    assert.equal(fire(state, 0, row, col), null);
+  }
+  assert.equal(fire(state, 0, 9, 9), null);
+
+  assert.equal(fire(state, 1, ...lastTarget), null);
+  assert.equal(battleship.outcome(state), null);
+  assert.equal(battleship.view(state, 0, live).finalTurn, true);
+  assert.equal(fire(state, 0, ...lastTarget), null);
+  assert.deepEqual(battleship.outcome(state), { winner: null });
+  assert.equal(battleship.view(state, 0, live).finalTurn, false);
+  assert.equal(fire(state, 0, 9, 8)?.status, 409);
+});
+
+test('the second player wins immediately if they sink the fleet first', () => {
+  const state = started(0);
+  assert.equal(fire(state, 0, 9, 9), null);
+  for (const [row, col] of fleetTargets) {
+    assert.equal(fire(state, 1, row, col), null);
+  }
+
+  assert.deepEqual(battleship.outcome(state), { winner: 1 });
+  assert.equal(battleship.view(state, 0, live).finalTurn, false);
 });
 
 test('once the game is over, however it ended, the whole enemy fleet is shown', () => {

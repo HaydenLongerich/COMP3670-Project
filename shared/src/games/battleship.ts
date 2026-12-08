@@ -138,6 +138,7 @@ export interface BattleshipView {
   phase: BattleshipPhase;
   /** Whose turn it is to fire (null while the fleets are being placed). */
   turn: Seat | null;
+  finalTurn: boolean;
   /** Your fleet (null until you lock it in) and the shots fired at it. */
   mine: { ships: ShipView[] | null; shotsAt: Shot[]; shipsLeft: number };
   /**
