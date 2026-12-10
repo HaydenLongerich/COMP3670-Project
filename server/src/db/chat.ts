@@ -1,5 +1,3 @@
-// Chat helpers, ready for the 'chat:send' and 'room:join' socket handlers.
-// They return the same shapes as shared/src/models.ts.
 import type { ChatMessage, ChatRoomSummary, RoomId, UserId } from '@group22/shared';
 import { db, fromId, toId, transaction } from './connection';
 
@@ -23,10 +21,7 @@ function insertRoom(opts: NewRoom): RoomId {
   return toId(roomId);
 }
 
-/**
- * Create a DM or group and add its members. The creator becomes the owner.
- * Throws 'room is full' if there are more than 10 members (2 for a DM).
- */
+//rooms
 export function createRoom(opts: NewRoom): RoomId {
   return transaction(() => insertRoom(opts));
 }
@@ -67,7 +62,6 @@ export function isRoomMember(roomId: RoomId, userId: UserId): boolean {
   );
 }
 
-/** Rooms a user belongs to, for the chat sidebar. */
 export function listRoomsForUser(userId: UserId): ChatRoomSummary[] {
   const rows = db
     .prepare(
@@ -110,7 +104,7 @@ export function listRoomsForUser(userId: UserId): ChatRoomSummary[] {
   });
 }
 
-/** Mark everything in a room as read for this member (up to `messageId`, or the newest). */
+//messages
 export function markRead(roomId: RoomId, userId: UserId, messageId?: string): void {
   const room = fromId(roomId);
   if (room === undefined) return;
@@ -123,7 +117,6 @@ export function markRead(roomId: RoomId, userId: UserId, messageId?: string): vo
   ).run(room, Number(userId), messageId ? Number(messageId) : null, room, room, Number(userId));
 }
 
-/** Save a chat message and return it as a ChatMessage, ready to broadcast. */
 export function saveMessage(roomId: RoomId, senderId: UserId, body: string): ChatMessage {
   const row = db
     .prepare(
@@ -138,7 +131,6 @@ export function saveMessage(roomId: RoomId, senderId: UserId, body: string): Cha
     username: string;
   };
 
-  // Your own message never shows up as unread for you.
   markRead(roomId, senderId, toId(row.message_id));
 
   return {
@@ -150,11 +142,6 @@ export function saveMessage(roomId: RoomId, senderId: UserId, body: string): Cha
   };
 }
 
-/**
- * Recent messages in a room, oldest first. Pass `beforeId` to load the page before it
- * (for scrolling up). Deleted and system messages are left out, since ChatMessage
- * has no field for them yet.
- */
 export function getRecentMessages(roomId: RoomId, limit = 50, beforeId?: string): ChatMessage[] {
   const rows = db
     .prepare(

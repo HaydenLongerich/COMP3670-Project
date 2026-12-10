@@ -91,7 +91,7 @@ test('guessing the word wins the round; running out gives it to the picker', () 
 
   const hanged = game();
   ok(hanged, 0, { type: 'pick', word: 'cat' });
-  guess(hanged, 1, 'BDEFGHIJ'); // 8 misses for a 3-letter word
+  guess(hanged, 1, 'BDEFGHIJ');
   assert.deepEqual(hangman.outcome(hanged), { winner: 0 });
   assert.equal(hangman.view(hanged, 1, live).secret, 'CAT');
 });
@@ -102,7 +102,6 @@ test('best of 3, taking turns: the picker swaps and two rounds take it', () => {
   guess(state, 0, 'DOG');
   assert.deepEqual(state.score, [1, 0]);
 
-  // The word stays up for both until both press Next round.
   const reveal = hangman.view(state, 0, live);
   assert.equal(reveal.phase, 'reveal');
   assert.equal(reveal.secret, 'DOG');
@@ -130,12 +129,12 @@ test('random order draws the picker each round', () => {
   let n = 0;
   const flip = { now: 0, random: () => (n++ % 2 ? 0.9 : 0.1) };
   const state = hangman.create(flip, { rounds: 5, order: 'random', first: 1 });
-  assert.equal(state.picker, 0); // first draw 0.1, whatever `first` says
+  assert.equal(state.picker, 0);
   hangman.move(state, 0, { type: 'pick', word: 'cat' }, flip);
   for (const letter of 'CAT') hangman.move(state, 1, { type: 'guess', letter }, flip);
   hangman.move(state, 0, { type: 'next' }, flip);
   hangman.move(state, 1, { type: 'next' }, flip);
-  assert.equal(state.picker, 1); // second draw 0.9
+  assert.equal(state.picker, 1);
 });
 
 test('Next round only works between rounds, and the last round goes straight to the end', () => {
@@ -143,7 +142,7 @@ test('Next round only works between rounds, and the last round goes straight to 
   assert.equal(hangman.move(state, 0, { type: 'next' }, ctx)?.status, 409);
   ok(state, 0, { type: 'pick', word: 'cat' });
   guess(state, 1, 'CAT');
-  assert.equal(hangman.view(state, 0, live).phase, 'guessing'); // over, not 'reveal'
+  assert.equal(hangman.view(state, 0, live).phase, 'guessing');
   assert.deepEqual(hangman.outcome(state), { winner: 1 });
 });
 

@@ -10,12 +10,7 @@ import LobbyPage from './play/LobbyPage';
 import ConnectionPage from './pages/ConnectionPage';
 import TablePage from './play/TablePage';
 
-// Five sections, all sharing the top bar (no sidebar):
-//   Home /        Play /play -> live table /play/:code
-//   Chat /chats -> room /chats/:id        Friends /friends        Profile /profile
-//   Connection /connection (live network details, linked from the footer and Profile)
-// The old visual-only /games pages are folded into Play; their links redirect there.
-// The server sends index.html for any non-API path, so these URLs work on refresh too.
+//app routes
 export default function App() {
   return (
     <Login>
@@ -28,8 +23,6 @@ export default function App() {
               element={<ProfilePage signedIn={signedIn} loginPanel={loginPanel} />}
             />
 
-            {/* Everything live needs a login (the socket only accepts signed-in users).
-                Logging in happens on Profile; these pages point there while logged out. */}
             <Route element={signedIn ? <Outlet /> : <LoginRequired />}>
               <Route path="play" element={<LobbyPage />} />
               <Route path="play/:code" element={<TablePage />} />

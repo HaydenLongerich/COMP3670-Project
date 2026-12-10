@@ -8,7 +8,6 @@ import { useUnreadChats } from '../useUnreadChats';
 import { initials } from '../initials';
 import SoundToggle from './SoundToggle';
 
-/** Who is logged in (from the session cookie). Checked again whenever sign-in changes. */
 function useMe(signedIn: boolean): PublicUser | null {
   const [me, setMe] = useState<PublicUser | null>(null);
   useEffect(() => {
@@ -26,7 +25,7 @@ function useMe(signedIn: boolean): PublicUser | null {
   return signedIn ? me : null;
 }
 
-/** Bell with a count of friend requests; opens a small panel listing them. */
+//notifications
 function NotificationsBell() {
   const { view } = useFriends();
   const [open, setOpen] = useState(false);
@@ -92,8 +91,7 @@ function NotificationsBell() {
   );
 }
 
-// Page frame: one light top bar, no sidebar. Logo = Home; Play, Chat and Friends as
-// plain links; notifications and your profile on the right.
+//main layout
 export default function LoungeLayout({ signedIn }: { signedIn: boolean }) {
   const me = useMe(signedIn);
   const unreadChats = useUnreadChats();

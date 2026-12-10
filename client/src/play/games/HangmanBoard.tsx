@@ -1,16 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { hangmanLives, hangmanWordProblem, type HangmanView, type Seat } from '@group22/shared';
 import type { BoardProps } from '../boards';
-// Hayden's styles from the Hangman mockup page, so the live board looks the same.
 import '../../games/Hangman.css';
 import './hangman.css';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
-/**
- * The gallows from the neon mockup. The figure has 8 parts; words allow 5-8 wrong guesses,
- * so each miss shows its share and the last allowed miss always completes the figure.
- */
+//Hangman drawing
 function Drawing({ mistakes, lives }: { mistakes: number; lives: number }) {
   const parts = [
     <circle key="head" cx="190" cy="93" r="23" />,
@@ -41,7 +37,6 @@ function Drawing({ mistakes, lives }: { mistakes: number; lives: number }) {
   );
 }
 
-/** The picker's form: type a word, see how many misses it allows. */
 function PickWord({ them, onPick }: { them: string; onPick: (word: string) => void }) {
   const [word, setWord] = useState('');
   const clean = word.trim();
@@ -84,7 +79,7 @@ function roundLine(view: HangmanView) {
     : `Round ${view.round} of ${rounds} · first to ${Math.ceil(rounds / 2)}`;
 }
 
-/** Live Hangman: one player picks the word, the other guesses it. */
+//hangman board
 export default function HangmanBoard({ view, table, over, winner, send }: BoardProps<'hangman'>) {
   const you = table.you;
   const them: Seat = you === 0 ? 1 : 0;
@@ -95,7 +90,6 @@ export default function HangmanBoard({ view, table, over, winner, send }: BoardP
   const iPick = view.picker === you;
   const canGuess = !over && !picking && !iPick && view.status === 'guessing';
 
-  // You can type letters on your keyboard as well as clicking them.
   useEffect(() => {
     if (!canGuess) return;
     const onKey = (event: KeyboardEvent) => {
@@ -197,7 +191,6 @@ export default function HangmanBoard({ view, table, over, winner, send }: BoardP
               </p>
               <div id="wordDisplay">
                 {view.word.map((letter, i) => {
-                  // The picker (and everyone at the end) sees letters not found yet, faded.
                   const hidden = letter === null && view.secret ? view.secret[i] : '';
                   return (
                     <div

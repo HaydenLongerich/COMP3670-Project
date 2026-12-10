@@ -1,8 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { setSoundsMuted, soundsMuted, subscribeToSounds } from '../sounds';
 
-// Sounds on / off, next to the light/dark switch. Looks like it (same round button), and the
-// choice is remembered in localStorage (see sounds.ts).
 export default function SoundToggle() {
   const muted = useSyncExternalStore(subscribeToSounds, soundsMuted);
   const label = muted ? 'Turn sounds on' : 'Turn sounds off';
@@ -27,7 +25,6 @@ export default function SoundToggle() {
         strokeLinejoin="round"
         aria-hidden="true"
       >
-        {/* A speaker, with sound waves when on and a cross when muted. */}
         <path d="M11 5 6 9H3v6h3l5 4V5z" />
         {muted ? (
           <path d="M16 9l5 6M21 9l-5 6" />

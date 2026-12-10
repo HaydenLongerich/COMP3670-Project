@@ -1,4 +1,3 @@
-
 let questions = [
     {
         category: "TECHNOLOGY",
@@ -83,7 +82,7 @@ let gameOver = false;
 
 let statusText = document.getElementById("status");
 
-// Start a question
+//Show question
 function showQuestion() {
     clearInterval(timerInterval);
 
@@ -130,7 +129,7 @@ function showQuestion() {
     startTimer();
 }
 
-// Start countdown
+//timer
 function startTimer() {
     timerInterval = setInterval(function() {
         timeLeft--;
@@ -150,7 +149,7 @@ function startTimer() {
     }, 1000);
 }
 
-// Select answer
+//Answer handling
 function chooseAnswer(index) {
     if (answered || gameOver) {
         return;
@@ -186,7 +185,6 @@ function chooseAnswer(index) {
         statusText.style.color = "#ff6262";
     }
 
-    // Computer answers with 60% accuracy
     if (Math.random() < 0.6) {
         computerScore++;
     }
@@ -208,7 +206,6 @@ function chooseAnswer(index) {
     }
 }
 
-// Move to next question
 function nextQuestion() {
     if (!answered) {
         return;
@@ -223,7 +220,7 @@ function nextQuestion() {
     }
 }
 
-// Final results
+//Results
 function showResults() {
     gameOver = true;
     clearInterval(timerInterval);
@@ -260,7 +257,6 @@ function showResults() {
     document.getElementById("nextButton").disabled = true;
 }
 
-// Restart quiz
 function restartQuiz() {
     clearInterval(timerInterval);
 
@@ -279,7 +275,6 @@ function restartQuiz() {
     showQuestion();
 }
 
-// Buttons
 document.getElementById("nextButton").onclick = nextQuestion;
 
 document.getElementById("restartButton").onclick = restartQuiz;

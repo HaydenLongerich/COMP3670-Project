@@ -6,6 +6,7 @@ import { socket } from './socket';
 const roleNames = { owner: 'Owner', admin: 'Admin', member: 'Member' };
 const groupDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
+//group chat settings
 export default function GroupInfo({
   roomId,
   onClose,

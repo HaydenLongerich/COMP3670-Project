@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import type { Seat } from '@group22/shared';
 import type { BoardProps } from '../boards';
-// Hayden's styles from the Connect 4 mockup page, so the live board looks the same.
 import '../../games/Connect4.css';
 import './connect4.css';
 
-/** Live Connect 4: click any cell in a column to drop your disc there. */
+//Connect 4 board
 export default function Connect4Board({ view, table, over, winner, send }: BoardProps<'connect4'>) {
   const [hoverCol, setHoverCol] = useState<number | null>(null);
   const you = table.you;
@@ -29,14 +28,12 @@ export default function Connect4Board({ view, table, over, winner, send }: Board
     tone = `${color(them)}-turn`;
   }
 
-  // Where your disc would land in the column you're pointing at: the lowest empty row.
   const landing = (c: number) => {
     for (let r = view.grid.length - 1; r >= 0; r--) if (view.grid[r][c] === null) return r;
     return -1;
   };
   const previewRow = yourTurn && hoverCol !== null ? landing(hoverCol) : -1;
 
-  // Red on the left (pink card), yellow on the right (blue card), like the mockup.
   const redSeat = view.red;
   const yellowSeat: Seat = redSeat === 0 ? 1 : 0;
   const card = (seat: Seat) => (

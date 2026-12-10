@@ -1,10 +1,3 @@
-// Battleship: each player places their fleet, then they take turns firing. A hit lets you
-// fire again; a miss passes the turn. Sink the whole enemy fleet to win.
-// The board size and whether there are one-square ships are chosen when the game is
-// proposed (BattleshipOptions); ships can't touch, not even at the corners.
-// Where the ships are is the hidden information: it stays on the server. Each player is only
-// told their own fleet, where their shots landed, and which enemy ships have sunk. The rest
-// of the enemy fleet is only sent once the game is over.
 import {
   DEFAULT_BATTLESHIP_OPTIONS,
   battleshipRules,
@@ -35,7 +28,6 @@ import {
 interface PlacedShip {
   ship: number;
   placement: ShipPlacement;
-  /** Squares as row * size + col. */
   squares: number[];
 }
 
@@ -43,9 +35,7 @@ export interface BattleshipState {
   options: BattleshipOptions;
   rules: BattleshipRules;
   fleets: [PlacedShip[] | null, PlacedShip[] | null];
-  /** The squares each seat has fired at (in the other player's sea), as row * size + col. */
   shots: [number[], number[]];
-  /** null while placing. Decided at random once both fleets are locked in. */
   turn: Seat | null;
   first: Seat | null;
   finalTurn: boolean;
@@ -83,13 +73,13 @@ function shotViews(rules: BattleshipRules, shots: number[], fleet: PlacedShip[] 
   }));
 }
 
-/** Only the shape is checked here; whether it fits this board is placementProblem's job. */
 function parsePlacement(raw: unknown): ShipPlacement | null {
   if (!isRecord(raw) || typeof raw.horizontal !== 'boolean') return null;
   if (!isIntIn(raw.row, 0, 99) || !isIntIn(raw.col, 0, 99)) return null;
   return { row: raw.row, col: raw.col, horizontal: raw.horizontal };
 }
 
+//Battleship engine
 export const battleship: GameEngine<BattleshipState, BattleshipMove, BattleshipView> = {
   parseOptions(raw) {
     return parseBattleshipOptions(raw);
@@ -140,7 +130,6 @@ export const battleship: GameEngine<BattleshipState, BattleshipMove, BattleshipV
       const problem = placementProblem(move.ships, rules);
       if (problem) return badMove(problem);
       state.fleets[seat] = place(rules, move.ships);
-      // Both ready: the battle starts and a random player fires first.
       if (state.fleets[them]) {
         state.first = randomSeat(ctx.random);
         state.turn = state.first;
@@ -207,7 +196,6 @@ export const battleship: GameEngine<BattleshipState, BattleshipMove, BattleshipV
       theirs: {
         ready: theirFleet !== null,
         shots: shotViews(rules, myShots, theirFleet),
-        // Only sunk ships, until the game is over.
         ships: (theirFleet ?? [])
           .map((ship) => shipView(ship, myShots))
           .filter((ship) => over || ship.sunk),

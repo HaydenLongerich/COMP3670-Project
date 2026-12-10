@@ -1,4 +1,3 @@
-# Pull and redeploy new commits from GitHub (started by handshake-update.timer).
 [Unit]
 Description=Update Handshake from GitHub
 After=network-online.target

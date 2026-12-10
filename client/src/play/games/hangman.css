@@ -1,16 +1,11 @@
-/* Live Hangman extras on top of Hayden's mockup styles (games/Hangman.css). */
-
 .play .hangman.live {
   container-type: inline-size;
 
-  /* Undo the general .play button look for the letter keys. */
   .key {
     margin: 0;
     padding: 0;
   }
 
-  /* Tried letters: solid green if in the word, red if not, so they stand out from the
-     outlined letters still to try. */
   .key.correct,
   .key.correct:disabled {
     opacity: 1;
@@ -31,7 +26,6 @@
     box-shadow: none;
   }
 
-  /* Letters still to try go faint while you can't guess (picking, or it's your word). */
   .key:disabled:not(.correct, .wrong) {
     opacity: 0.45;
   }
@@ -57,7 +51,6 @@
     color: #e0353b;
   }
 
-  /* Between rounds: who got it, the whole word, and Next round. */
   .round-result {
     margin: 0 0 6px;
     font-size: 18px;
@@ -94,7 +87,6 @@
     opacity: 0.55;
   }
 
-  /* Round, score and who picks, above the board. */
   .match-bar {
     max-width: 760px;
     margin: 0 auto 10px;
@@ -131,7 +123,6 @@
     font-size: 14px;
   }
 
-  /* The picker's word form. */
   .pick-word,
   .waiting {
     display: flex;

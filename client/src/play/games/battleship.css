@@ -1,8 +1,4 @@
-/* Live Battleship extras on top of Hayden's mockup styles (games/Battleship.css). */
-
 .play .battleship.live {
-  /* --squares (squares per side) is set on the element from the chosen board size. Bigger
-     boards get smaller squares so both seas still fit side by side. */
   --cell: 32px;
   --gap: 3px;
   --frame: 12px;
@@ -65,7 +61,6 @@
       box-shadow 0.3s;
   }
 
-  /* The board that is being fired at right now. */
   .fleet-panel.active {
     border-color: #fadf7e;
     box-shadow:
@@ -77,8 +72,6 @@
     opacity: 0.5;
   }
 
-  /* Coordinates: A-J down the side, 1-10 across the top (like "C7" in the messages). The
-     labels sit outside the board frame, so they are padded by its padding + border (12px). */
   .sea {
     display: grid;
     grid-template-columns: 16px auto;
@@ -116,7 +109,6 @@
     font-size: 12px;
   }
 
-  /* Undo the general .play button look for the squares and the buttons. */
   .cell {
     margin: 0;
     padding: 0;
@@ -128,26 +120,19 @@
     margin: 0;
   }
 
-  /* Every square colour, so dark mode can swap the whole sea at once (see the end of this
-     file). Light mode keeps Hayden's mockup colours. */
   --sea: #b9dcf2;
   --sea-line: #5b9cc4;
   --sea-hover: #93c6e8;
-  /* Shots are pegs, like the board game: white for a miss, red for a hit, each with an ink
-     ring and a hard shadow. */
   --peg-miss: #fff6e5;
   --peg-hit: #e53935;
   --peg-ink: #111111;
-  /* The toy boats (ToyShip.tsx): hulls in the game-tile colours, ink lines, a hard shadow. */
   --toy-ink: #111111;
   --toy-shadow: #111111;
   --toy-cabin: #fff6e5;
   --toy-sunk: #6e6575;
   --toy-crack: #111111;
-  /* The gap around a ship: caramel, from the site palette. */
   --gap-fill: #ffd7a8;
   --gap-line: #f3a75c;
-  /* Placing: where the ship would go, and its gap. Green fits, red doesn't. */
   --fit: #43c463;
   --fit-line: #1f9a3d;
   --fit-gap: #c9f2d3;
@@ -162,9 +147,6 @@
     border: 1px solid var(--sea-line);
   }
 
-  /* A shot keeps the square's own look and puts a peg in it; the mark (x or dot) is only for
-     screen readers' text, so it is hidden. The gap around a sunk ship gets miss pegs too:
-     those squares are known to be empty, as if already fired at. */
   .board .cell.hit,
   .board .cell.miss,
   .board .cell.zone.cleared {
@@ -195,7 +177,6 @@
     background: var(--peg-hit);
   }
 
-  /* The gap's pegs were never fired, so they don't pop in. */
   .board .cell.zone.cleared:not(.miss)::after {
     animation: none;
   }
@@ -211,21 +192,17 @@
     pointer-events: none;
   }
 
-  /* The one-square gap around a ship that no other ship may use (while placing, and around
-     sunk ships, where those squares are known to be empty). */
   .board .cell.zone {
     background: var(--gap-fill);
     border-color: var(--gap-line);
   }
 
-  /* A miss in a gap, and the gap around a sunk ship, show open sea under the peg. */
   .board .cell.zone.miss,
   .board .cell.zone.cleared {
     background: var(--sea);
     border-color: var(--sea-line);
   }
 
-  /* Where the ship you're placing would go, and the gap it needs: green if it fits, red if not. */
   .board .cell.zone-preview {
     background: var(--fit-gap);
     border-color: var(--fit-gap-line);
@@ -272,8 +249,6 @@
     border: 1px solid var(--gap-line);
   }
 
-  /* ---- Ships: drawn over the squares, which go see-through under them ---- */
-
   .board {
     position: relative;
   }
@@ -293,7 +268,6 @@
     height: var(--cell);
   }
 
-  /* Vertical ships are the same drawing turned a quarter turn, bow pointing down. */
   .ship-layer.vertical {
     left: calc((var(--c) + 1) * (var(--cell) + var(--gap)) - var(--gap));
     transform: rotate(90deg);
@@ -342,12 +316,10 @@
     vector-effect: non-scaling-stroke;
   }
 
-  /* Their ships that were still afloat, shown once the game is over. */
   .ship-layer.revealed {
     opacity: 0.6;
   }
 
-  /* The ship you're placing: a green ring if it fits, red if not. */
   .ship-layer.fit,
   .ship-layer.bad {
     outline: 3px solid var(--fit-line);
@@ -369,7 +341,6 @@
     box-shadow: none;
   }
 
-  /* A hit on a ship you can see: the ship shows under its peg. */
   .board .cell.ship.hit {
     background: transparent;
     border-color: transparent;
@@ -379,17 +350,12 @@
     animation: none;
   }
 
-  /* The latest shot. */
   .cell.last {
     outline: 2px solid #fadf7e;
     outline-offset: 1px;
   }
 }
 
-/* In a room on a big screen, the squares grow to fill the stage: as big as both seas allow
-   side by side (width) and with the lines above and below them (height), between 18px and
-   56px. --chrome-w and --chrome-h are everything that isn't a square or a gap between them;
-   placing has the buttons and the instructions too, so it needs more height. */
 @media (min-width: 901px) {
   .play .room-stage .battleship.live {
     --gap: 3px;
@@ -408,8 +374,6 @@
       --chrome-h: 265px;
     }
 
-    /* The lines above the seas share one row, and so do the legend and the buttons below
-       them, so the height goes to the squares. */
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -465,7 +429,6 @@
       margin: 0;
     }
 
-    /* Bigger squares, bigger hit marks and coordinates. */
     .cell {
       font-size: calc(var(--cell) * 0.5);
     }
@@ -477,7 +440,6 @@
   }
 }
 
-/* Hayden's mockup shrinks the squares on very small screens; keep the labels lined up. */
 @media (max-width: 420px) {
   .play .battleship.live {
     --cell: 26px;
@@ -494,7 +456,6 @@
   }
 }
 
-/* Dark mode: a night sea in the site's plum and navy, with the same meanings. */
 [data-theme='dark'] .play .battleship.live {
   --sea: #1f1b2b;
   --sea-line: #2e2840;
@@ -533,7 +494,6 @@
   }
 }
 
-/* A peg dropping into its hole. */
 @keyframes peg-in {
   from {
     transform: translate(-60%, -110%) scale(1.3);

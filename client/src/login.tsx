@@ -3,18 +3,13 @@ import { SOCKET_NOT_LOGGED_IN } from '@group22/shared';
 import { socket } from './socket';
 import './auth.css';
 
-// Everything about logging in happens inside the page: errors, success and "you were logged
-// out" messages show up in the form itself. No browser alert() pop-ups.
-
 const MAX_USERNAME = 30;
 
 type Mode = 'login' | 'register';
 
-/** The login form (logged out) or the Log out button (logged in), for any page that wants it. */
 export const LoginPanelContext = createContext<ReactNode>(null);
 
-// Asks the server who is logged in (based on the session cookie).
-// Returns the username, or null if not logged in.
+//auth requests
 async function fetchCurrentUser(): Promise<string | null> {
   const response = await fetch('/api/me');
 
@@ -26,7 +21,6 @@ async function fetchCurrentUser(): Promise<string | null> {
   return data.username;
 }
 
-/** POST a username and password to /api/login or /api/register. Returns the server's reply. */
 async function sendCredentials(
   mode: Mode,
   username: string,
@@ -41,11 +35,11 @@ async function sendCredentials(
   return { ok: response.ok, message: data.message ?? 'Something went wrong. Try again.' };
 }
 
+//Login form
 function AuthForm({
   notice,
   onLoggedIn,
 }: {
-  /** Why the user is seeing the form again (session expired, logged out elsewhere). */
   notice: string | null;
   onLoggedIn: (username: string | null) => void;
 }) {
@@ -72,7 +66,6 @@ function AuthForm({
     event.preventDefault();
     if (busy) return;
 
-    // Catch the easy mistakes before asking the server.
     if (!trimmed || !password) {
       setError('Enter a username and password.');
       return;
@@ -97,7 +90,6 @@ function AuthForm({
         }
       }
 
-      // Creating an account logs you straight in, so there's no second step.
       const login = await sendCredentials('login', trimmed, password);
       if (!login.ok) {
         setError(login.message);
@@ -240,6 +232,7 @@ function AuthForm({
   );
 }
 
+//logout
 function LogoutButton({ onLoggedOut }: { onLoggedOut: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -281,10 +274,8 @@ export default function Login({
   children: (signedIn: boolean, loginPanel: ReactNode, username: string | null) => ReactNode;
 }) {
   const [loggedInUsername, setLoggedInUsername] = useState<string | null>(null);
-  /** Shown on the form after the server ended the session (instead of an alert). */
   const [notice, setNotice] = useState<string | null>(null);
 
-  // On page load, check whether a session cookie already logs us in.
   useEffect(() => {
     let cancelled = false;
 
@@ -296,14 +287,11 @@ export default function Login({
         if (!cancelled) setLoggedInUsername(null);
       });
 
-    // Ignore a late response if the component is removed before it arrives.
     return () => {
       cancelled = true;
     };
   }, []);
 
-  // The live connection (chat, games) only works when logged in: the server checks
-  // the session cookie when the socket connects. Connect on login, disconnect on logout.
   useEffect(() => {
     if (loggedInUsername !== null) {
       socket.connect();
@@ -312,8 +300,6 @@ export default function Login({
     }
   }, [loggedInUsername]);
 
-  // If the server says our login is no longer valid (expired, or logged out in
-  // another tab), go back to the login form and say why.
   useEffect(() => {
     const endSession = (message: string) => {
       setLoggedInUsername((current) => {
@@ -343,7 +329,6 @@ export default function Login({
 
   const signedIn = loggedInUsername !== null;
   const panel = signedIn ? (
-    // Once logged in, the panel is just the Log out button (Profile shows the name).
     <LogoutButton
       onLoggedOut={() => {
         setNotice(null);

@@ -1,4 +1,3 @@
-
 let games = {
     TicTacToe: {
         name: "Tic Tac Toe",
@@ -45,7 +44,6 @@ let series = {
     ended: false
 };
 
-// Load saved profile
 let savedPlayer = localStorage.getItem("gameLoungePlayer");
 
 if (savedPlayer) {
@@ -56,7 +54,6 @@ if (savedPlayer) {
     }
 }
 
-// Load saved series
 let savedSeries = localStorage.getItem("gameLoungeSeries");
 
 if (savedSeries) {
@@ -75,7 +72,7 @@ function saveSeries() {
     localStorage.setItem("gameLoungeSeries", JSON.stringify(series));
 }
 
-// Switch between Home and Profile
+//Page navigation
 function showPage(pageName) {
     document.querySelectorAll(".page").forEach(function(page) {
         page.classList.remove("active-page");
@@ -105,7 +102,6 @@ function showPage(pageName) {
     window.scrollTo(0, 0);
 }
 
-// Select a game from sidebar
 function selectGame(gameName) {
     if (!games[gameName]) {
         return;
@@ -145,7 +141,7 @@ function selectGame(gameName) {
         game.name + " selected. Click Start Game to play.";
 }
 
-// Open selected game
+//Series flow
 function startSelectedGame() {
     if (!selectedGame || series.ended) {
         return;
@@ -154,7 +150,6 @@ function startSelectedGame() {
     window.location.href = "../" + selectedGame + "/index.html";
 }
 
-// Select another game
 function nextGame() {
     if (series.ended) {
         alert("The series has ended.");
@@ -183,7 +178,6 @@ function nextGame() {
     showPage("home");
 }
 
-// End the current series
 function requestEndSeries() {
     if (series.ended) {
         if (confirm("Start a new series?")) {
@@ -201,7 +195,6 @@ function requestEndSeries() {
         return;
     }
 
-    // Temporary local confirmation
     let playerOneAgrees = confirm(
         "Player 1: Do you agree to end the series?"
     );
@@ -254,7 +247,6 @@ function requestEndSeries() {
     updateScores();
 }
 
-// Update score display
 function updateScores() {
     document.getElementById("playerOneName").textContent =
         player.name;
@@ -266,7 +258,6 @@ function updateScores() {
         series.playerTwo;
 }
 
-// Change profile username
 function changeUsername() {
     let input = document.getElementById("usernameInput");
     let newName = input.value.trim();
@@ -284,7 +275,7 @@ function changeUsername() {
     updateScores();
 }
 
-// Add friend
+//Friends
 function addFriend() {
     let input = document.getElementById("friendInput");
     let friendName = input.value.trim();
@@ -306,7 +297,6 @@ function addFriend() {
     updateFriends();
 }
 
-// Remove friend
 function removeFriend(index) {
     player.friends.splice(index, 1);
 
@@ -314,7 +304,6 @@ function removeFriend(index) {
     updateFriends();
 }
 
-// Update friends list
 function updateFriends() {
     let list = document.getElementById("friendsList");
     list.innerHTML = "";
@@ -345,7 +334,7 @@ function updateFriends() {
     });
 }
 
-// Update profile information
+//profile
 function updateProfile() {
     document.getElementById("profileName").textContent =
         player.name;
@@ -374,7 +363,6 @@ function updateProfile() {
     updateFriends();
 }
 
-// Load page
 function loadPage() {
     let pageName = window.location.hash.substring(1);
 

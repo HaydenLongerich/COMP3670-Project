@@ -11,6 +11,7 @@ function mergeMessages(current: ChatMessage[] | null, incoming: ChatMessage[]): 
 
 const messageTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
+//chat messages
 export default function RoomHistory({
   roomId,
   username,
@@ -84,8 +85,6 @@ export default function RoomHistory({
       }
     }
 
-    // Looking at the chat reads it: tell the server, so its unread dot clears on every tab.
-    // A message that lands while the tab is hidden waits until you come back to it.
     function markRead() {
       if (document.visibilityState === 'visible') socket.emit('chat:read', roomId);
     }
@@ -179,8 +178,6 @@ export default function RoomHistory({
   );
 }
 
-// "Start a game" in a chat posts this message; older ones said more after the code, so only the
-// start has to match. Anyone can press Join on it instead of typing the code.
 const ROOM_INVITE = /^I opened a game room\. Join with code ([A-Z0-9]{4})\b/;
 
 function MessageBody({ body, mine }: { body: string; mine: boolean }) {

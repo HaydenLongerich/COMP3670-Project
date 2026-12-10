@@ -1,5 +1,3 @@
-/* Live Connect 4 extras on top of Hayden's mockup styles (games/Connect4.css). */
-
 .play .c4.live {
   .game-area {
     margin-top: 0;
@@ -11,13 +9,11 @@
     white-space: nowrap;
   }
 
-  /* Whose turn it is. */
   .player-card.to-move {
     transform: translateY(-4px);
     transition: transform 0.2s;
   }
 
-  /* The cells are buttons: undo the general .play button look. */
   .cell {
     margin: 0;
     padding: 0;
@@ -29,12 +25,10 @@
     cursor: default;
   }
 
-  /* Not your turn: empty holes don't light up (discs keep their own border). */
   .cell:disabled:hover:not(.red-piece, .yellow-piece) {
     border-color: #f0d2ed;
   }
 
-  /* The disc that was just dropped. */
   .cell.last {
     outline: 3px solid #3b2235aa;
     outline-offset: 1px;

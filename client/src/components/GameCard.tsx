@@ -3,9 +3,6 @@ import { Link } from 'react-router';
 import type { GameInfo } from '../games/catalog';
 import GameIcon from './GameIcon';
 
-// A frosted tile for one game (Home and Play): a colourful wallpaper panel with the game's
-// drawn logo on a glass tile and its series points, then the name and blurb underneath.
-// With onPick it is a button (the Play page opens a table with it); otherwise it links to Play.
 export default function GameCard({
   game,
   onPick,

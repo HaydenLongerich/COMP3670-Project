@@ -3,12 +3,6 @@ import { socket } from '../socket';
 import ConnectionPanel from '../play/ConnectionPanel';
 import '../play/play.css';
 
-// /connection: everything about the live connection in one place. The quick status (server up,
-// socket connected, transport, ping) and the detailed panel with the lecture concepts (TCP
-// 4-tuple, EstimatedRTT, LAN addresses, recent requests). Used to be spread over Play, every
-// room and Profile.
-
-/** Live-connection details: handy for testing and for the networking report. */
 function ConnectionStatus() {
   const [connected, setConnected] = useState(socket.connected);
   const [transport, setTransport] = useState('-');
@@ -28,7 +22,6 @@ function ConnectionStatus() {
     socket.on('disconnect', onDisconnect);
     if (socket.connected) onConnect();
 
-    // Application-level round-trip time over the socket, every 2 s.
     const timer = setInterval(() => {
       if (!socket.connected) return;
       const sent = Date.now();
@@ -72,6 +65,7 @@ function ConnectionStatus() {
   );
 }
 
+//connection info
 export default function ConnectionPage() {
   return (
     <div className="page play connection-page">

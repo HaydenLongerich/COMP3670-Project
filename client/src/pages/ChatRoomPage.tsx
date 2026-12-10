@@ -20,6 +20,7 @@ export function ChatAvatar({ room }: { room: ChatRoomSummary }) {
   );
 }
 
+//chat room
 export default function ChatRoomPage({
   room,
   username,
@@ -43,7 +44,6 @@ export default function ChatRoomPage({
     }
 
     const { code } = reply.data;
-    // Everyone in the chat gets the invite pop-up and may sit, even when they aren't friends.
     const invited = await api.inviteChat(room.id);
     if (!invited.ok) toastError(invited);
     try {

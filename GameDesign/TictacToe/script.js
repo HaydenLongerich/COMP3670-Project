@@ -1,4 +1,3 @@
-
 let board = ["", "", "", "", "", "", "", "", ""];
 let currentPlayer = "X";
 
@@ -10,7 +9,7 @@ let winningCells = [];
 
 let statusText = document.getElementById("status");
 
-// Draw the game board
+//Draw board
 function drawBoard(lastMove = -1) {
     let boardDiv = document.getElementById("board");
     boardDiv.innerHTML = "";
@@ -46,7 +45,7 @@ function drawBoard(lastMove = -1) {
     }
 }
 
-// Make a move
+//play a move
 function makeMove(index) {
     if (board[index] != "" || gameOver) {
         return;
@@ -91,7 +90,7 @@ function makeMove(index) {
     drawBoard(index);
 }
 
-// Check for three in a row
+//check winner
 function checkWinner() {
     let combinations = [
         [0, 1, 2],
@@ -121,7 +120,6 @@ function checkWinner() {
     return [];
 }
 
-// Reset the board
 function resetGame() {
     board = ["", "", "", "", "", "", "", "", ""];
 
@@ -134,15 +132,12 @@ function resetGame() {
     drawBoard();
 }
 
-// Reset button
 document.getElementById("reset").onclick = resetGame;
 
-// Leave button
 document.getElementById("leave").onclick = function() {
     if (confirm("Do you want to leave the game?")) {
         window.location.href = "../MainMenu/index.html";
     }
 };
 
-// Start the game
 resetGame();

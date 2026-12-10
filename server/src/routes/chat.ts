@@ -31,6 +31,7 @@ function handleGroupError(error: unknown, res: Response) {
   res.status(error.status).json({ message: error.message });
 }
 
+//chat routes
 export default function createChatRouter(onRoomsChanged: (members: UserId[]) => void) {
   const router = Router();
 

@@ -1,6 +1,3 @@
-// Saving finished table games. Each game played at a table is one casual match: first to 1
-// point, one round. Rows go into matches, match_players and match_rounds, so the views
-// (v_match_points, v_win_record) work on real games.
 import {
   TABLE_GAME_ORDER,
   TABLE_GAMES,
@@ -15,31 +12,27 @@ import { db, toId, transaction } from './connection';
 
 export interface FinishedGame {
   game: TableGame;
-  /** The players who started the game (any may have left since). */
   playerIds: UserId[];
-  /** null for a draw or an abandoned game. */
   winnerId: UserId | null;
   reason: ResultReason;
-  /** Milliseconds since epoch, like Date.now(). */
   startedAt: number;
   endedAt: number;
 }
 
-/** How each way a game can end is stored. */
 const STORED: Record<
   ResultReason,
   { status: 'finished' | 'abandoned'; decidedBy: 'normal' | 'forfeit' | 'draw' | null }
 > = {
   win: { status: 'finished', decidedBy: 'normal' },
   draw: { status: 'finished', decidedBy: 'draw' },
-  forfeit: { status: 'finished', decidedBy: 'forfeit' }, // gave up or left mid-game
-  disconnect: { status: 'finished', decidedBy: 'forfeit' }, // didn't come back in time
-  abandoned: { status: 'abandoned', decidedBy: null }, // End Series mid-game: nobody won
+  forfeit: { status: 'finished', decidedBy: 'forfeit' },
+  disconnect: { status: 'finished', decidedBy: 'forfeit' },
+  abandoned: { status: 'abandoned', decidedBy: null },
 };
 
 const iso = (ms: number) => new Date(ms).toISOString();
 
-/** Save one finished game. Returns the new match id. */
+//save result
 export function saveGameResult(result: FinishedGame): number {
   const { status, decidedBy } = STORED[result.reason];
   const winnerId = status === 'finished' && decidedBy !== 'draw' ? result.winnerId : null;
@@ -52,8 +45,6 @@ export function saveGameResult(result: FinishedGame): number {
       { game_id: number } | undefined;
     if (!game) throw new Error(`Unknown game '${result.game}'.`);
 
-    // winner_id points at match_players, which is filled in just after; that foreign key is
-    // DEFERRABLE INITIALLY DEFERRED, so it is checked when the transaction commits.
     const { lastInsertRowid } = db
       .prepare(
         `INSERT INTO matches (game_id, points_to_win, max_rounds, status, winner_id, decided_by,
@@ -73,7 +64,6 @@ export function saveGameResult(result: FinishedGame): number {
     const addPlayer = db.prepare('INSERT INTO match_players (match_id, user_id) VALUES (?, ?)');
     for (const id of result.playerIds) addPlayer.run(matchId, Number(id));
 
-    // The one round, unless nobody finished it.
     if (status === 'finished') {
       db.prepare(
         `INSERT INTO match_rounds (match_id, round_number, winner_id, played_at)
@@ -91,7 +81,6 @@ export interface WinRecord {
   draws: number;
 }
 
-/** A player's wins, losses and draws per game (from the v_win_record view). */
 export function winRecordOf(userId: UserId): WinRecord[] {
   return db
     .prepare(
@@ -103,12 +92,10 @@ export function winRecordOf(userId: UserId): WinRecord[] {
     .all(Number(userId)) as unknown as WinRecord[];
 }
 
-/** Series points a win is worth in each game (0 for games that aren't table games). */
 function pointsFor(slug: string): number {
   return slug in TABLE_GAMES ? TABLE_GAMES[slug as TableGame].points : 0;
 }
 
-/** A player's most recent saved games, newest first, with who they played and the result. */
 export function recentGamesOf(userId: UserId, limit = 10): ProfileGame[] {
   const rows = db
     .prepare(
@@ -153,7 +140,7 @@ export function recentGamesOf(userId: UserId, limit = 10): ProfileGame[] {
   }));
 }
 
-/** Everything the Profile page shows: totals from v_win_record, plus the recent games. */
+//Profile stats
 export function profileOf(userId: UserId): ProfileStats {
   const user = db.prepare('SELECT created_at FROM users WHERE user_id = ?').get(Number(userId)) as
     { created_at: string } | undefined;

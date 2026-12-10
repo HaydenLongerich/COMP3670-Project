@@ -1,4 +1,3 @@
-// SOS rules (see shared/src/games/sos.ts). Who goes first is random each game.
 import {
   DEFAULT_SOS_OPTIONS,
   SOS_SIZE_RULES,
@@ -31,10 +30,10 @@ export interface SosState {
   turn: Seat;
   first: Seat;
   last: number | null;
-  /** Set once the game is over: the winner, or null for a draw. */
   result: { winner: Seat | null } | null;
 }
 
+//SOS engine
 export const sos: GameEngine<SosState, SosMove, SosView> = {
   parseOptions(raw) {
     return parseSosOptions(raw);
@@ -59,7 +58,6 @@ export const sos: GameEngine<SosState, SosMove, SosView> = {
   },
 
   parseMove(raw) {
-    // The board size isn't known here, so the square is range-checked in move().
     if (!isRecord(raw) || !isIntIn(raw.square, 0, 80)) return null;
     if (raw.letter !== 'S' && raw.letter !== 'O') return null;
     return { square: raw.square, letter: raw.letter };

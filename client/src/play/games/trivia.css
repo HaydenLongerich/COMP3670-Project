@@ -1,5 +1,3 @@
-/* Live Trivia Royale extras on top of Hayden's mockup styles (games/TriviaRoyale.css). */
-
 .play .trivia.live {
   container-type: inline-size;
 
@@ -7,12 +5,10 @@
     margin-top: 0;
   }
 
-  /* The general .play h2 is gold; the question and names stay white like the mockup. */
   #questionText {
     color: inherit;
   }
 
-  /* The site-wide .avatar is a small 30px circle; on these cards it's a big initials badge. */
   .player-card .avatar {
     width: 72px;
     height: 72px;
@@ -68,7 +64,6 @@
     border-color: #fa8183;
   }
 
-  /* Undo the general .play button look for the answers. */
   .answer-button {
     display: block;
     width: 100%;
@@ -79,7 +74,6 @@
     opacity: 1;
   }
 
-  /* Your answer, locked in until the reveal. The others fade a little. */
   .answer-button.picked {
     border-color: #fadf7e;
     box-shadow:
@@ -91,7 +85,6 @@
     opacity: 0.55;
   }
 
-  /* At the reveal: who picked which answer, in their card's colour. */
   .tags {
     display: flex;
     justify-content: center;
@@ -130,7 +123,6 @@
     border: 1px solid #3bceac;
   }
 
-  /* Seats 3 and 4 (rooms of more than two). */
   .player-three {
     border: 2px solid #b79cff99;
   }
@@ -167,7 +159,6 @@
     color: var(--text-mid, #4e3b47);
   }
 
-  /* Adam's Next button: here the server moves both players on, so it only counts down. */
   #nextButton {
     display: inline-block;
     cursor: default;
@@ -179,7 +170,6 @@
   }
 }
 
-/* Three or four players: two smaller cards on each side of the quiz. */
 .play .trivia.live.crowd {
   .player-card {
     min-height: 0;
@@ -200,8 +190,6 @@
   }
 }
 
-/* Not enough room for the cards on both sides (they need about 950px): the quiz goes on top
-   and the two cards sit side by side under it, like Hayden's small-screen layout. */
 @container (max-width: 950px) {
   .play .trivia.live {
     .game-area {

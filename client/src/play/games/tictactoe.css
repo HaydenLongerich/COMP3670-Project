@@ -1,5 +1,3 @@
-/* Live Tic Tac Toe extras on top of Hayden's mockup styles (games/TicTacToe.css). */
-
 .play .ttt.live {
   .game-area {
     margin-top: 0;
@@ -11,13 +9,11 @@
     white-space: nowrap;
   }
 
-  /* Whose turn it is. */
   .player-card.to-move {
     transform: translateY(-4px);
     transition: transform 0.2s;
   }
 
-  /* Undo the general .play button look for the squares. */
   .cell {
     margin: 0;
     padding: 0;

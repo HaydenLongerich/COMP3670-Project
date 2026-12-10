@@ -4,9 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Handshake</title>
-    <!-- Mona Sans for everything: a variable font (weight 200 to 900, width 75% to 125%), so
-         headlines can be extra bold and a little wide while body text stays normal. Falls back to
-         system fonts offline. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -14,8 +11,6 @@
       rel="stylesheet"
     />
     <script>
-      // Light mode by default; dark only if you picked it with the toggle. Applied before the
-      // page draws, so there's no flash.
       try {
         const dark = localStorage.getItem('theme') === 'dark';
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';

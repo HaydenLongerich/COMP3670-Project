@@ -1,10 +1,3 @@
-/* Play lobby (LobbyPage.tsx): one big box with the four code slots and Join / Host, then the
-   five games as a fanned hand of cards that lift and straighten when you point at one.
-   Selectors start with .play.lobby so they beat play.css's general `.play button` rules and the
-   pop theme's button hover. */
-
-/* ---------- The big box ---------- */
-
 .play.lobby .lobby-console {
   display: flex;
   align-items: center;
@@ -16,8 +9,6 @@
   padding: 48px 40px;
 }
 
-/* Four boxes, one big letter each. A real (invisible) input sits on top of them, so typing,
-   pasting, Enter and mobile keyboards all just work. */
 .play.lobby .code-slots {
   position: relative;
   display: flex;
@@ -34,7 +25,7 @@
   padding: 0;
   border: none;
   opacity: 0;
-  font-size: 16px; /* stops phones zooming in on focus */
+  font-size: 16px;
   cursor: text;
 }
 
@@ -59,12 +50,10 @@
     transform 0.15s;
 }
 
-/* Dark mode: the cream would hide the cream letters, so the boxes use the dark card colour. */
 :root[data-theme='dark'] .play.lobby .code-slots .slot {
   background: var(--surface);
 }
 
-/* While typing, the next empty box turns pink and its outline blinks like a caret. */
 .play.lobby .code-slots:focus-within .slot.next {
   border-color: var(--pop-pink, #ff5da2);
   box-shadow: 4px 4px 0 var(--pop-pink, #ff5da2);
@@ -123,9 +112,6 @@
   background: var(--peony);
 }
 
-/* Disabled (Join before a full code is typed): see-through like everywhere else looks pale
-   and pastel on light mode's cream, but muddy on dark. So in dark mode the button is drawn as
-   that same pale pastel (its colour mixed with cream) instead of being made see-through. */
 [data-theme='dark'] .play.lobby .console-btn:disabled {
   opacity: 1;
   color: #11111180;
@@ -139,11 +125,7 @@
   background: color-mix(in srgb, var(--mustard) 50%, var(--pop-cream, #fff6e5));
 }
 
-/* ---------- The hand of cards ---------- */
-
 .play.lobby .card-fan {
-  /* --count (number of cards) is set by LobbyPage. The fan is a size container, so the
-     cards can work out how much to overlap from its width (cqw). */
   --card: 184px;
   container-type: inline-size;
   display: flex;
@@ -151,15 +133,9 @@
   padding: 56px 12px 64px;
 }
 
-/* Each slot holds its card's place in the fan (tilted and dropped by --rot / --drop from
-   LobbyPage). The slot never moves, so pointing at it doesn't flicker as the card lifts. */
 .play.lobby .fan-slot {
   position: relative;
   z-index: 1;
-  /* Cards keep their size; when the window is too narrow for the hand, they overlap more
-     (like cards held in a hand) instead of shrinking. Each card's share of the width is
-     100cqw / count, less room for the tilted end cards to swing out (150px); the margins make
-     up the difference, and always overlap at least 12px. */
   flex: 0 0 var(--card);
   margin: 0 min(-12px, (100cqw - 150px - var(--count) * var(--card)) / (2 * var(--count)));
   transform: translateY(var(--drop)) rotate(var(--rot));
@@ -172,7 +148,6 @@
   z-index: 5;
 }
 
-/* The neighbours lean out of the way of the card you point at. */
 .play.lobby .fan-slot:hover ~ .fan-slot {
   translate: 22px 0;
 }
@@ -196,7 +171,6 @@
     box-shadow 0.2s;
 }
 
-/* Pointed at (or tabbed to): the card lifts out of the hand, straightens and grows a little. */
 .play.lobby .fan-slot:hover .game-card:not(:disabled),
 .play.lobby .fan-slot .game-card:focus-visible {
   transform: translateY(calc(-34px - var(--drop))) rotate(calc(var(--rot) * -1)) scale(1.07);
@@ -223,7 +197,6 @@
   }
 }
 
-/* Phones: too narrow even for an overlapped hand, so the cards sit in a plain grid. */
 @media (max-width: 520px) {
   .play.lobby .card-fan {
     display: grid;

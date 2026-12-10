@@ -1,9 +1,7 @@
-// Plain data shapes sent between client and server.
-// Keep these in sync with the DB schema once it exists.
-
 export type UserId = string;
 export type RoomId = string;
 
+//Users and chat
 export interface PublicUser {
   id: UserId;
   username: string;
@@ -14,7 +12,7 @@ export interface ChatMessage {
   roomId: RoomId;
   sender: PublicUser;
   body: string;
-  sentAt: string; // ISO timestamp
+  sentAt: string;
 }
 
 export interface ChatRoomSummary {
@@ -23,7 +21,6 @@ export interface ChatRoomSummary {
   name: string | null;
   peer: PublicUser | null;
   latestMessage: ChatMessage | null;
-  /** Messages from others newer than the last one you read here. */
   unread: number;
 }
 
@@ -45,6 +42,5 @@ export type ChatGroupUpdate =
   | { action: 'add' | 'remove'; userId: UserId }
   | { action: 'role'; userId: UserId; role: 'admin' | 'member' };
 
-/** Games the site knows about: chess from the plan, plus the five from Adam's design doc. */
 export type GameType =
   'connect4' | 'chess' | 'tictactoe' | 'hangman' | 'battleship' | 'trivia' | 'sos';

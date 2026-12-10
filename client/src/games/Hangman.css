@@ -1,5 +1,3 @@
-/* Hangman: styles from the GameDesign mockup, scoped to this page. */
-
 .hangman {
   h1 {
     font-size: 48px;
@@ -18,7 +16,6 @@
     margin-bottom: 35px;
   }
 
-  /* Game layout */
   .game-area {
     display: flex;
     justify-content: center;
@@ -70,7 +67,6 @@
     margin-bottom: 45px;
   }
 
-  /* Gallows */
   #hangmanDrawing {
     width: 90%;
     max-height: 370px;
@@ -100,7 +96,6 @@
     visibility: visible;
   }
 
-  /* Hidden word */
   #wordDisplay {
     display: flex;
     justify-content: center;
@@ -133,7 +128,6 @@
     font-size: 20px;
   }
 
-  /* Keyboard */
   #keyboard {
     display: flex;
     flex-wrap: wrap;
@@ -190,7 +184,6 @@
     min-height: 22px;
   }
 
-  /* Buttons */
   .controls {
     display: flex;
     justify-content: center;
@@ -229,7 +222,6 @@
     transform: translateY(-2px);
   }
 
-  /* Responsive */
   @media (max-width: 1050px) {
     .sidebar {
       width: 180px;

@@ -1,8 +1,3 @@
-// Hangman, one against one: the picker chooses a secret word (it must be in the dictionary) and
-// the other player guesses it a letter at a time. Shorter words allow more wrong guesses
-// (hangmanLives). A match is 1, 3 or 5 rounds; the picker alternates or is drawn at random each
-// round. Guess the word and the round is yours; run out of guesses and it goes to the picker.
-// The word never reaches the guesser until the round is over.
 import {
   hangmanLives,
   hangmanWordProblem,
@@ -32,12 +27,10 @@ export interface HangmanState {
   round: number;
   score: [number, number];
   picker: Seat;
-  /** null while the picker is still choosing. */
   word: string | null;
   guessed: string[];
   mistakes: number;
   last: HangmanRoundResult | null;
-  /** The round is over and its word is on show until both players press Next round. */
   reveal: boolean;
   ready: [boolean, boolean];
   winner: Seat | null;
@@ -51,14 +44,13 @@ function statusOf(state: HangmanState): HangmanStatus {
   return state.mistakes >= lives(state) ? 'out' : 'guessing';
 }
 
-/** Rounds needed to take the match: 1 of 1, 2 of 3, 3 of 5. */
 const toWin = (state: HangmanState) => Math.ceil(state.options.rounds / 2);
 
 function firstPicker(options: HangmanOptions, ctx: EngineContext): Seat {
   return options.order === 'random' ? randomSeat(ctx.random) : options.first;
 }
 
-/** The round just ended: score it, then end the match or show the word until both are ready. */
+//Rounds
 function endRound(state: HangmanState) {
   const word = state.word as string;
   const solved = statusOf(state) === 'solved';
@@ -113,6 +105,7 @@ function next(state: HangmanState, seat: Seat, ctx: EngineContext): MoveError | 
   return null;
 }
 
+//Hangman engine
 export const hangman: GameEngine<HangmanState, HangmanMove, HangmanView> = {
   parseOptions(raw) {
     return parseHangmanOptions(raw);
@@ -156,7 +149,6 @@ export const hangman: GameEngine<HangmanState, HangmanMove, HangmanView> = {
 
   view(state, seat, ctx) {
     const over = state.winner !== null || ctx.over;
-    // Once the match ends the last word stays on screen, fully shown.
     const word = state.word ?? (over && state.last ? state.last.word : null);
     const showAll = over || state.reveal || seat === state.picker;
     return {

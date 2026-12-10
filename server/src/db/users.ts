@@ -1,7 +1,7 @@
 import type { PublicUser } from '@group22/shared';
 import { db, isUniqueViolation, toId } from './connection';
 
-/** Create an account. Returns undefined if the username is already taken (case-insensitive). */
+//users
 export function createUser(username: string, passwordHash: string): PublicUser | undefined {
   try {
     const { lastInsertRowid } = db
@@ -22,7 +22,6 @@ export function userExists(userId: string): boolean {
   return row !== undefined;
 }
 
-/** Look up an account for login, including its password hash. */
 export function findUserForLogin(
   username: string,
 ): (PublicUser & { passwordHash: string }) | undefined {

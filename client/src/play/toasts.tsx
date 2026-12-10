@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react';
 
-// Small pop-up messages (bottom right) for notices from the server and refused requests.
 export type ToastTone = 'info' | 'good' | 'bad';
 
 interface Toast {
@@ -14,6 +13,7 @@ let nextId = 1;
 const listeners = new Set<() => void>();
 const changed = () => listeners.forEach((listener) => listener());
 
+//toasts
 export function toast(text: string, tone: ToastTone = 'info') {
   const item = { id: nextId++, text, tone };
   toasts = [...toasts, item].slice(-4);

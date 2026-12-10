@@ -10,16 +10,8 @@ import { Toasts } from '../play/toasts';
 import { useProfileStats } from './useProfileStats';
 import { initials } from '../initials';
 
-// Home, without boxes: everything sits straight on the page, split by space and thin lines.
-//   1. The sunset sky: a greeting, the five games as round buttons (tap one to open a table),
-//      and a "got a code?" box.
-//   2. Your friends as ringed bubbles, online first, with Join or Invite under online ones.
-//   3. Two plain lists side by side: open tables you can join, and your recent games.
-// Signed out: the games in the sky lead to Profile to log in, then three short steps.
-
 const RESULT_TEXT = { win: 'Won', loss: 'Lost', draw: 'Draw', abandoned: 'Stopped' } as const;
 
-/** The pastel sunset sky at the top of Home: gradient sky, a soft sun, rolling hills. */
 function SunsetSky({ children }: { children: ReactNode }) {
   return (
     <section className="hero">
@@ -51,7 +43,7 @@ function SunsetSky({ children }: { children: ReactNode }) {
   );
 }
 
-/** Who is logged in, with their id (the tables list identifies players by id). */
+//data hooks
 function useMe(): PublicUser | null {
   const [me, setMe] = useState<PublicUser | null>(null);
   useEffect(() => {
@@ -69,7 +61,6 @@ function useMe(): PublicUser | null {
   return me;
 }
 
-/** The lobby's list of tables, live (the server pushes lobby:tables when it changes). */
 function useTables(): TableSummary[] | null {
   const [tables, setTables] = useState<TableSummary[] | null>(null);
   useEffect(() => {
@@ -91,7 +82,6 @@ function useTables(): TableSummary[] | null {
   return tables;
 }
 
-/** One game as a round button in the sky: its drawn logo, name and points. */
 function GameOrb({ game, onPick }: { game: (typeof GAMES)[number]; onPick?: () => void }) {
   const inside = (
     <>
@@ -120,7 +110,6 @@ function GameOrb({ game, onPick }: { game: (typeof GAMES)[number]; onPick?: () =
   );
 }
 
-/** Signed in: tap a game to open a table, or type a friend's code to sit at theirs. */
 function SkyPlay() {
   const navigate = useNavigate();
   const [code, setCode] = useState('');
@@ -165,7 +154,6 @@ function SkyPlay() {
   );
 }
 
-/** What a friend is doing, in a few words. */
 function friendStatus(friend: Friend): string {
   if (!friend.online) return 'Offline';
   if (friend.table?.game) return TABLE_GAMES[friend.table.game].name;
@@ -173,7 +161,7 @@ function friendStatus(friend: Friend): string {
   return 'Online';
 }
 
-/** Your friends as ringed bubbles (online first), with Join or Invite under the online ones. */
+//Friends row
 function FriendsRow({ friends }: { friends: Friend[] }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
@@ -240,14 +228,13 @@ function describeTable(table: TableSummary): string {
   return `${who} · ${table.status === 'ended' ? 'series over' : 'picking a game'}`;
 }
 
-/** Open tables and your recent games: two plain lists side by side. */
+//home lists
 function HomeLists() {
   const me = useMe();
   const tables = useTables();
   const { stats } = useProfileStats(true);
 
   const isMine = (t: TableSummary) => me !== null && t.players.some((p) => p.id === me.id);
-  // Your own table first, then ones with a free seat, then the rest.
   const sorted = [...(tables ?? [])].sort(
     (a, b) =>
       Number(!isMine(a)) - Number(!isMine(b)) ||
@@ -352,6 +339,7 @@ function SignedOutHome() {
   );
 }
 
+//home page
 export default function HomePage({
   signedIn,
   username,

@@ -14,6 +14,7 @@ const filters = [
 
 type Filter = (typeof filters)[number][0];
 
+//new chat form
 function NewChat({ onClose, onOpen }: { onClose: () => void; onOpen: (id: string) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { view } = useFriends();
@@ -187,6 +188,7 @@ function NewChat({ onClose, onOpen }: { onClose: () => void; onOpen: (id: string
   );
 }
 
+//Chat list
 export default function Rooms({ username }: { username: string | null }) {
   const { roomId } = useParams();
   const navigate = useNavigate();
@@ -317,7 +319,6 @@ export default function Rooms({ username }: { username: string | null }) {
           <ul>
             {visibleRooms.map((room) => {
               const latest = room.latestMessage;
-              // The chat you have open counts as read (the server hears so a moment later).
               const unread = room.unread > 0 && room.id !== roomId;
               return (
                 <li key={room.id}>

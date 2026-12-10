@@ -5,7 +5,6 @@ import { RequestError, reply } from './replies';
 
 const user = { id: '1', username: 'ayush' };
 
-/** Run reply() and return what the browser would get back. */
 function answer<T>(work: () => T): TableReply<T> {
   let got: TableReply<T> | undefined;
   const log = console.log;

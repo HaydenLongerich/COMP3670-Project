@@ -1,4 +1,3 @@
-// Run with: npm test. Uses a fresh in-memory database (memory-db must be imported first).
 import './memory-db';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -6,7 +5,6 @@ import type { FriendPresence, FriendsView, Notice, PublicUser, UserId } from '@g
 import { createUser } from '../db';
 import { FriendsError, FriendsService, type FriendsOutbox, type Presence } from './service';
 
-/** Who's online and at which table, set by each test. */
 class FakePresence implements Presence {
   readonly online = new Set<UserId>();
   readonly tables = new Map<UserId, FriendPresence['table']>();
@@ -15,7 +13,6 @@ class FakePresence implements Presence {
   }
 }
 
-/** Records everything the service pushes. */
 class Inbox implements FriendsOutbox {
   updates: { to: UserId; view: FriendsView }[] = [];
   notices: { to: UserId; notice: Notice }[] = [];
@@ -34,7 +31,6 @@ class Inbox implements FriendsOutbox {
 }
 
 let n = 0;
-/** A fresh set of players for each test, so tests don't share friendships. */
 function setup() {
   n += 1;
   const make = (name: string) => createUser(`${name}${n}`, 'not-a-real-hash')!;
@@ -111,28 +107,28 @@ test('removing a friend ends it on both sides; removing a stranger is 404', () =
 
 test('bad requests get the right status codes', () => {
   const { ayush, mimi, drew, friends } = setup();
-  refuses(() => friends.request(ayush, ayush.username), 400); // yourself
+  refuses(() => friends.request(ayush, ayush.username), 400);
   refuses(() => friends.request(ayush, 'nobody-by-that-name'), 404);
   refuses(() => friends.request(ayush, '   '), 400);
   refuses(() => friends.request(ayush, 'x'.repeat(31)), 400);
   refuses(() => friends.request(ayush, 42), 400);
   friends.request(ayush, mimi.username);
-  refuses(() => friends.request(ayush, mimi.username), 409); // asked already
-  refuses(() => friends.respond(ayush, { userId: mimi.id, accept: true }), 403); // your own
-  refuses(() => friends.respond(drew, { userId: ayush.id, accept: true }), 404); // none to drew
+  refuses(() => friends.request(ayush, mimi.username), 409);
+  refuses(() => friends.respond(ayush, { userId: mimi.id, accept: true }), 403);
+  refuses(() => friends.respond(drew, { userId: ayush.id, accept: true }), 404);
   refuses(() => friends.respond(mimi, { userId: ayush.id, accept: 'yes' }), 400);
   refuses(() => friends.respond(mimi, { userId: 'abc', accept: true }), 400);
   refuses(() => friends.respond(mimi, null), 400);
   refuses(() => friends.cancel(ayush, '-1'), 400);
   friends.respond(mimi, { userId: ayush.id, accept: true });
-  refuses(() => friends.request(mimi, ayush.username), 409); // already friends
+  refuses(() => friends.request(mimi, ayush.username), 409);
 });
 
 test('friends see each other online and at their table; requests show neither', () => {
   const { ayush, mimi, drew, where, friends } = setup();
   friends.request(ayush, mimi.username);
   friends.respond(mimi, { userId: ayush.id, accept: true });
-  friends.request(drew, ayush.username); // still pending
+  friends.request(drew, ayush.username);
   where.online.add(mimi.id);
   where.tables.set(mimi.id, { code: 'K7QD', game: 'connect4', open: false });
   where.online.add(drew.id);
@@ -144,7 +140,6 @@ test('friends see each other online and at their table; requests show neither', 
     online: true,
     table: { code: 'K7QD', game: 'connect4', open: false },
   });
-  // A request only says who asked and when: nothing about where they are.
   assert.deepEqual(Object.keys(view.incoming[0]).sort(), ['sentAt', 'user']);
 });
 
@@ -152,7 +147,7 @@ test('when a player does something, only their online friends get a fresh list',
   const { ayush, mimi, drew, where, inbox, friends } = setup();
   friends.request(ayush, mimi.username);
   friends.respond(mimi, { userId: ayush.id, accept: true });
-  friends.request(drew, mimi.username); // drew is not a friend yet
+  friends.request(drew, mimi.username);
   where.online.add(ayush.id);
   where.online.add(drew.id);
   inbox.updates = [];

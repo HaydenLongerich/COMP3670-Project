@@ -10,17 +10,13 @@ import './lobby.css';
 
 const CODE_LENGTH = 4;
 
-/** Keep only what a room code can contain (letters and digits), upper-cased. */
 const cleanCode = (raw: string) =>
   raw
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
     .slice(0, CODE_LENGTH);
 
-/**
- * /play — type a friend's room code to join, host a room of your own, or pick a game card to
- * open a room. (If you're already in a room, the strip under the top bar says so.)
- */
+//lobby
 export default function LobbyPage() {
   const navigate = useNavigate();
   const [code, setCode] = useState('');
@@ -53,7 +49,6 @@ export default function LobbyPage() {
 
       <Invitations />
 
-      {/* The big box: four letter boxes for a friend's code, then Join and Host. */}
       <form className="card lobby-console" onSubmit={join}>
         <label className="code-slots">
           <input
@@ -86,10 +81,8 @@ export default function LobbyPage() {
         </div>
       </form>
 
-      {/* The games as a hand of cards. Pick one to open a room. */}
       <div className="card-fan" style={{ '--count': GAMES.length } as CSSProperties}>
         {GAMES.map((game, index) => {
-          // Spread the hand over at most 30 degrees, however many games there are.
           const offset = index - (GAMES.length - 1) / 2;
           const step = GAMES.length > 1 ? Math.min(6, 30 / (GAMES.length - 1)) : 0;
           const fan = {

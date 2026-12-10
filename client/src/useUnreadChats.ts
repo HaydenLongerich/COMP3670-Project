@@ -2,12 +2,11 @@ import { useSyncExternalStore } from 'react';
 import type { ChatRoomSummary } from '@group22/shared';
 import { socket } from './socket';
 
-// How many chats have messages you haven't read, for the dot on Chat in the top bar. Reloaded
-// whenever a message arrives or the server says your chats changed (a chat was read, made, left).
 let unreadChats = 0;
 const listeners = new Set<() => void>();
 let pending: AbortController | undefined;
 
+//unread count
 async function load() {
   pending?.abort();
   const request = new AbortController();
@@ -21,7 +20,7 @@ async function load() {
     unreadChats = count;
     listeners.forEach((listener) => listener());
   } catch {
-    // Offline: keep the last count. (Logged out answers 401, so the count drops to 0.)
+    return;
   }
 }
 
@@ -35,7 +34,6 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-/** Number of chats with unread messages. */
 export function useUnreadChats() {
   return useSyncExternalStore(subscribe, () => unreadChats);
 }

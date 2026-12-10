@@ -1,10 +1,3 @@
-/* Handshake, light edition.
-   Bright white pages, lots of air, a pastel sunset "sky" hero, big rounded headlines, two-tone
-   section titles and soft rounded cards. Palette: Bright Peony #FF69EB, Pink Carnation #FF86C8,
-   Cotton Candy #FFA3A5, Light Caramel #FFBF81, Mustard #FFDC5E. The palette is used as-is for
-   fills, tints and glows; the "-ink" shades are deeper versions for text on white.
-   Each game's board styles live in src/games/ and src/play/games/. */
-
 :root {
   --peony: #ff69eb;
   --carnation: #ff86c8;
@@ -34,20 +27,16 @@
   --shadow: 0 1px 2px #5a3a5012, 0 12px 32px #5a3a5014;
   --radius: 20px;
 
-  /* Frosted tiles: a soft radial fill, lighter at the bottom centre and deeper toward the
-     top corners, with an inner white highlight ring. No border, no drop shadow. */
   --tile: radial-gradient(92% 126% at 50% 100%, #fcf6f9 58%, #f0dde8 100%);
   --tile-hover: radial-gradient(92% 126% at 50% 100%, #fdf5f9 58%, #ecd1e1 100%);
   --tile-ring: inset 0 0 0 1px #ffffffa6, inset 0 1px 0 #ffffff;
   --tile-radius: 28px;
 
-  /* Glossy sunset button: gradient, inner highlights and a soft coloured glow. */
   --gloss:
     radial-gradient(101% 101% at 65% 82%, #ffffff8c 0, #ffffff00 62%),
     linear-gradient(135deg, #ff69eb, #ff86c8 55%, #ffa3a5);
   --gloss-shadow:
     10px 12px 24px #ff69eb40, inset -3px -3px 4px #ffffff66, inset 3px 3px 4px #c4129f1f;
-  /* Rounded display font for headlines and big numbers. */
   --display: 'Mona Sans', system-ui, sans-serif;
 }
 
@@ -94,10 +83,6 @@ h1 span {
   color: var(--ink-2);
 }
 
-/* ---------- Top bar ---------- */
-
-/* The top bar's height. Things that sit under it (the "still in a room" strip, the room page)
-   use this, so they follow when the bar gets taller on phones. */
 :root {
   --topbar-h: 64px;
 }
@@ -269,8 +254,6 @@ h1 span {
   font-size: 13px;
 }
 
-/* Pill buttons and links */
-
 .pill {
   display: inline-flex;
   align-items: center;
@@ -313,11 +296,8 @@ h1 span {
   border-color: var(--line-strong);
 }
 
-/* ---------- Page layout ---------- */
-
 .content {
   min-height: calc(100vh - var(--topbar-h));
-  /* Background glows may spread past the edges; never let them cause sideways scrolling. */
   overflow-x: clip;
 }
 
@@ -342,7 +322,6 @@ h1 span {
   line-height: 1.6;
 }
 
-/* Two-tone section titles: "Pick a game <span>for tonight</span>" */
 .duo {
   margin: 0 0 10px;
   font-family: var(--display);
@@ -372,8 +351,6 @@ h1 span {
   color: var(--peony-ink);
 }
 
-/* Cards */
-
 .panel,
 .card {
   background: var(--tile);
@@ -390,8 +367,6 @@ h1 span {
   font-weight: 600;
   letter-spacing: -0.3px;
 }
-
-/* Plain inputs and buttons (forms, chat). :where() keeps these weaker than any page's own. */
 
 :where(.content) input {
   background: var(--surface-glass, #ffffffd9);
@@ -431,8 +406,6 @@ h1 span {
   cursor: default;
 }
 
-/* Login box (Home when signed out, Profile, and in front of live pages) */
-
 .login-panel h2 {
   font-family: var(--display);
   font-size: 30px;
@@ -454,8 +427,6 @@ h1 span {
   color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
-
-/* ---------- Home: sunset sky hero ---------- */
 
 .hero {
   position: relative;
@@ -498,7 +469,6 @@ h1 span {
   height: 300px;
 }
 
-/* Fade the bottom of the sky into the white page. */
 .hero::after {
   content: '';
   position: absolute;
@@ -514,11 +484,10 @@ h1 span {
   z-index: 1;
   max-width: 820px;
   font-size: 66px;
-  text-wrap: balance; /* even line lengths, no single word left on its own line */
+  text-wrap: balance;
   text-shadow: 0 2px 24px #b0287e40;
 }
 
-/* The emphasised word in the headline: a warm yellow. */
 .hero h1 em {
   font-style: normal;
   color: #fff3b0;
@@ -533,8 +502,6 @@ h1 span {
   line-height: 1.6;
   text-shadow: 0 1px 12px #b0287e40;
 }
-
-/* Hero: one-click Host a table, plus a small "got a code?" join box */
 
 .quick-join {
   display: flex;
@@ -560,9 +527,6 @@ h1 span {
   padding: 8px 18px;
 }
 
-/* ---------- Home, option B: games in the sky, friends row, plain lists (no boxes) ---------- */
-
-/* The games as round white buttons in the sky. */
 .orb-row {
   position: relative;
   z-index: 1;
@@ -586,7 +550,7 @@ h1 span {
   text-decoration: none;
   text-shadow: 0 1px 10px #b0287e55;
   cursor: pointer;
-  box-shadow: none; /* no glossy button shadow: the round orb is the button */
+  box-shadow: none;
   border-radius: 0;
 }
 
@@ -649,7 +613,6 @@ h1 span {
   z-index: 1;
 }
 
-/* Sections below the sky sit straight on the page: no cards, just space and thin lines. */
 .home-page {
   padding-top: 8px;
 }
@@ -694,7 +657,6 @@ h1 span {
   opacity: 0.6;
 }
 
-/* Join / Invite under an online friend: a text link, not a button box. */
 .chip-action {
   margin-top: 4px;
   color: var(--peony-ink);
@@ -799,7 +761,6 @@ h1 span {
   color: var(--ink-3);
 }
 
-/* Signed out: three steps as plain numbered columns. */
 .steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -822,8 +783,6 @@ h1 span {
   content: counter(step) '. ';
   color: var(--peony-ink);
 }
-
-/* ---------- Game cards (Home + Play) ---------- */
 
 .game-card {
   display: flex;
@@ -879,12 +838,9 @@ h1 span {
   font-weight: 800;
 }
 
-/* Play lobby: host / join / tables line up with the game shelf above them. */
 .play.lobby .banner {
   max-width: none;
 }
-
-/* ---------- Home: friends + rooms ---------- */
 
 .friend-row {
   display: flex;
@@ -953,8 +909,6 @@ h1 span {
   text-align: center;
 }
 
-/* ---------- Profile ---------- */
-
 .profile-hero {
   display: flex;
   align-items: center;
@@ -1022,8 +976,6 @@ h1 span {
   text-align: left;
 }
 
-/* Profile: stat extras, Game history and Record by game (from the saved matches) */
-
 .stat small {
   display: block;
   margin-top: 4px;
@@ -1031,7 +983,6 @@ h1 span {
   font-size: 12px;
 }
 
-/* "Connection details →" at the bottom of Profile (the details live on /connection). */
 .profile-connection-link {
   margin: 20px 0 0;
   text-align: right;
@@ -1164,7 +1115,6 @@ h1 span {
   background: var(--carnation);
 }
 
-/* Stat tiles on Profile, one palette colour each */
 .stat.tint-peony {
   --tint: #fdf0fb;
   --deep: #f6d0ef;
@@ -1179,10 +1129,6 @@ h1 span {
   --tint: #fefaea;
   --deep: #f3e5ad;
 }
-
-/* ---------- Game card art ----------
-   A small "wallpaper" in two palette colours with soft blurred blobs, and the game icon
-   floating on a frosted glass tile, like a little screenshot inside each card. */
 
 .game-art {
   position: relative;
@@ -1253,10 +1199,6 @@ h1 span {
   transform: scale(1.06) rotate(-4deg);
 }
 
-/* ---------- Background decorations ----------
-   Soft blurred sunset glows behind page headings and behind the game shelf, and a gradient
-   band with the footer at the bottom of every page. */
-
 .page {
   position: relative;
   isolation: isolate;
@@ -1280,7 +1222,6 @@ h1 span {
   pointer-events: none;
 }
 
-/* Home already has the sunset sky above its content. */
 .hero + .page::before {
   display: none;
 }
@@ -1292,7 +1233,6 @@ h1 span {
   background: linear-gradient(180deg, #ffffff 0%, #fbeef5 45%, #f6dfec 100%);
 }
 
-/* A low sunset glow sitting on the bottom edge. */
 .site-footer::before {
   content: '';
   position: absolute;
@@ -1355,8 +1295,6 @@ h1 span {
   }
 }
 
-/* ---------- Smaller screens ---------- */
-
 @media (max-width: 900px) {
   .home-lists,
   .steps {
@@ -1375,8 +1313,6 @@ h1 span {
 }
 
 @media (max-width: 640px) {
-  /* Phones: the top bar is too wide for one row, so it becomes two. The logo and the round
-     buttons share the first row; Play / Chat / Friends / Connection spread across the second. */
   :root {
     --topbar-h: 100px;
   }
@@ -1441,8 +1377,6 @@ h1 span {
   }
 }
 
-/* Game cards: the logo and points chip are drawn in the game's own colour (--game-ink, set by
-   GameCard). In dark mode they sit on dark glass, so they turn the site's cream to stay readable. */
 .game-card .glass-icon,
 .game-card .points-chip {
   color: var(--game-ink);
@@ -1453,8 +1387,6 @@ h1 span {
   color: var(--pop-cream, #fff6e5);
 }
 
-/* Very small phones: the logo's word doesn't fit next to the buttons, so just the dot, and the
-   four links squeeze a little closer. */
 @media (max-width: 360px) {
   .wordmark {
     font-size: 0;

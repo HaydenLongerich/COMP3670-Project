@@ -13,13 +13,11 @@ import {
 } from '@group22/shared';
 import type { BoardProps } from '../boards';
 import { ToyShip } from './ToyShip';
-// Hayden's styles from the Battleship mockup, so the live boards look the same.
 import '../../games/Battleship.css';
 import './battleship.css';
 
 const keyOf = (row: number, col: number) => `${row},${col}`;
 
-/** How a ship is drawn: afloat, sunk, an enemy ship shown at the end, or one being placed. */
 type ShipLook = 'afloat' | 'sunk' | 'revealed' | 'fit' | 'bad';
 
 interface DrawnShip extends ShipPlacement {
@@ -35,10 +33,6 @@ const LOOKS: Record<string, ShipLook> = {
   'preview bad': 'bad',
 };
 
-/**
- * What to draw on each square (CSS classes and a mark: × hit, • miss), and the ships drawn
- * over the squares.
- */
 class Paint {
   readonly squares = new Map<string, { classes: string[]; mark?: string }>();
   readonly ships: DrawnShip[] = [];
@@ -55,17 +49,14 @@ class Paint {
 
   ship(ship: ShipPlacement & { ship: number }, className: string) {
     const length = this.rules.fleet[ship.ship].size;
-    // The squares under a ship keep a class (they go see-through so the ship shows).
     for (const [row, col] of shipSquares(ship, length)) this.add(row, col, className);
     const { row, col, horizontal } = ship;
     this.ships.push({ row, col, horizontal, length, look: LOOKS[className] ?? 'afloat' });
   }
 
-  /** The one-square gap around a ship, where no other ship may go. */
   outline(ship: ShipPlacement & { ship: number }, className: string, mark?: string) {
     const { fleet, size } = this.rules;
     for (const [row, col] of shipOutline(ship, fleet[ship.ship].size, size)) {
-      // Never cover a ship that is already there (a bad preview's ring can reach one).
       if (!this.has(row, col, 'ship')) this.add(row, col, className, mark);
     }
   }
@@ -84,7 +75,7 @@ interface SeaProps {
   onHover?: (square: [number, number] | null) => void;
 }
 
-/** One board with letters down the side and numbers across the top (A-J, 1-10 on medium). */
+//Sea grid
 function Sea({ id, label, squares, canClick, onClick, onHover }: SeaProps) {
   const size = squares.rules.size;
   const names = Array.from({ length: size }, (_, i) => i);
@@ -135,7 +126,7 @@ function Sea({ id, label, squares, canClick, onClick, onHover }: SeaProps) {
   );
 }
 
-/** Live Battleship: place your fleet, then take turns firing at theirs. */
+//Battleship board
 export default function BattleshipBoard({
   view,
   table,
@@ -149,7 +140,6 @@ export default function BattleshipBoard({
   const rules = battleshipRules(view.options);
   const fleet = rules.fleet;
 
-  // Placing is done in the browser; the fleet is only sent once you press Start Battle.
   const [placed, setPlaced] = useState<ShipPlacement[]>([]);
   const [horizontal, setHorizontal] = useState(true);
   const [hover, setHover] = useState<[number, number] | null>(null);
@@ -159,7 +149,6 @@ export default function BattleshipBoard({
   const nextShip = placed.length < fleet.length ? placed.length : null;
   const myTurn = !over && view.phase === 'battle' && view.turn === you;
 
-  // R rotates the ship you're placing (Adam's Rotate Ship button).
   useEffect(() => {
     if (!placing) return;
     const onKey = (event: KeyboardEvent) => {
@@ -187,11 +176,6 @@ export default function BattleshipBoard({
     setNote(null);
   }
 
-  // ---- What each sea shows ----
-
-  // While placing, each ship's outline (the gap no other ship may use) is highlighted. Once
-  // a ship sinks its outline is shown too: with the gap rule those squares must be empty, so
-  // they look just like misses ('cleared').
   const mySea = new Paint(rules);
   if (placing) {
     placed.forEach((ship, i) => mySea.outline({ ...ship, ship: i }, 'zone'));
@@ -225,8 +209,6 @@ export default function BattleshipBoard({
   if (last) (last.by === you ? enemySea : mySea).add(last.row, last.col, 'last');
 
   const firedAt = new Set(view.theirs.shots.map((shot) => keyOf(shot.row, shot.col)));
-
-  // ---- Status lines (Adam's messages) ----
 
   let status: string;
   let tone = '';

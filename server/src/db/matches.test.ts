@@ -1,4 +1,3 @@
-// Run with: npm test. Uses a fresh in-memory database (memory-db must be imported first).
 import '../friends/memory-db';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -20,7 +19,6 @@ const game = (over: Partial<FinishedGame>): FinishedGame => ({
 
 const matchRow = (matchId: number) =>
   db.prepare('SELECT * FROM matches WHERE match_id = ?').get(matchId) as Record<string, unknown>;
-// node:sqlite rows have no prototype, so copy them into plain objects before deepEqual.
 const roundsOf = (matchId: number) =>
   db
     .prepare('SELECT round_number, winner_id FROM match_rounds WHERE match_id = ?')
@@ -85,7 +83,6 @@ test('an abandoned game is kept, but has no winner, no round and counts for nobo
 });
 
 test('v_win_record adds it all up per game, including draws', () => {
-  // So far (tests run in order): connect4 win for ayush, tictactoe draw, two hangman losses.
   saveGameResult(game({ game: 'trivia', winnerId: mimi.id }));
   assert.deepEqual(
     winRecordOf(ayush.id).map((r) => ({ ...r })),
@@ -101,7 +98,6 @@ test('v_win_record adds it all up per game, including draws', () => {
 test('a win without a winner is refused, and nothing is half-saved', () => {
   const before = db.prepare('SELECT COUNT(*) AS n FROM matches').get() as { n: number };
   assert.throws(() => saveGameResult(game({ winnerId: null, reason: 'win' })), /needs a winner/);
-  // The database itself also refuses a finished, non-draw match with no winner.
   assert.throws(
     () =>
       db
@@ -125,16 +121,13 @@ test('the winner has to be one of the players', () => {
 });
 
 test('the profile adds up the saved games: totals, series points and recent games', () => {
-  // Saved by the tests above, for ayush: connect4 win, tictactoe draw, two hangman forfeit
-  // losses, an abandoned battleship game and a trivia loss.
   const profile = profileOf(ayush.id);
   assert.equal(profile.gamesPlayed, 5);
   assert.equal(profile.wins, 1);
   assert.equal(profile.losses, 3);
   assert.equal(profile.draws, 1);
-  assert.equal(profile.points, 3); // one Connect 4 win = 3 series points
+  assert.equal(profile.points, 3);
 
-  // Newest first (all saved with the same end time here, so by match id); abandoned is listed.
   assert.equal(profile.recent.length, 6);
   assert.deepEqual(
     profile.recent.map((g) => [g.game, g.result, g.byForfeit]),
@@ -149,10 +142,9 @@ test('the profile adds up the saved games: totals, series points and recent game
   );
   assert.deepEqual(profile.recent[0]?.opponent, mimi);
 
-  // mimi sees the same games from her side.
   const theirs = profileOf(mimi.id);
   assert.equal(theirs.wins, 3);
-  assert.equal(theirs.points, 2 + 2 + 5); // two Hangman wins and a Trivia win
+  assert.equal(theirs.points, 2 + 2 + 5);
   assert.equal(theirs.recent.at(-1)?.result, 'loss');
 });
 
@@ -181,7 +173,7 @@ test('the profile breaks the record down by game, in menu order', () => {
     { game: 'hangman', wins: 0, losses: 2, draws: 0 },
     { game: 'sos', wins: 0, losses: 0, draws: 0 },
     { game: 'connect4', wins: 1, losses: 0, draws: 0 },
-    { game: 'battleship', wins: 0, losses: 0, draws: 0 }, // abandoned doesn't count
+    { game: 'battleship', wins: 0, losses: 0, draws: 0 },
     { game: 'trivia', wins: 0, losses: 1, draws: 0 },
   ]);
 });

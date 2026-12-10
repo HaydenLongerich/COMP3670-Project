@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { PublicUser } from '@group22/shared';
 import { db, toId } from './connection';
 
-/** Store a new login session and return its id (the value of the sessionID cookie). */
+//sessions
 export function createSession(userId: string, expiresAt: number): string {
   const sessionId = randomUUID();
   db.prepare('INSERT INTO sessions (session_id, user_id, expires_at) VALUES (?, ?, ?)').run(
@@ -13,7 +13,6 @@ export function createSession(userId: string, expiresAt: number): string {
   return sessionId;
 }
 
-/** The user a session belongs to, or undefined if it doesn't exist or has expired. */
 export function getSessionUser(sessionId: string): PublicUser | undefined {
   const row = db
     .prepare(
@@ -37,7 +36,6 @@ export function deleteSession(sessionId: string): void {
   db.prepare('DELETE FROM sessions WHERE session_id = ?').run(sessionId);
 }
 
-/** Remove every expired session. Returns how many were removed. */
 export function deleteExpiredSessions(): number {
   const { changes } = db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(Date.now());
   return Number(changes);

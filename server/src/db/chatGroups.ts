@@ -11,6 +11,7 @@ export class GroupChatError extends Error {
   }
 }
 
+//group info
 export function getChatGroup(id: RoomId, viewerId: UserId): ChatGroupInfo {
   const group = db
     .prepare(
@@ -39,6 +40,7 @@ export function getChatGroup(id: RoomId, viewerId: UserId): ChatGroupInfo {
   };
 }
 
+//Group changes
 export function changeChatGroup(
   id: RoomId,
   viewerId: UserId,

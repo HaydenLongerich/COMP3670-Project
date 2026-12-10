@@ -1,12 +1,3 @@
-/* Party pop: a neo-brutal look laid over the base styles. Thick outlines, hard offset shadows
-   with no blur, flat loud colours, and buttons that press down when clicked.
-
-   Most of the site already draws its cards, tiles and buttons from a few shared settings
-   (--tile, --tile-ring, --gloss, --shadow, ...), so changing those here restyles everything at
-   once. The rest of the file adjusts the parts with their own look: the top bar, the sky on
-   Home, the friend rings and the footer. Delete this file (and its import in main.tsx) to go
-   back to the soft pastel look. */
-
 :root {
   --pop-ink: #111111;
   --pop-cream: #fff6e5;
@@ -15,8 +6,8 @@
   --pop-teal: #3bceac;
   --pop-blue: #5b8cff;
   --pop-orange: #ff8a3d;
-  --pop-line: var(--pop-ink); /* outlines */
-  --pop-drop: var(--pop-ink); /* hard shadows */
+  --pop-line: var(--pop-ink);
+  --pop-drop: var(--pop-ink);
 
   --bg: var(--pop-cream);
   --bg-soft: #ffeccb;
@@ -44,13 +35,10 @@
   --sunset: linear-gradient(var(--pop-line), var(--pop-line));
 }
 
-/* Dark: a deep purple night. Light mode's black outlines and hard shadows turn cream here, the
-   same colour as the titles (black ones would vanish against the night). */
 :root[data-theme='dark'] {
   --pop-line: var(--pop-cream);
   --pop-drop: var(--pop-cream);
 
-  /* theme-dark.css sets its own soft versions of these for dark mode; put the pop ones back. */
   --line: var(--pop-line);
   --line-strong: var(--pop-line);
   --shadow: 4px 4px 0 var(--pop-drop);
@@ -77,10 +65,6 @@
   --tile-hover: #302850;
 }
 
-/* ---------- Type ---------- */
-
-/* Mona Sans is variable: headlines go extra bold and a little wide (font-stretch), which
-   gives the chunky poster look; body text stays at normal width. */
 h1,
 .duo,
 .list-head h3 {
@@ -107,8 +91,6 @@ h1 span,
   color: var(--pop-pink);
 }
 
-/* ---------- Buttons: flat colour, outline, hard shadow, press down ---------- */
-
 :where(.content) button,
 .pill.dark {
   color: var(--pop-ink);
@@ -128,8 +110,6 @@ h1 span,
     4px 4px 0 var(--pop-drop);
 }
 
-/* No outline box for buttons that aren't boxes: the game icons on Home (their coloured
-   square has its own lift effect) and text-only links like Invite, Join, Accept and Remove. */
 :where(.content) button.game-orb:hover:not(:disabled),
 :where(.content) button.game-orb:active:not(:disabled),
 :where(.content) button.chip-action:hover:not(:disabled),
@@ -169,7 +149,6 @@ h1 span,
   opacity: 0.5;
 }
 
-/* Inputs: thick outline, no glow. */
 :where(.content) input,
 :where(.content) textarea {
   border: 2px solid var(--pop-line);
@@ -182,8 +161,6 @@ h1 span,
   outline: none;
   box-shadow: 3px 3px 0 var(--pop-pink);
 }
-
-/* ---------- Top bar ---------- */
 
 .topbar {
   background: var(--bg);
@@ -233,7 +210,6 @@ h1 span,
   border: 2px solid var(--pop-line);
 }
 
-/* "Still at a table" strip: hot pink. */
 .table-reminder,
 .table-reminder.urgent,
 [data-theme='dark'] .table-reminder,
@@ -254,7 +230,6 @@ h1 span,
   background: var(--pop-lilac);
 }
 
-/* Leave room: a button like Back to room, in mustard so the two read as different actions. */
 .table-reminder .pill.reminder-leave {
   background: var(--mustard);
   color: var(--pop-ink);
@@ -266,13 +241,10 @@ h1 span,
   text-decoration: none;
 }
 
-/* No soft blurred glows anywhere: this look is flat. */
 .page::before,
 .site-footer::before {
   display: none;
 }
-
-/* ---------- Home: the top section sits on the page's own background ---------- */
 
 .hero,
 [data-theme='dark'] .hero {
@@ -300,19 +272,16 @@ h1 span,
 
 .hero h1 em,
 [data-theme='dark'] .hero h1 em {
-  font-style: normal; /* upright, not slanted: the pink and the outline do the highlighting */
+  font-style: normal;
   color: var(--pop-pink);
   -webkit-text-stroke: 2px var(--pop-ink);
   paint-order: stroke fill;
 }
 
-/* Dark mode: the black outline around the pink words turns cream. */
 :root[data-theme='dark'] .hero h1 em {
   -webkit-text-stroke-color: var(--pop-cream);
 }
 
-/* Game buttons: chunky outlined tiles, one sunset-palette colour each, in order:
-   Bright Peony, Pink Carnation, Cotton Candy, Light Caramel, Mustard, then round again. */
 .game-orb {
   color: inherit;
   text-shadow: none;
@@ -368,10 +337,6 @@ h1 span,
   color: var(--pop-cream);
 }
 
-/* Dark mode: the bright tiles carry the colour, so the frame stays quiet. Cream outlines,
-   solid cream shadows and cream badges together glared on the dark page; instead the tiles
-   have a violet outline and shadow, and the points badges are
-   dark plum with cream text. */
 :root[data-theme='dark'] .game-orb .orb {
   border-color: #6a4ca3;
   box-shadow: 5px 5px 0 #6a4ca3;
@@ -407,7 +372,6 @@ h1 span,
   border-radius: 10px;
 }
 
-/* Friend rings: solid outlines, filled with a flat colour. */
 .friend-chip .ring,
 .friends-b .ring {
   border: 3px solid var(--pop-line);
@@ -446,7 +410,6 @@ h1 span,
   background: #2ee06f;
 }
 
-/* Lists: bold dividers and a black code chip. */
 .home-lists {
   border-top: 3px solid var(--pop-line);
 }
@@ -470,7 +433,6 @@ h1 span,
   color: var(--peony-ink);
 }
 
-/* Profile tiles: one sunset-palette colour each (Peony, Cotton Candy, Mustard). */
 .stat,
 [data-theme='dark'] .stat {
   background: var(--peony) !important;
@@ -490,8 +452,6 @@ h1 span,
   color: var(--pop-ink);
 }
 
-/* ---------- Footer: a solid block ---------- */
-
 .site-footer,
 [data-theme='dark'] .site-footer {
   background: var(--pop-ink);
@@ -499,14 +459,11 @@ h1 span,
   border-top: 3px solid var(--pop-line);
 }
 
-/* No glow to fade into any more, so no tall empty band above the text. */
 .site-footer {
   padding-top: 36px;
   padding-bottom: 36px;
 }
 
-/* Dark mode: a plum block a step darker than the page, with the cream outline on top, so it
-   doesn't glare like a bright cream band would. */
 :root[data-theme='dark'] .site-footer {
   background: #1d1320;
   color: var(--pop-cream);
@@ -522,27 +479,21 @@ h1 span,
   opacity: 0.75;
 }
 
-/* Footer links: the hover used to turn them --ink, the footer's own colour, so they vanished.
-   Pink from the palette instead, in both modes. */
 .site-footer .footer-links a:hover {
   color: var(--pop-pink);
 }
 
-/* Disabled Join on Home (before a code is typed): see-through pink is muddy on dark, so it is
-   drawn as a pale pastel pink instead, like it looks on light mode's cream. */
 :root[data-theme='dark'] .quick-join button:disabled {
   opacity: 1;
   background: color-mix(in srgb, var(--pop-pink) 50%, var(--pop-cream));
   color: #11111180;
 }
 
-/* Notifications panel: its white glass made the cream text unreadable on dark. Dark card instead. */
 :root[data-theme='dark'] .bell-panel {
   background: var(--surface);
   box-shadow: var(--tile-ring);
 }
 
-/* Toasts ("Drew accepted", "Not your turn") are popups too. */
 .toasts .toast {
   border: 2px solid var(--pop-line, #111111);
   border-left-width: 8px;

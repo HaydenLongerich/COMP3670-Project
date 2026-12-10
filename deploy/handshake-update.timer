@@ -1,4 +1,3 @@
-# Check GitHub for new commits every 5 minutes.
 [Unit]
 Description=Check for Handshake updates every 5 minutes
 

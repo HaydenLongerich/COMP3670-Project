@@ -1,9 +1,5 @@
 import { useState } from 'react';
 
-// Light / dark mode. Light is the default; picking dark here is kept in localStorage.
-// index.html applies it before the page draws, so there's no flash.
-// The theme is the `data-theme` attribute on <html>, which index.css reads.
-
 type Theme = 'light' | 'dark';
 
 function currentTheme(): Theme {
@@ -30,7 +26,6 @@ export default function ThemeToggle() {
       title={label}
     >
       {theme === 'dark' ? (
-        // Sun: tap for light mode.
         <svg
           width="20"
           height="20"
@@ -45,7 +40,6 @@ export default function ThemeToggle() {
           <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
         </svg>
       ) : (
-        // Moon: tap for dark mode.
         <svg
           width="20"
           height="20"

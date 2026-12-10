@@ -1,4 +1,3 @@
-
 * {
     box-sizing: border-box;
 }
@@ -69,8 +68,6 @@ h1 span {
     margin-top: 35px;
 }
 
-/* Player cards */
-
 .player-card {
     width: 155px;
     padding: 25px 15px;
@@ -125,8 +122,6 @@ h1 span {
     text-shadow: 0 0 15px #ff55d8;
 }
 
-/* Center section */
-
 .center-area {
     width: 450px;
     max-width: 100%;
@@ -148,8 +143,6 @@ h1 span {
     font-size: 13px;
     margin: 15px 0;
 }
-
-/* Tic Tac Toe board */
 
 .board-frame {
     display: inline-block;
@@ -202,8 +195,6 @@ h1 span {
     cursor: default;
 }
 
-/* Piece animation */
-
 .cell.pop {
     animation: popIn 0.2s ease-out;
 }
@@ -220,8 +211,6 @@ h1 span {
     }
 }
 
-/* Winning squares */
-
 .cell.winning {
     border-color: #ffdd58;
     animation: winningGlow 0.8s infinite alternate;
@@ -236,8 +225,6 @@ h1 span {
         box-shadow: 0 0 22px #ffdd58;
     }
 }
-
-/* Buttons */
 
 .controls {
     display: flex;

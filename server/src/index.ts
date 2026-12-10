@@ -18,19 +18,18 @@ import {
   recordLogin,
 } from './db';
 
+//Server setup
 const app = express();
 if (config.trustProxy) app.set('trust proxy', 'loopback');
 app.use(express.json());
 app.use(cookieParser());
 
-// One HTTP server for both the REST API (Express) and the live connection (Socket.IO).
 const httpServer = createServer(app);
 const io = createSocketServer(httpServer);
 
-// Accounts and sessions are stored in SQLite (server/src/db), so they survive restarts.
-// Clear out expired sessions once an hour.
 setInterval(deleteExpiredSessions, 60 * 60 * 1000).unref();
 
+//Passwords
 function hashPassword(password: string): Promise<string> {
   return argon2.hash(password);
 }
@@ -39,6 +38,7 @@ function verifyPassword(password: string, storedHash: string): Promise<boolean> 
   return argon2.verify(storedHash, password);
 }
 
+//API routes
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, time: new Date().toISOString() });
 });
@@ -60,14 +60,12 @@ app.post('/api/logout', (req, res) => {
 
   if (typeof sessionID === 'string') {
     deleteSession(sessionID);
-    // Also close this session's live socket connections (chat, games).
     disconnectSession(io, sessionID);
   }
 
   res.clearCookie('sessionID', {
     httpOnly: true,
     sameSite: 'lax',
-    // Secure cookies are only sent over HTTPS. Delta serves plain HTTP, so match the request.
     secure: req.secure,
   });
 
@@ -93,7 +91,6 @@ app.post('/api/register', async (req, res) => {
     return;
   }
 
-  // Quick check before spending time hashing. Usernames are case-insensitive.
   if (findUserForLogin(trimmedUsername)) {
     res.status(409).json({ message: 'Username taken' });
     return;
@@ -101,7 +98,6 @@ app.post('/api/register', async (req, res) => {
 
   const passwordHash = await hashPassword(password);
 
-  // The database's UNIQUE constraint catches anyone who registered the name while we hashed.
   if (!createUser(trimmedUsername, passwordHash)) {
     res.status(409).json({ message: 'Username taken' });
     return;
@@ -139,7 +135,6 @@ app.post('/api/login', async (req, res) => {
   res.cookie('sessionID', sessionID, {
     httpOnly: true,
     sameSite: 'lax',
-    // Secure cookies are only sent over HTTPS. Delta serves plain HTTP, so match the request.
     secure: req.secure,
     expires: new Date(expiresAt),
   });
@@ -147,13 +142,14 @@ app.post('/api/login', async (req, res) => {
   res.json({ message: 'Login successful' });
 });
 
+//Other routes
 app.use(
   '/api/rooms',
   createChatRouter((memberIds) => io.to(memberIds.map(userRoom)).emit('chat:rooms-changed')),
 );
 app.use('/api/profile', profileRouter);
 
-// In production the server also serves the built React app (one origin, no CORS).
+//serve client
 if (config.isProd) {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const clientDist = path.resolve(here, '../../client/dist');

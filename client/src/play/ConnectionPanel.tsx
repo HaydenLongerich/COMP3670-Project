@@ -4,7 +4,6 @@ import { useRtt } from './rtt';
 
 const ms = (value: number | null) => (value === null ? '-' : `${value.toFixed(1)} ms`);
 
-/** The detailed box on /connection: the lecture concepts, live for this player. */
 export default function ConnectionPanel() {
   const rtt = useRtt();
   const requests = useRequestLog();

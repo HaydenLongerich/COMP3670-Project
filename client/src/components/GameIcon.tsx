@@ -1,10 +1,6 @@
 import type { TableGame } from '@group22/shared';
 
-// Simple line icons for the games (instead of emojis). They draw in `currentColor`,
-// so each card colours its icon with the game's own palette colour.
-
 const paths: Record<TableGame, React.ReactNode> = {
-  // A noughts-and-crosses grid with an X and an O.
   tictactoe: (
     <>
       <path d="M9 3v18M15 3v18M3 9h18M3 15h18" opacity="0.35" />
@@ -12,7 +8,6 @@ const paths: Record<TableGame, React.ReactNode> = {
       <circle cx="18" cy="18" r="1.8" />
     </>
   ),
-  // A Connect 4 board: a frame with discs, two of them filled.
   connect4: (
     <>
       <rect x="3" y="4" width="18" height="15" rx="2.5" />
@@ -25,7 +20,6 @@ const paths: Record<TableGame, React.ReactNode> = {
       <path d="M6 19v2M18 19v2" />
     </>
   ),
-  // A gallows with a rope, over a word's blank letters.
   hangman: (
     <>
       <path d="M5 20h9M8 20V4h8v3" />
@@ -33,7 +27,6 @@ const paths: Record<TableGame, React.ReactNode> = {
       <path d="M16 11.7v4M16 13l-2 1.5M16 13l2 1.5" />
     </>
   ),
-  // A ship on the water.
   battleship: (
     <>
       <path d="M3 14h18l-2.5 4.5h-13z" />
@@ -41,7 +34,6 @@ const paths: Record<TableGame, React.ReactNode> = {
       <path d="M2.5 21c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1" />
     </>
   ),
-  // S O S, struck through like a scored line.
   sos: (
     <>
       <path d="M8 8.6C7.5 7.9 6.8 7.5 5.9 7.5 4.7 7.5 3.8 8.2 3.8 9.2c0 2.3 4.4 1.4 4.4 3.8 0 1-1 1.7-2.3 1.7-1 0-1.8-.4-2.3-1.1" />
@@ -50,7 +42,6 @@ const paths: Record<TableGame, React.ReactNode> = {
       <path d="M2 11.1h20" />
     </>
   ),
-  // A speech bubble with a question mark.
   trivia: (
     <>
       <path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-4 3.5V17H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" />
@@ -78,7 +69,6 @@ export default function GameIcon({ game, size = 28 }: { game: TableGame; size?: 
   );
 }
 
-/** A tick, for "correct" / "done". */
 export function CheckIcon({ size = 22 }: { size?: number }) {
   return (
     <svg
@@ -97,7 +87,6 @@ export function CheckIcon({ size = 22 }: { size?: number }) {
   );
 }
 
-/** A cross, for "wrong". */
 export function CrossIcon({ size = 22 }: { size?: number }) {
   return (
     <svg

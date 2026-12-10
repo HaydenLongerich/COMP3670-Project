@@ -1,5 +1,3 @@
-// Opens the SQLite database and creates the tables on first run.
-// Uses Node's built-in node:sqlite module (Node 22.13+), so there is nothing extra to install.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -17,19 +15,20 @@ import {
   SCHEMA_VERSION,
 } from './schema';
 
+//Open database
 function open(file: string): DatabaseSync {
   if (file !== ':memory:') {
     mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
   }
 
   const conn = new DatabaseSync(file);
-  // SQLite turns foreign keys off by default; they have to be enabled on every connection.
   conn.exec('PRAGMA foreign_keys = ON;');
   conn.exec('PRAGMA journal_mode = WAL;');
   conn.exec('PRAGMA busy_timeout = 5000;');
   return conn;
 }
 
+//Migrations
 function migrate(conn: DatabaseSync): void {
   const { user_version: current } = conn.prepare('PRAGMA user_version').get() as {
     user_version: number;
@@ -56,22 +55,12 @@ function migrate(conn: DatabaseSync): void {
     return;
   }
 
-  // One step per version, for databases made by older code.
   if (current < 2) migrateToV2(conn);
   if (current < 3) migrateToV3(conn);
   if (current < 4) migrateToV4(conn);
-  // Games added since (like SOS) need their row in older databases too. INSERT OR IGNORE,
-  // so this is a no-op once they are there.
   conn.exec(GAMES_SEED);
 }
 
-/**
- * Version 2: add the other table games, and let a finished match be a draw.
- * SQLite can't change a CHECK constraint in place, so `matches` is rebuilt the standard way
- * (https://www.sqlite.org/lang_altertable.html#otheralter): copy it into a new table, drop the
- * old one and rename the copy. Foreign keys must be off during the swap (and that pragma only
- * works outside a transaction); foreign_key_check confirms nothing broke before committing.
- */
 function migrateToV2(conn: DatabaseSync): void {
   conn.exec('PRAGMA foreign_keys = OFF;');
   conn.exec('BEGIN');
@@ -105,7 +94,6 @@ function migrateToV2(conn: DatabaseSync): void {
   console.log(`[db] upgraded ${config.dbPath} to schema v2`);
 }
 
-/** Keep room IDs and history while adding the admin role and preventing ID reuse on deletion. */
 function migrateToV3(conn: DatabaseSync): void {
   conn.exec('PRAGMA foreign_keys = OFF;');
   conn.exec('BEGIN');
@@ -134,7 +122,6 @@ function migrateToV3(conn: DatabaseSync): void {
   console.log(`[db] upgraded ${config.dbPath} to schema v3`);
 }
 
-/** Version 4: add chat_reads. Everything sent before counts as read, so no flood of old dots. */
 function migrateToV4(conn: DatabaseSync): void {
   conn.exec('BEGIN');
   try {
@@ -157,7 +144,7 @@ function migrateToV4(conn: DatabaseSync): void {
 export const db = open(config.dbPath);
 migrate(db);
 
-/** Run several statements as one all-or-nothing unit. */
+//helpers
 export function transaction<T>(work: () => T): T {
   db.exec('BEGIN');
   try {
@@ -170,16 +157,13 @@ export function transaction<T>(work: () => T): T {
   }
 }
 
-/** Database ids are integers; the shared types send them as strings. */
 export const toId = (n: number | bigint): string => String(n);
 
-/** Parse an id string from the client. Returns undefined if it isn't a valid id. */
 export function fromId(id: string): number | undefined {
   const n = Number(id);
   return Number.isSafeInteger(n) && n > 0 ? n : undefined;
 }
 
-/** True when an error is SQLite rejecting a duplicate value (UNIQUE or PRIMARY KEY). */
 export function isUniqueViolation(err: unknown): boolean {
   return err instanceof Error && /UNIQUE constraint failed|PRIMARY KEY/.test(err.message);
 }

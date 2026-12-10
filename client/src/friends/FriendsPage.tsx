@@ -16,7 +16,6 @@ import '../play/play.css';
 import './friends.css';
 import { initials } from '../initials';
 
-/** What a friend is doing right now, in a few words. */
 function activity(friend: Friend): string {
   if (!friend.online) return 'Offline';
   if (!friend.table) return 'Online';
@@ -24,11 +23,7 @@ function activity(friend: Friend): string {
   return friend.table.open ? 'In a room, seat free' : 'Picking a game';
 }
 
-/**
- * /friends: add a friend in the header, then one white box with everything else. Requests
- * (received and sent) sit at the top and only show up when there are some; under them, online
- * friends and offline friends side by side, so it all fits on one screen.
- */
+//friends page
 export default function FriendsPage() {
   const navigate = useNavigate();
   const { view, setView } = useFriends();
@@ -37,7 +32,6 @@ export default function FriendsPage() {
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState<UserId | null>(null);
 
-  /** Send one request; show the list it returns, or the error as a toast. */
   async function run(request: () => Promise<TableReply<FriendsView>>) {
     setBusy(true);
     try {
@@ -64,7 +58,6 @@ export default function FriendsPage() {
     }
     setView(reply.data);
     setName('');
-    // If they had already asked you, this made you friends straight away.
     const same = (username: string) => username.toLowerCase() === wanted.toLowerCase();
     const friend = reply.data.friends.find((f) => same(f.user.username));
     const sentTo = reply.data.outgoing.find((r) => same(r.user.username));
@@ -72,7 +65,6 @@ export default function FriendsPage() {
     else if (sentTo) toast(`Request sent to ${sentTo.user.username}.`, 'good');
   }
 
-  /** Invite a friend to your table (one is opened if you have none), then go and wait there. */
   async function invite(friend: Friend) {
     setBusy(true);
     const reply = await api.invite(friend.user.id);
@@ -85,7 +77,6 @@ export default function FriendsPage() {
     navigate(`/play/${reply.data.code}`);
   }
 
-  /** Two clicks, like Forfeit: removing a friend can't be undone. */
   function remove(friend: Friend) {
     const id = friend.user.id;
     if (confirming !== id) {
@@ -104,14 +95,12 @@ export default function FriendsPage() {
   const outgoing = view?.outgoing ?? [];
   const hasRequests = incoming.length + outgoing.length > 0;
 
-  /** Two-click Remove, shown when you point at a friend's row. */
   const removeButton = (friend: Friend) => (
     <button type="button" className="quiet-remove" disabled={busy} onClick={() => remove(friend)}>
       {confirming === friend.user.id ? 'Click again to remove' : 'Remove'}
     </button>
   );
 
-  /** One online friend: ring, name, what they're doing, then Join / Invite. */
   const onlineRow = (friend: Friend) => (
     <li key={friend.user.id} className="friend-row">
       <span className="ring">
@@ -142,7 +131,6 @@ export default function FriendsPage() {
     </li>
   );
 
-  /** One offline friend: a grey ring and their name. */
   const offlineRow = (friend: Friend) => (
     <li key={friend.user.id} className="friend-row away">
       <span className="ring small">{initials(friend.user.username)}</span>

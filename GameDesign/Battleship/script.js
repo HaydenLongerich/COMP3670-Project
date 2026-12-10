@@ -1,4 +1,3 @@
-
 let playerBoard = [];
 let enemyBoard = [];
 
@@ -20,7 +19,7 @@ let enemyTimer;
 
 let statusText = document.getElementById("status");
 
-// Create an empty board
+//board setup
 function emptyBoard() {
     let board = [];
 
@@ -35,7 +34,6 @@ function emptyBoard() {
     return board;
 }
 
-// Draw one board
 function drawBoard(board, id, isPlayer) {
     let boardDiv = document.getElementById(id);
     boardDiv.innerHTML = "";
@@ -70,7 +68,6 @@ function drawBoard(board, id, isPlayer) {
     }
 }
 
-// Update both boards
 function updateBoards() {
     drawBoard(playerBoard, "playerBoard", true);
     drawBoard(enemyBoard, "enemyBoard", false);
@@ -82,7 +79,6 @@ function updateBoards() {
         countShips(enemyBoard);
 }
 
-// Check if a ship fits
 function canPlace(board, row, col, size, direction) {
     for (let i = 0; i < size; i++) {
         let r = direction ? row : row + i;
@@ -100,7 +96,6 @@ function canPlace(board, row, col, size, direction) {
     return true;
 }
 
-// Put a ship on the board
 function placeShip(board, row, col, size, direction, id) {
     for (let i = 0; i < size; i++) {
         let r = direction ? row : row + i;
@@ -110,7 +105,7 @@ function placeShip(board, row, col, size, direction, id) {
     }
 }
 
-// Manually place ships
+//Ship placement
 function placePlayerShip(row, col) {
     if (shipIndex >= shipSizes.length) {
         return;
@@ -145,7 +140,6 @@ function placePlayerShip(row, col) {
     updateBoards();
 }
 
-// Randomly place ships
 function randomShips(board) {
     for (let i = 0; i < shipSizes.length; i++) {
         let placed = false;
@@ -177,7 +171,6 @@ function randomShips(board) {
     }
 }
 
-// Count unhit squares on one ship
 function remainingParts(board, shipID) {
     let remaining = 0;
 
@@ -192,7 +185,6 @@ function remainingParts(board, shipID) {
     return remaining;
 }
 
-// Count ships that have not sunk
 function countShips(board) {
     let count = 0;
 
@@ -205,22 +197,19 @@ function countShips(board) {
     return count;
 }
 
-// Attack exactly one square
+//Shooting
 function fireShot(board, row, col) {
     let value = board[row][col];
 
-    // Already attacked
     if (value < 0 || value == 9) {
         return null;
     }
 
-    // Miss
     if (value == 0) {
         board[row][col] = 9;
         return "MISS!";
     }
 
-    // Hit one ship square
     board[row][col] = -value;
 
     let remaining = remainingParts(board, value);
@@ -233,7 +222,6 @@ function fireShot(board, row, col) {
         " square(s) remaining on this ship.";
 }
 
-// Player attacks the enemy
 function attackEnemy(row, col) {
     if (!started || !playerTurn || gameOver) {
         return;
@@ -266,7 +254,7 @@ function attackEnemy(row, col) {
     enemyTimer = setTimeout(enemyAttack, 1200);
 }
 
-// Computer attacks the player
+//Computer turn
 function enemyAttack() {
     if (gameOver || !started) {
         return;
@@ -311,7 +299,6 @@ function enemyAttack() {
     }, 1000);
 }
 
-// Rotate ships
 document.getElementById("rotate").onclick = function() {
     if (started || gameOver) {
         return;
@@ -324,7 +311,6 @@ document.getElementById("rotate").onclick = function() {
         : "Vertical Placement";
 };
 
-// Random placement button
 document.getElementById("random").onclick = function() {
     if (started || gameOver) {
         return;
@@ -341,7 +327,6 @@ document.getElementById("random").onclick = function() {
     updateBoards();
 };
 
-// Start battle
 document.getElementById("start").onclick = function() {
     if (started || gameOver) {
         return;
@@ -363,7 +348,7 @@ document.getElementById("start").onclick = function() {
     document.getElementById("start").disabled = true;
 };
 
-// Reset the entire game
+//Reset game
 function resetGame() {
     clearTimeout(enemyTimer);
 
@@ -390,7 +375,6 @@ function resetGame() {
 
 document.getElementById("reset").onclick = resetGame;
 
-// Leave game
 document.getElementById("leave").onclick = function() {
     if (confirm("Do you want to leave the game?")) {
         clearTimeout(enemyTimer);

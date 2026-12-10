@@ -1,4 +1,3 @@
-
 * {
     box-sizing: border-box;
 }
@@ -69,8 +68,6 @@ h1 span {
     margin-top: 35px;
 }
 
-/* Player cards */
-
 .player-card {
     width: 155px;
     padding: 25px 15px;
@@ -128,8 +125,6 @@ h1 span {
     box-shadow: 0 0 12px #ffdc45;
 }
 
-/* Center section */
-
 .center-area {
     width: 450px;
     max-width: 100%;
@@ -151,8 +146,6 @@ h1 span {
     font-size: 13px;
     margin: 15px 0;
 }
-
-/* Connect 4 board */
 
 .board-frame {
     display: inline-block;
@@ -201,8 +194,6 @@ h1 span {
     box-shadow: inset 0 0 7px #fff2b0;
 }
 
-/* Selected column */
-
 .cell.selected {
     border-color: #d85cff;
     box-shadow: 0 0 9px #d85cff;
@@ -215,8 +206,6 @@ h1 span {
 .cell.preview-yellow {
     background: #88701c;
 }
-
-/* Piece dropping */
 
 .cell.drop {
     animation: dropPiece 0.35s ease-out;
@@ -238,8 +227,6 @@ h1 span {
     }
 }
 
-/* Winning pieces */
-
 .cell.winning {
     animation: winningGlow 0.8s infinite alternate;
 }
@@ -253,8 +240,6 @@ h1 span {
         box-shadow: 0 0 22px #fff;
     }
 }
-
-/* Buttons */
 
 .controls {
     display: flex;

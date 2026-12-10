@@ -3,7 +3,7 @@ import type { Seat, SosLetter } from '@group22/shared';
 import type { BoardProps } from '../boards';
 import './sos.css';
 
-/** Live SOS: pick S or O, then click an empty square. Each SOS is struck through in its maker's colour. */
+//SOS board
 export default function SosBoard({ view, table, over, winner, send }: BoardProps<'sos'>) {
   const you = table.you;
   const them: Seat = you === 0 ? 1 : 0;
@@ -12,7 +12,6 @@ export default function SosBoard({ view, table, over, winner, send }: BoardProps
   const [letter, setLetter] = useState<SosLetter>('S');
   const n = view.squares;
 
-  // S and O on the keyboard switch the letter.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;

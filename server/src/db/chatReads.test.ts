@@ -41,10 +41,10 @@ test('marking read only moves forward, and strangers to the chat are ignored', (
   const first = saveMessage(roomId, ana.id, 'first');
   saveMessage(roomId, ana.id, 'second');
   markRead(roomId, ben.id);
-  markRead(roomId, ben.id, first.id); // an older id doesn't make "second" unread again
+  markRead(roomId, ben.id, first.id);
   assert.equal(unreadIn(ben.id, roomId), 0);
 
   const stranger = createUser('reads-stranger', 'hash')!;
-  markRead(roomId, stranger.id); // not a member: nothing is stored, nothing throws
+  markRead(roomId, stranger.id);
   assert.equal(unreadIn(stranger.id, roomId), undefined);
 });

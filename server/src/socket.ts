@@ -20,12 +20,9 @@ export type AppSocket = Socket<
   SocketData
 >;
 
-/** Socket.IO room every socket of one login session joins (used to kick them on logout). */
 const sessionRoom = (sessionId: string) => `session:${sessionId}`;
-/** Socket.IO room every socket of one user joins (all their tabs/devices). Useful for invites. */
 export const userRoom = (userId: string) => `user:${userId}`;
 
-/** Read one cookie from a raw Cookie header ("a=1; sessionID=abc"). */
 function readCookie(header: string | undefined, name: string): string | undefined {
   for (const part of header?.split(';') ?? []) {
     const eq = part.indexOf('=');
@@ -36,16 +33,14 @@ function readCookie(header: string | undefined, name: string): string | undefine
   return undefined;
 }
 
+//socket server
 export function createSocketServer(httpServer: HttpServer): IO {
   const io: IO = new Server(httpServer, {
     cors: config.isProd ? undefined : { origin: config.clientOrigin, credentials: true },
   });
 
-  // Local multiplayer tables (src/tables): one referee for the whole server.
   const { tables, friends } = createTablesAndFriends(io, userRoom);
 
-  // Login check. The WebSocket handshake is an HTTP request, so the browser sends the same
-  // sessionID cookie as for /api calls. Unknown or expired session = connection refused.
   io.use((socket, next) => {
     const sessionId = readCookie(socket.handshake.headers.cookie, 'sessionID');
     const user = sessionId ? getSessionUser(sessionId) : undefined;
@@ -72,8 +67,6 @@ export function createSocketServer(httpServer: HttpServer): IO {
       console.log(`[socket] ${socket.id} upgraded to ${transport.name}`);
     });
 
-    // Re-check the session before every event, so a session that expires (or is
-    // logged out from another tab) stops working immediately, not just on reconnect.
     socket.use((_event, next) => {
       if (getSessionUser(sessionId)) {
         next();
@@ -99,7 +92,6 @@ export function createSocketServer(httpServer: HttpServer): IO {
       const roomId = Number(rawRoomId).toString();
       if (!isRoomMember(roomId, user.id)) return;
       markRead(roomId, user.id);
-      // Every tab of yours reloads its chat list, so the dots clear everywhere.
       io.to(userRoom(user.id)).emit('chat:rooms-changed');
     });
 
@@ -133,7 +125,6 @@ export function createSocketServer(httpServer: HttpServer): IO {
   return io;
 }
 
-/** Close every live socket that belongs to a login session (called on logout). */
 export function disconnectSession(io: IO, sessionId: string): void {
   io.in(sessionRoom(sessionId)).disconnectSockets(true);
 }

@@ -1,4 +1,3 @@
-
 * {
     box-sizing: border-box;
 }
@@ -74,8 +73,6 @@ h1 span {
     margin-bottom: 25px;
 }
 
-/* Fleet panels */
-
 .game-area {
     display: flex;
     justify-content: center;
@@ -125,8 +122,6 @@ h1 span {
     color: white;
     font-weight: bold;
 }
-
-/* Ocean boards */
 
 .board-frame {
     padding: 10px;
@@ -215,8 +210,6 @@ h1 span {
     }
 }
 
-/* Ship and shot legend */
-
 .legend {
     display: flex;
     justify-content: center;
@@ -250,8 +243,6 @@ h1 span {
 .legend-miss {
     background: #279fe1;
 }
-
-/* Control buttons */
 
 .controls {
     display: flex;
@@ -304,8 +295,6 @@ h1 span {
     font-size: 13px;
     margin-top: 25px;
 }
-
-/* Smaller screens */
 
 @media (max-width: 800px) {
     header {

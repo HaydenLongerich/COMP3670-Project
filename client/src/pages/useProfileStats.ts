@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ProfileStats } from '@group22/shared';
 
-/** Your stats from the server, loaded when the page opens. null until they arrive. */
 export function useProfileStats(signedIn: boolean) {
   const [stats, setStats] = useState<ProfileStats | null>(null);
   const [error, setError] = useState(false);

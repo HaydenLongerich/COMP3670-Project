@@ -1,9 +1,3 @@
-/* The room and its six games in the party-pop look: every box and button gets a solid outline
-   and a hard offset shadow (black on light, cream on dark), like the lobby and the rest of the
-   site. The games' own files (src/games/ and src/play/games/) still decide sizes, layout and
-   colours; this file only redraws the frames. Everything is scoped to .play.room, so the
-   selectors outrank the games' own rules without !important. */
-
 .play.room {
   --box-line: var(--room-line);
   --box-drop: var(--room-drop);
@@ -11,12 +5,9 @@
   --box-shadow: 5px 5px 0 var(--box-drop);
   --button-shadow: 3px 3px 0 var(--box-drop);
 
-  /* "ROOM Q5HS · GAME 1" above the title: pink, like the other highlights. */
   .room-heading small {
     color: var(--pop-pink, #ff5da2);
   }
-
-  /* ---- Boxes ---- */
 
   .banner,
   .pick,
@@ -33,8 +24,6 @@
     box-shadow: var(--box-shadow);
   }
 
-  /* Popups (a game or End series proposed, someone offline): the same box, only as wide as
-     its line of text and buttons. */
   .banner {
     width: fit-content;
     max-width: 100%;
@@ -70,7 +59,6 @@
     box-shadow: none;
   }
 
-  /* Smaller boxes inside boxes: a smaller shadow. */
   .battleship.live .board-frame,
   .battleship.live .player-panel .board-frame,
   .battleship.live .enemy-panel .board-frame {
@@ -86,7 +74,6 @@
     border-color: var(--box-line);
   }
 
-  /* Status pills (Battleship, Connect 4, Tic Tac Toe). */
   :is(.battleship, .c4, .ttt).live
     :is(#status, #status.miss, #status.hit, #status.win, #status.lose) {
     border: var(--box-border);
@@ -94,7 +81,6 @@
     box-shadow: var(--button-shadow);
   }
 
-  /* Trivia's countdown circle and its bar. */
   .trivia.live :is(#timer, .timer, .timer.good, .timer.bad) {
     border: var(--box-border);
     background: var(--surface);
@@ -119,8 +105,6 @@
     box-shadow: none;
   }
 
-  /* Whose turn it is: the box lifts and its shadow turns the seat's colour, instead of the
-     old coloured outline (the outline is always ink now). */
   :is(.sos, .c4, .ttt).live :is(.sos-player, .player-card).to-move {
     transform: translate(-2px, -4px);
   }
@@ -143,15 +127,12 @@
       0 0 0 4px var(--mustard, #ffdc5e);
   }
 
-  /* Battleship: the board being fired at right now. */
   .battleship.live .fleet-panel.active {
     border-color: var(--box-line);
     box-shadow:
       var(--box-shadow),
       0 0 0 4px var(--mustard, #ffdc5e);
   }
-
-  /* ---- Buttons: outline and a small hard shadow; the pop theme already presses them down ---- */
 
   .room-actions :is(button, .button-link),
   .banner button,
@@ -169,8 +150,6 @@
     box-shadow: var(--button-shadow);
   }
 
-  /* Coloured buttons (Accept, Decline, End series, Leave): the colour fills the button instead
-     of tinting its outline. */
   :is(.room-actions, .banner, .pick, .card, .hangman.live)
     :is(button.green, button.gold, button.red) {
     color: var(--pop-ink, #111111);
@@ -188,7 +167,6 @@
     background: var(--carnation, #ff86c8);
   }
 
-  /* Hover lifts a little further; disabled ones lie flat. */
   .room-actions :is(button, .button-link):hover:not(:disabled),
   .banner button:hover:not(:disabled),
   .pick > button:hover:not(:disabled),
@@ -217,7 +195,6 @@
     box-shadow: none;
   }
 
-  /* Hangman's secret word box: outlined like the buttons, pink shadow while typing. */
   .hangman.live .pick-word input {
     border: var(--box-border);
     background: var(--surface);
@@ -229,7 +206,6 @@
     box-shadow: 3px 3px 0 var(--pop-pink, #ff5da2);
   }
 
-  /* Hangman letters: smaller shadow so the keyboard stays tidy. Tried ones keep their colours. */
   .hangman.live .key {
     border-radius: 8px;
     box-shadow: 2px 2px 0 var(--box-drop);
@@ -253,7 +229,6 @@
     box-shadow: none;
   }
 
-  /* Trivia answers: yours turns mustard until the reveal, then green or red. */
   .trivia.live .answer-button {
     font-weight: 600;
   }
@@ -298,7 +273,6 @@
     background: #3bceac;
   }
 
-  /* Picker setup choices (rounds, board size, ...): one outlined strip, the chosen part filled. */
   .setup-sizes {
     border-radius: 9px;
     box-shadow: 2px 2px 0 var(--box-drop);
@@ -319,22 +293,17 @@
     }
   }
 
-  /* Battleship's legend squares get an outline too. */
   .battleship.live .legend i {
     border: 1.5px solid var(--box-line);
   }
 }
 
-/* Dark mode: the missed Hangman letters stay the soft dark red from hangman.css. */
 [data-theme='dark'] .play.room .hangman.live :is(.key.wrong, .key.wrong:disabled) {
   border-color: #ff8f92;
   background: #3d1b22;
   color: #ff8f92;
 }
 
-/* Dark mode: see-through yellow, pink or green on the dark page is muddy, so a disabled one
-   (Propose while a proposal is waiting, End series before a game) is a pale pastel instead,
-   like the disabled Join on Home. */
 [data-theme='dark']
   .play.room
   :is(.room-actions, .banner, .pick, .card, .hangman.live)

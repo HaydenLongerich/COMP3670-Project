@@ -4,10 +4,8 @@ import { LINES, ticTacToe, type TicTacToeState } from './tictactoe';
 
 const ctx = (random = 0.1) => ({ now: 0, random: () => random });
 
-/** A new game where seat 0 is X (moves first). */
 const newGame = (): TicTacToeState => ticTacToe.create(ctx(0.1));
 
-/** Play squares in order, alternating turns. Fails the test if any move is refused. */
 function play(state: TicTacToeState, squares: number[]) {
   for (const square of squares) {
     const refused = ticTacToe.move(state, state.turn, { square }, ctx());
@@ -25,7 +23,6 @@ test('X moves first, and who is X is random', () => {
 test('every row, column and diagonal wins', () => {
   for (const line of LINES) {
     const state = newGame();
-    // X takes the line; O plays the first squares not on it.
     const others = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((sq) => !line.includes(sq));
     play(state, [line[0], others[0], line[1], others[1], line[2]]);
     assert.deepEqual(ticTacToe.outcome(state), { winner: 0 }, `line ${line}`);
@@ -35,7 +32,6 @@ test('every row, column and diagonal wins', () => {
 
 test('a full board with no line is a draw', () => {
   const state = newGame();
-  // X O X / X O O / O X X
   play(state, [0, 1, 2, 4, 3, 5, 7, 6, 8]);
   assert.equal(state.winner, null);
   assert.deepEqual(ticTacToe.outcome(state), { winner: null });

@@ -1,4 +1,3 @@
-
 let wordLists = {
     Football: [
         "LIVERPOOL",
@@ -38,7 +37,7 @@ let gameOver = false;
 
 let statusText = document.getElementById("status");
 
-// Choose random category and word
+//Pick a word
 function pickWord() {
     let categories = Object.keys(wordLists);
 
@@ -54,7 +53,6 @@ function pickWord() {
         currentCategory;
 }
 
-// Draw hidden word
 function drawWord() {
     let display = document.getElementById("wordDisplay");
     display.innerHTML = "";
@@ -71,7 +69,6 @@ function drawWord() {
     }
 }
 
-// Draw keyboard
 function drawKeyboard() {
     let keyboard = document.getElementById("keyboard");
     keyboard.innerHTML = "";
@@ -105,7 +102,6 @@ function drawKeyboard() {
     }
 }
 
-// Update gallows drawing
 function drawHangman() {
     let parts = document.querySelectorAll(".body-part");
 
@@ -121,7 +117,6 @@ function drawHangman() {
         maxMistakes - mistakes;
 }
 
-// Check if word is complete
 function checkWin() {
     for (let letter of currentWord) {
         if (!guessedLetters.includes(letter)) {
@@ -132,7 +127,7 @@ function checkWin() {
     return true;
 }
 
-// Guess a letter
+//Handle a guess
 function guessLetter(letter) {
     if (gameOver || guessedLetters.includes(letter)) {
         return;
@@ -166,7 +161,7 @@ function guessLetter(letter) {
     drawHangman();
 }
 
-// Start new round
+//start new game
 function newGame() {
     pickWord();
 
@@ -182,7 +177,6 @@ function newGame() {
     drawHangman();
 }
 
-// Physical keyboard input
 document.addEventListener("keydown", function(event) {
     let letter = event.key.toUpperCase();
 
@@ -191,7 +185,6 @@ document.addEventListener("keydown", function(event) {
     }
 });
 
-// Buttons
 document.getElementById("newGame").onclick = newGame;
 
 document.getElementById("leave").onclick = function() {

@@ -10,7 +10,6 @@ import {
 import type { EngineContext } from '../engine';
 import { QUESTIONS, pickQuestions, trivia, type TriviaState } from './trivia';
 
-/** A game with a fake clock: tests move `ctx.now` themselves. */
 function game(players = 2) {
   const ctx: EngineContext = { now: 1_000_000, random: () => 0 };
   return { ctx, state: trivia.create(ctx, undefined, players) };
@@ -23,7 +22,6 @@ const answer = (g: Game, seat: Seat, choice: number) =>
 const right = (state: TriviaState) => state.questions[state.index].correct;
 const wrong = (state: TriviaState) => (right(state) + 1) % TRIVIA_CHOICES;
 
-/** Let time pass, running each deadline as it comes, like the table manager's timer does. */
 function wait(g: Game, ms: number) {
   const end = g.ctx.now + ms;
   for (;;) {
@@ -35,7 +33,6 @@ function wait(g: Game, ms: number) {
   g.ctx.now = end;
 }
 
-/** Play one question: each seat answers right, wrong, or not at all (null). */
 function round(g: Game, picks: Record<Seat, 'right' | 'wrong' | null>) {
   for (const seat of g.state.out.keys()) {
     const pick = picks[seat] ?? null;
@@ -43,7 +40,6 @@ function round(g: Game, picks: Record<Seat, 'right' | 'wrong' | null>) {
     const refused = answer(g, seat, pick === 'right' ? right(g.state) : wrong(g.state));
     assert.equal(refused, null, `seat ${seat} was refused: ${refused?.error}`);
   }
-  // Run the deadlines (time's up, then the end of the reveal) until the next question starts.
   const index = g.state.index;
   while (g.state.index === index && g.state.phase !== 'done') {
     wait(g, trivia.nextDeadline!(g.state)! - g.ctx.now);
@@ -78,10 +74,9 @@ test('the right answer and the other pick stay hidden until the reveal', () => {
   assert.equal(mine.yourAnswer, right(g.state));
   assert.equal(mine.reveal, null);
   assert.equal(theirs.yourAnswer, null);
-  assert.deepEqual(theirs.answered, [true, false]); // that they answered, not what
+  assert.deepEqual(theirs.answered, [true, false]);
   assert.equal(theirs.reveal, null);
   assert.deepEqual(theirs.scores, [0, 0]);
-  // Only the current question is ever sent, never the rest of the game.
   const json = JSON.stringify(theirs);
   for (const q of g.state.questions.slice(1)) assert.ok(!json.includes(q.question));
 });
@@ -139,11 +134,10 @@ test('after the reveal, the next question starts by itself for both players', ()
 test('one answer each, none during the reveal, none after the time is up (409)', () => {
   const g = game();
   answer(g, 0, 0);
-  assert.equal(answer(g, 0, 1)?.status, 409); // no changing it
+  assert.equal(answer(g, 0, 1)?.status, 409);
   answer(g, 1, 0);
-  assert.equal(answer(g, 0, 2)?.status, 409); // revealed
+  assert.equal(answer(g, 0, 2)?.status, 409);
   wait(g, TRIVIA_REVEAL_MS);
-  // Past the deadline, even before the server's timer has run: the server clock decides.
   g.ctx.now += TRIVIA_ANSWER_MS;
   const late = answer(g, 1, 0);
   assert.equal(late?.status, 409);
@@ -205,7 +199,7 @@ test('three or four can play: the reveal waits for everyone, and the top score w
   answer(g, 0, right(g.state));
   answer(g, 1, right(g.state));
   answer(g, 2, wrong(g.state));
-  assert.equal(view(g, 0).phase, 'question'); // seat 3 still thinking
+  assert.equal(view(g, 0).phase, 'question');
   assert.deepEqual(view(g, 3).answered, [true, true, true, false]);
   answer(g, 3, right(g.state));
   assert.equal(view(g, 0).phase, 'reveal');
@@ -229,7 +223,7 @@ test('someone who drops out stops holding up the reveal and cannot win', () => {
   answer(g, 0, right(g.state));
   answer(g, 1, right(g.state));
   trivia.drop!(g.state, 2, g.ctx);
-  assert.equal(view(g, 0).phase, 'reveal'); // seat 2 won't answer now
+  assert.equal(view(g, 0).phase, 'reveal');
   assert.deepEqual(view(g, 0).out, [false, false, true]);
   assert.equal(answer(g, 2, 0)?.status, 403);
   wait(g, TRIVIA_REVEAL_MS);

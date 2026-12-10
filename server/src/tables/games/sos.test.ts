@@ -3,14 +3,13 @@ import { test } from 'node:test';
 import { sosLinesThrough, type Seat, type SosLetter, type SosOptions } from '@group22/shared';
 import { sos, type SosState } from './sos';
 
-const ctx = { now: 0, random: () => 0 }; // seat 0 goes first
+const ctx = { now: 0, random: () => 0 };
 const live = { ...ctx, over: false };
 
 function game(options: Partial<SosOptions> = {}): SosState {
   return sos.create(ctx, { size: 'small', mode: 'most', bonus: true, ...options });
 }
 
-/** Play moves like "S@0" (letter @ square), checking each is accepted. */
 function play(state: SosState, seat: Seat, ...moves: string[]) {
   for (const text of moves) {
     const [letter, square] = text.split('@');
@@ -46,9 +45,7 @@ test('SOS lines are found across, down and both diagonals, with the new letter a
   assert.deepEqual(sosLinesThrough(board({ 0: 'S', 5: 'O', 10: 'S' }), n, 0), [[0, 5, 10]]);
   assert.deepEqual(sosLinesThrough(board({ 0: 'S', 6: 'O', 12: 'S' }), n, 12), [[0, 6, 12]]);
   assert.deepEqual(sosLinesThrough(board({ 4: 'S', 8: 'O', 12: 'S' }), n, 8), [[4, 8, 12]]);
-  // No wrapping from the end of one row to the next.
   assert.deepEqual(sosLinesThrough(board({ 3: 'S', 4: 'O', 5: 'S' }), n, 5), []);
-  // One O in the middle of a cross makes two at once.
   const cross = board({ 6: 'S', 7: 'O', 8: 'S', 2: 'S', 12: 'S' });
   assert.equal(sosLinesThrough(cross, n, 7).length, 2);
 });
@@ -58,7 +55,7 @@ test('turns: an SOS earns another go (with the bonus on), anything else passes t
   play(state, 0, 'S@0');
   assert.equal(sos.move(state, 0, { square: 1, letter: 'O' }, ctx)?.status, 403);
   play(state, 1, 'O@1');
-  play(state, 0, 'S@2'); // makes S-O-S
+  play(state, 0, 'S@2');
   assert.deepEqual(state.score, [1, 0]);
   assert.equal(state.turn, 0);
   assert.deepEqual(sos.view(state, 1, live).lines, [{ cells: [0, 1, 2], seat: 0 }]);
@@ -85,7 +82,6 @@ test('first SOS wins mode ends at the first SOS', () => {
 });
 
 test('most SOSs wins once the grid is full; equal scores are a draw', () => {
-  // Fill a 5x5 grid with O only: no SOS anywhere, so it ends in a draw.
   const state = game();
   for (let square = 0; square < 25; square++) play(state, state.turn, `O@${square}`);
   assert.deepEqual(sos.outcome(state), { winner: null });
@@ -93,7 +89,7 @@ test('most SOSs wins once the grid is full; equal scores are a draw', () => {
   const won = game();
   play(won, 0, 'S@0');
   play(won, 1, 'O@1');
-  play(won, 0, 'S@2'); // 1-0, seat 0 goes again
+  play(won, 0, 'S@2');
   for (let square = 3; square < 25; square++) play(won, won.turn, `O@${square}`);
   assert.deepEqual(won.score, [1, 0]);
   assert.deepEqual(sos.outcome(won), { winner: 0 });

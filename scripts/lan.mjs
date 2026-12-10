@@ -1,16 +1,3 @@
-// `npm run lan`: play with phones and laptops on the same Wi-Fi.
-//
-// `npm run lan` builds the site first, then runs this, which starts the production server.
-// That one Node process serves the page, the API and the WebSocket on one port, and listens on
-// every network interface, so other devices can reach it. This prints the link they open.
-//
-// Another device finds this laptop by its IP address on the Wi-Fi plus the server's port
-// (addressing processes, Lect2 slide 8). The Wi-Fi router gave the laptop that address with
-// DHCP (Lect5 slides 28-31), so it can change from day to day: use the link printed each time.
-// It's a private address on the router's subnet (Lect5 slides 22-23), so it only works inside
-// that network; from outside, NAT hides it (Lect5 slide 33).
-//
-// Run with `node --import tsx` so it can reuse lanAddresses() from the game server.
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +5,7 @@ import { lanAddresses } from '../server/src/tables/network.ts';
 
 const serverDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'server');
 
-// The same command as `npm start`, in production mode (it then serves the built client too).
+//Start server
 const server = spawn(process.execPath, ['--env-file-if-exists=.env', 'dist/index.js'], {
   cwd: serverDir,
   env: { ...process.env, NODE_ENV: 'production' },
@@ -28,7 +15,6 @@ const server = spawn(process.execPath, ['--env-file-if-exists=.env', 'dist/index
 let shown = false;
 server.stdout.on('data', (chunk) => {
   process.stdout.write(chunk);
-  // The server prints "[server] listening on http://localhost:<port>" once it's ready.
   const port = /listening on http:\/\/localhost:(\d+)/.exec(chunk.toString())?.[1];
   if (port && !shown) {
     shown = true;
@@ -39,7 +25,6 @@ server.stdout.on('data', (chunk) => {
 let busyPort = null;
 server.stderr.on('data', (chunk) => {
   process.stderr.write(chunk);
-  // Only one program can listen on a port at a time.
   busyPort ??= /EADDRINUSE.*?:(\d+)/.exec(chunk.toString())?.[1] ?? null;
 });
 
@@ -52,9 +37,9 @@ server.on('exit', (code, signal) => {
   }
   process.exit(code ?? (signal ? 1 : 0));
 });
-// Ctrl+C reaches both processes; just wait for the server to stop.
 process.on('SIGINT', () => {});
 
+//show links
 function printLinks(port) {
   const ips = lanAddresses();
   const lines = ['', 'Handshake is running in LAN mode.', ''];

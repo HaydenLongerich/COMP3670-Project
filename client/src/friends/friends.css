@@ -1,7 +1,3 @@
-/* The Friends page: the add-a-friend line in the header, then one white box (the site's card
-   look: outline and hard shadow) with requests at the top when there are any, and online and
-   offline friends side by side underneath. */
-
 .friends-b .friends-head {
   display: flex;
   align-items: flex-end;
@@ -19,8 +15,6 @@
   margin: 6px 0 0;
 }
 
-/* Add a friend: just an underline and a pill. The site's inputs draw their outline with a
-   box-shadow (and a pink one on focus), so that is switched off here too, not only the border. */
 .friends-b .add-line {
   position: relative;
   display: flex;
@@ -59,8 +53,6 @@
   font-size: 13px;
 }
 
-/* ---------- The box ---------- */
-
 .friends-b .friends-card {
   padding: 28px 32px;
 }
@@ -87,7 +79,6 @@
   letter-spacing: 0;
 }
 
-/* Requests: only rendered when there are some; a line under them separates the friends. */
 .friends-b .requests {
   margin-bottom: 24px;
   padding-bottom: 20px;
@@ -103,8 +94,6 @@
   list-style: none;
 }
 
-/* Online | Offline, side by side. Long lists scroll inside their column, so the page itself
-   stays one screen tall. */
 .friends-b .friend-columns {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -125,7 +114,6 @@
   line-height: 1.6;
 }
 
-/* One person per row: ring, name and status, then the actions on the right. */
 .friends-b .friend-row,
 .friends-b .request-row {
   display: flex;
@@ -162,7 +150,6 @@
   font-size: 13px;
 }
 
-/* Avatar rings. */
 .friends-b .ring {
   position: relative;
   display: grid;
@@ -204,7 +191,6 @@
   font-weight: 600;
 }
 
-/* Actions. Invite / Join / Accept are small pills; Decline, Cancel and Remove are plain text. */
 :where(.content) .friends-b .row-action {
   flex-shrink: 0;
   margin: 0;
@@ -256,7 +242,6 @@
   opacity: 1;
 }
 
-/* Remove stays out of the way until you point at (or tab to) a friend. */
 .friends-b .quiet-remove {
   opacity: 0;
   transition: opacity 0.15s;
@@ -273,14 +258,12 @@
   }
 }
 
-/* Dark mode: --bg-soft is almost the box's own colour, so use a faint cream tint instead. */
 :root[data-theme='dark'] .friends-b .friend-row:hover,
 :root[data-theme='dark'] .friends-b .request-row:hover,
 :root[data-theme='dark'] .friends-b .group-title .count {
   background: #fff6e514;
 }
 
-/* Narrow screens: one column, Online above Offline. */
 @media (max-width: 760px) {
   .friends-b .friend-columns {
     grid-template-columns: 1fr;

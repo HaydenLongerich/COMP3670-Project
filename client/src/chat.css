@@ -531,7 +531,6 @@
   }
 }
 
-/* "I opened a game room" messages (RoomHistory.tsx): the code and a Join button. */
 .chat-room-invite {
   display: flex;
   flex-wrap: wrap;
@@ -545,8 +544,6 @@
   font-size: 13px;
 }
 
-/* Unread chats (useUnreadChats.ts, Rooms.tsx): a pink dot on Chat in the top bar and on the
-   chat's row, and the row's last message at full strength until you open it. */
 .unread-dot {
   display: inline-block;
   width: 9px;

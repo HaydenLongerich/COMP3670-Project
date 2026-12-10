@@ -1,10 +1,9 @@
 import type { Seat } from '@group22/shared';
 import type { BoardProps } from '../boards';
-// Hayden's styles from the Tic Tac Toe mockup page, so the live board looks the same.
 import '../../games/TicTacToe.css';
 import './tictactoe.css';
 
-/** Live Tic Tac Toe: X (blue) and O (gold), like the mockup. */
+//Tic tac toe board
 export default function TicTacToeBoard({
   view,
   table,
@@ -28,7 +27,6 @@ export default function TicTacToeBoard({
   }
 
   const oSeat: Seat = view.x === 0 ? 1 : 0;
-  // Player cards from the mockup: X on the left (pink card), O on the right (blue card).
   const card = (seat: Seat) => {
     const x = seat === view.x;
     return (

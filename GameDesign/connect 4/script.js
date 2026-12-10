@@ -1,4 +1,3 @@
-
 let board = [];
 let currentPlayer = 1;
 let selectedColumn = -1;
@@ -11,7 +10,6 @@ let busy = false;
 
 let statusText = document.getElementById("status");
 
-// Create empty board
 function createBoard() {
     board = [];
 
@@ -24,7 +22,7 @@ function createBoard() {
     }
 }
 
-// Draw board
+//Draw board
 function drawBoard(lastRow = -1, lastCol = -1, winning = []) {
     let boardDiv = document.getElementById("board");
     boardDiv.innerHTML = "";
@@ -75,7 +73,6 @@ function drawBoard(lastRow = -1, lastCol = -1, winning = []) {
     }
 }
 
-// Find lowest empty space
 function findOpenRow(col) {
     for (let row = 5; row >= 0; row--) {
         if (board[row][col] == 0) {
@@ -86,7 +83,6 @@ function findOpenRow(col) {
     return -1;
 }
 
-// Select or drop a piece
 function selectColumn(col) {
     if (gameOver || busy) {
         return;
@@ -97,7 +93,6 @@ function selectColumn(col) {
         return;
     }
 
-    // First click selects column
     if (selectedColumn != col) {
         selectedColumn = col;
 
@@ -108,11 +103,10 @@ function selectColumn(col) {
         return;
     }
 
-    // Second click drops piece
     dropPiece(col);
 }
 
-// Drop piece
+//drop piece
 function dropPiece(col) {
     let row = findOpenRow(col);
 
@@ -167,7 +161,7 @@ function dropPiece(col) {
     }, 400);
 }
 
-// Check four connected pieces
+//Check winner
 function checkWinner(row, col) {
     let directions = [
         [0, 1],
@@ -206,7 +200,6 @@ function checkWinner(row, col) {
     return [];
 }
 
-// Check if all columns are full
 function boardFull() {
     for (let col = 0; col < 7; col++) {
         if (findOpenRow(col) != -1) {
@@ -217,7 +210,6 @@ function boardFull() {
     return true;
 }
 
-// Reset board but keep win scores
 function resetGame() {
     createBoard();
 

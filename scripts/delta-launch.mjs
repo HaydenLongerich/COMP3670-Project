@@ -1,10 +1,3 @@
-// `npm run delta`: start the shared game server on delta.cs.uwindsor.ca from your laptop.
-//
-// Logs in over SSH and runs scripts/delta/start.sh there. The server keeps running while
-// this window stays open. Ctrl+C (or closing the window) stops it.
-//
-// Needs: the UWindsor GlobalProtect VPN connected, and the one-time Delta setup in the README.
-// Settings: UWIN_ID (your UWinID, asked once and saved), DELTA_PORT (default 36722).
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import net from 'node:net';
@@ -13,7 +6,7 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 
 const HOST = 'delta.cs.uwindsor.ca';
-const REMOTE_DIR = 'COMP3670-Project'; // in your Delta home folder
+const REMOTE_DIR = 'COMP3670-Project';
 const port = process.env.DELTA_PORT ?? '36722';
 const savedUserFile = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.delta-user');
 
@@ -22,6 +15,7 @@ if (!/^\d+$/.test(port)) {
   process.exit(1);
 }
 
+//login helpers
 async function getUwinId() {
   if (process.env.UWIN_ID) return process.env.UWIN_ID.trim();
   if (existsSync(savedUserFile)) return readFileSync(savedUserFile, 'utf8').trim();
@@ -63,17 +57,15 @@ if (!(await canReach(HOST, 22))) {
 }
 console.log('yes.');
 
-// Runs in Delta's login shell. Kept free of "!" and double quotes so any shell (bash or tcsh) accepts it.
+//connect over ssh
 const remote =
   `bash -lc 'test -d ~/${REMOTE_DIR}/.git || { echo; echo Delta is not set up yet: see README, section Hosting on Delta.; exit 3; }; ` +
   `cd ~/${REMOTE_DIR} && SERVER_PORT=${port} bash scripts/delta/start.sh'`;
 
 console.log(`Logging in to ${HOST} as ${user} (enter your UWindsor password if asked)...`);
 
-// -t gives the remote side a terminal, so Ctrl+C here stops the server there.
 const ssh = spawn('ssh', ['-t', `${user}@${HOST}`, remote], { stdio: 'inherit' });
 
-// Let Ctrl+C reach ssh (and the server) instead of killing this launcher first.
 process.on('SIGINT', () => {});
 
 ssh.on('error', (err) => {
@@ -83,7 +75,6 @@ ssh.on('error', (err) => {
   process.exit(1);
 });
 ssh.on('exit', (code) => {
-  // 3 = Delta not set up yet (message already shown); 255 = ssh itself failed (login, network).
   if (code !== 3 && code !== 255) console.log('\nServer stopped.');
   process.exit(code ?? 0);
 });

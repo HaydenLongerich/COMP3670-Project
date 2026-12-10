@@ -1,18 +1,9 @@
-// Socket.IO glue for local multiplayer tables (see manager.ts for the rules).
-//
-// Same shape as the TCP server in Lect3 slides 35-38: the server listens on one port, every
-// player gets their own connection socket (io.on('connection') in socket.ts), and each request
-// read from that socket gets a reply. Here every reply carries an HTTP-style status code.
 import type { AppSocket, IO } from '../socket';
 import { reply } from '../replies';
 import { TableError, TableManager, type TableOptions } from './manager';
 import { connectionInfo } from './network';
 import { isRoomMember, listRoomMemberIds } from '../db/chat';
 
-/**
- * The one TableManager for this server. Everything goes to `user:<id>` rooms, so every tab a
- * player has open sees the same table, and each player gets only the lobby list they may see.
- */
 export function createTableManager(
   io: IO,
   roomOfUser: (userId: string) => string,
@@ -30,12 +21,12 @@ export function createTableManager(
   );
 }
 
+//Table events
 export function registerTableHandlers(socket: AppSocket, tables: TableManager): void {
   const { user } = socket.data;
 
   const handle = <T>(event: string, ack: unknown, work: () => T) => reply(user, event, ack, work);
 
-  // Whether this socket (tab) is looking at the lobby, so it can be counted out again.
   let watching = false;
   const unwatch = () => {
     if (!watching) return;

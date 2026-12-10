@@ -1,18 +1,4 @@
 #!/usr/bin/env bash
-# One-time setup of Handshake on the group VM (grp22.cs.uwindsor.ca).
-# Run from your home folder on the VM:   sudo bash setup.sh
-#
-# What it does (safe to run again; finished steps are skipped):
-#   1. Installs Nginx, git and Node 24 (Node goes in /usr/local, from nodejs.org).
-#   2. Creates a locked-down system user "handshake" that runs the app.
-#   3. Makes a read-only GitHub deploy key and waits for you to add it to the repo.
-#   4. Clones the repo to /opt/handshake/app, installs packages and builds.
-#   5. Installs the app as a systemd service (always on, restarts if it crashes),
-#      plus a timer that checks GitHub main every 5 minutes and redeploys new commits.
-#   6. Puts Nginx in front with the school's SSL certificate (HTTPS + WebSockets).
-#
-# Override anything with environment variables, e.g.
-#   sudo CERT=/path/fullchain.pem KEY=/path/private.key bash setup.sh
 set -euo pipefail
 
 REPO="${REPO:-git@github.com:HaydenLongerich/COMP3670-Project.git}"
@@ -32,7 +18,6 @@ die() { printf '\n\033[1;31mError: %s\033[0m\n' "$*" >&2; exit 1; }
 [ "$(id -u)" -eq 0 ] || die "Run this with sudo:  sudo bash setup.sh"
 command -v apt-get >/dev/null || die "This script expects Ubuntu/Debian (apt-get). Tell Hayden which Linux this VM runs."
 
-# --- 1. Packages ---------------------------------------------------------------------------
 say "Installing Nginx, git and tools"
 apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nginx git curl ca-certificates xz-utils >/dev/null
@@ -56,7 +41,6 @@ if ! node_ok; then
 fi
 echo "Node $(node -v), npm $(npm -v)"
 
-# --- 2. App user and folders ---------------------------------------------------------------
 if ! id "$APP_USER" >/dev/null 2>&1; then
   say "Creating system user '$APP_USER'"
   useradd --system --home-dir "$APP_HOME" --create-home --shell /usr/sbin/nologin "$APP_USER"
@@ -64,7 +48,6 @@ fi
 install -d -o "$APP_USER" -g "$APP_USER" -m 750 "$APP_HOME" "$DATA_DIR"
 as_app() { runuser -u "$APP_USER" -- "$@"; }
 
-# --- 3. Deploy key -------------------------------------------------------------------------
 KEY_FILE=$APP_HOME/.ssh/id_ed25519
 if [ ! -f "$KEY_FILE" ]; then
   say "Making a read-only GitHub deploy key for the VM"
@@ -72,11 +55,7 @@ if [ ! -f "$KEY_FILE" ]; then
   as_app ssh-keygen -t ed25519 -N "" -C "grp22-vm-deploy" -f "$KEY_FILE" >/dev/null
 fi
 
-# Reach GitHub over SSH: port 22 if it answers, else GitHub's port-443 SSH (some campus networks
-# stall one of them). Short timeouts so nothing hangs forever.
 SSH_CFG=$APP_HOME/.ssh/config
-# ssh always exits non-zero here (no shell access, or key not added yet), so capture its output
-# first and only look at the text; piping it straight into grep fails under 'set -o pipefail'.
 reach() {
   local out
   out=$(as_app timeout 20 ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
@@ -107,7 +86,6 @@ if [ ! -d "$APP_DIR/.git" ]; then
     read -r -p "Press Enter once it's added (Ctrl+C to stop)... " _
   done
 
-  # --- 4. Clone and build ------------------------------------------------------------------
   say "Cloning $BRANCH to $APP_DIR"
   as_app git clone --branch "$BRANCH" "$REPO" "$APP_DIR"
 fi
@@ -117,7 +95,6 @@ cd "$APP_DIR"
 as_app npm ci --no-audit --no-fund
 as_app npm run build
 
-# --- 5. Settings, service and auto-update --------------------------------------------------
 if [ ! -f "$ENV_FILE" ]; then
   say "Writing $ENV_FILE"
   cat > "$ENV_FILE" <<EOF
@@ -139,7 +116,6 @@ systemctl daemon-reload
 systemctl enable --now handshake.service
 systemctl enable --now handshake-update.timer
 
-# --- 6. Nginx with the school's certificate ------------------------------------------------
 pick() { find "$1" -maxdepth 1 -type f \( "${@:2}" \) 2>/dev/null | sort | head -1; }
 CERT="${CERT:-$(pick "$CERT_DIR" -iname '*fullchain*')}"
 CERT="${CERT:-$(pick "$CERT_DIR" \( -iname '*.crt' -o -iname '*.pem' -o -iname '*.cer' \) -not -iname '*key*' -not -iname '*chain*')}"
@@ -167,7 +143,6 @@ if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
   ufw allow 'Nginx Full' >/dev/null
 fi
 
-# --- Check ---------------------------------------------------------------------------------
 sleep 2
 if curl -fsS --max-time 5 http://127.0.0.1:3001/api/health >/dev/null; then
   say "Done! Handshake is running at https://$DOMAIN"

@@ -1,4 +1,3 @@
-
 * {
     box-sizing: border-box;
 }
@@ -10,8 +9,6 @@ body {
     color: white;
     background: #080d1c;
 }
-
-/* Header */
 
 header {
     height: 75px;
@@ -39,8 +36,6 @@ nav a {
 nav a:hover {
     color: #20d9ff;
 }
-
-/* Sidebar */
 
 .sidebar {
     position: fixed;
@@ -80,8 +75,6 @@ nav a:hover {
     color: white;
 }
 
-/* Main page */
-
 main {
     margin-left: 220px;
     min-height: calc(100vh - 75px);
@@ -112,8 +105,6 @@ h1 span {
     font-size: 15px;
     margin-bottom: 35px;
 }
-
-/* Game layout */
 
 .game-area {
     display: flex;
@@ -167,8 +158,6 @@ h1 span {
     margin-bottom: 45px;
 }
 
-/* Gallows */
-
 #hangmanDrawing {
     width: 90%;
     max-height: 370px;
@@ -199,8 +188,6 @@ h1 span {
 .body-part.visible {
     visibility: visible;
 }
-
-/* Hidden word */
 
 #wordDisplay {
     display: flex;
@@ -234,8 +221,6 @@ h1 span {
     font-weight: bold;
     font-size: 20px;
 }
-
-/* Keyboard */
 
 #keyboard {
     display: flex;
@@ -289,8 +274,6 @@ h1 span {
     min-height: 22px;
 }
 
-/* Buttons */
-
 .controls {
     display: flex;
     justify-content: center;
@@ -324,8 +307,6 @@ h1 span {
     background: #293957;
     transform: translateY(-2px);
 }
-
-/* Responsive */
 
 @media (max-width: 1050px) {
     .sidebar {

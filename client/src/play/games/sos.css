@@ -1,6 +1,3 @@
-/* Live SOS: a paper-style grid in the site palette. Seat 1 (host) writes in peony, seat 2 in
-   caramel; each SOS is struck through in its maker's colour. */
-
 .play .sos.live {
   --seat0: var(--peony-ink, #c4129f);
   --seat1: var(--caramel-ink, #a75807);
@@ -122,9 +119,6 @@
     }
   }
 
-  /* The grid: cells with no gap, so the strike lines can be drawn in square units. */
-  /* The strike lines sit under the letters: the board colour is on .sos-grid, the SVG on top of
-     it, and the see-through cells (with their letters) on top of that. */
   .sos-grid {
     position: relative;
     width: fit-content;
@@ -168,7 +162,6 @@
     font-weight: 800;
     line-height: 1;
     color: var(--ink, #1f1720);
-    /* A halo in the board colour keeps a letter readable where a line crosses it. */
     text-shadow:
       0 0 3px var(--grid-bg),
       0 0 3px var(--grid-bg),
@@ -192,7 +185,6 @@
     box-shadow: inset 0 0 0 2px var(--mustard, #ffdc5e);
   }
 
-  /* On your turn, empty squares show the letter you'd write. */
   .your-turn .cell:not(:disabled):hover {
     background: var(--surface-soft, #fbf8fa);
   }

@@ -1,4 +1,3 @@
-
 * {
     box-sizing: border-box;
 }
@@ -10,8 +9,6 @@ body {
     color: white;
     font-family: Arial, sans-serif;
 }
-
-/* Header */
 
 header {
     height: 75px;
@@ -49,8 +46,6 @@ nav button.active {
     border-color: #20d9ff;
     color: #20d9ff;
 }
-
-/* Sidebar */
 
 .sidebar {
     position: fixed;
@@ -113,8 +108,6 @@ nav button.active {
     background: #48203e;
 }
 
-/* Main */
-
 main {
     margin-left: 220px;
     padding: 35px;
@@ -150,8 +143,6 @@ h1 span {
     color: #a9b5cc;
     margin-bottom: 35px;
 }
-
-/* Main game area */
 
 .game-layout {
     display: flex;
@@ -223,8 +214,6 @@ h1 span {
     cursor: default;
     box-shadow: none;
 }
-
-/* Score cards */
 
 .score-area {
     width: 230px;
@@ -300,8 +289,6 @@ h1 span {
     margin-top: 30px;
     color: #efc078;
 }
-
-/* Profile */
 
 .profile-card {
     max-width: 750px;
@@ -435,8 +422,6 @@ h1 span {
     color: white;
     cursor: pointer;
 }
-
-/* Responsive */
 
 @media (max-width: 1000px) {
     .game-layout {

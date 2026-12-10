@@ -1,4 +1,3 @@
-
 * {
     box-sizing: border-box;
 }
@@ -10,8 +9,6 @@ body {
     color: white;
     background: #080d1c;
 }
-
-/* Header */
 
 header {
     height: 75px;
@@ -45,8 +42,6 @@ nav a.active-nav {
     border-bottom: 2px solid #20d9ff;
     padding-bottom: 8px;
 }
-
-/* Sidebar */
 
 .sidebar {
     position: fixed;
@@ -86,8 +81,6 @@ nav a.active-nav {
     color: white;
 }
 
-/* Main */
-
 main {
     margin-left: 220px;
     min-height: calc(100vh - 75px);
@@ -118,8 +111,6 @@ h1 span {
     margin-bottom: 30px;
 }
 
-/* Main game layout */
-
 .game-area {
     display: flex;
     justify-content: center;
@@ -128,8 +119,6 @@ h1 span {
     max-width: 1200px;
     margin: 0 auto;
 }
-
-/* Player cards */
 
 .player-card {
     width: 185px;
@@ -189,8 +178,6 @@ h1 span {
     text-shadow: 0 0 12px #ff55d8;
 }
 
-/* Quiz panel */
-
 .quiz-panel {
     flex: 1;
     max-width: 620px;
@@ -209,8 +196,6 @@ h1 span {
     font-size: 16px;
     margin: 0 0 20px;
 }
-
-/* Timer */
 
 .timer {
     width: 85px;
@@ -245,8 +230,6 @@ h1 span {
     box-shadow: 0 0 10px #20d9ff;
 }
 
-/* Question */
-
 .category {
     color: #20d9ff;
     font-size: 15px;
@@ -261,8 +244,6 @@ h1 span {
     min-height: 75px;
     margin: 0 0 25px;
 }
-
-/* Answer buttons */
 
 #answers {
     display: grid;
@@ -303,8 +284,6 @@ h1 span {
     cursor: default;
 }
 
-/* Status and next button */
-
 #status {
     color: #ffdd58;
     font-weight: bold;
@@ -333,8 +312,6 @@ h1 span {
     background: #293957;
     box-shadow: 0 0 10px #20d9ff66;
 }
-
-/* Bottom controls */
 
 .bottom-controls {
     display: flex;
@@ -365,8 +342,6 @@ h1 span {
 .bottom-controls button:hover {
     background: #293957;
 }
-
-/* Responsive */
 
 @media (max-width: 1100px) {
     .sidebar {

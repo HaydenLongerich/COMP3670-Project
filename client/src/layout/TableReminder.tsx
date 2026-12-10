@@ -6,12 +6,6 @@ import { api, toastError } from '../play/api';
 
 type MyTable = NonNullable<FriendPresence['table']>;
 
-/**
- * A strip under the top bar on every page while you're still sitting at a table somewhere else:
- * which table, what's happening there, and buttons to go back or leave. Hidden on that table's
- * own page. Asks the server (table:mine) when the page changes, after a reconnect, and whenever
- * something happens at the table (table:state is pushed to all of your tabs).
- */
 export default function TableReminder({ signedIn }: { signedIn: boolean }) {
   const { pathname } = useLocation();
   const [mine, setMine] = useState<MyTable | null>(null);
@@ -24,14 +18,12 @@ export default function TableReminder({ signedIn }: { signedIn: boolean }) {
     if (reply.ok) setMine(reply.data);
   }, []);
 
-  // Check again on every page change (in a callback, so the state update is async).
   useEffect(() => {
     if (!signedIn) return;
     const timer = setTimeout(() => void refresh(), 0);
     return () => clearTimeout(timer);
   }, [signedIn, pathname, refresh]);
 
-  // ...and whenever the table changes or the connection comes back.
   useEffect(() => {
     if (!signedIn) return;
     const onChange = () => void refresh();
@@ -43,7 +35,6 @@ export default function TableReminder({ signedIn }: { signedIn: boolean }) {
     };
   }, [signedIn, refresh]);
 
-  // Reset the "are you sure?" step after a few seconds.
   useEffect(() => {
     if (!confirming) return;
     const timer = setTimeout(() => setConfirming(false), 4000);
@@ -58,7 +49,6 @@ export default function TableReminder({ signedIn }: { signedIn: boolean }) {
     : 'your room is waiting for you';
 
   async function leave() {
-    // Leaving mid-game forfeits it, so that takes a second click.
     if (playing && !confirming) {
       setConfirming(true);
       return;

@@ -1,13 +1,8 @@
-// The Battleship "toy boat": a chunky top-down ship with a pointed bow, cabins and portholes,
-// an ink outline and a hard offset shadow, in the site's sunset colours. Colours come from CSS
-// (battleship.css), so light and dark mode share this drawing.
 import type { CSSProperties } from 'react';
 
-/** One square is 40 units wide; the gap between squares is about 3/32 of a square. */
 const UNIT = 40;
 const STEP = UNIT * (1 + 3 / 32);
 
-/** Hull colour by ship length: the five game-tile colours, biggest ship first. */
 export const shipColor = (length: number) =>
   ['var(--mustard)', 'var(--caramel)', 'var(--cotton-candy)', 'var(--carnation)', 'var(--peony)'][
     Math.min(Math.max(length, 1), 5) - 1
@@ -23,7 +18,6 @@ function hullPath(width: number) {
   );
 }
 
-/** A zig-zag across a sunk ship. */
 function crackPath(width: number) {
   let d = 'M6 20';
   for (let x = 10, n = 0; x < width - 8; x += 9, n++) d += ` L${x} ${n % 2 ? 16 : 24}`;
@@ -34,7 +28,6 @@ export function ToyShip({ length, sunk = false }: { length: number; sunk?: boole
   const width = UNIT + (length - 1) * STEP;
   const hull = hullPath(width);
   const centers = Array.from({ length }, (_, j) => j * STEP + UNIT / 2);
-  // One cabin per two squares.
   const cabins = Array.from({ length: Math.ceil(length / 2) }, (_, k) => {
     const x = k * 2 * STEP + 10;
     const span = Math.min(2 * STEP, width - k * 2 * STEP) - 26;

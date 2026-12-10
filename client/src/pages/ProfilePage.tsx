@@ -4,7 +4,6 @@ import { TABLE_GAMES, type GameRecord, type ProfileGame, type PublicUser } from 
 import { useProfileStats } from './useProfileStats';
 import { initials } from '../initials';
 
-/** The game's display name (chess isn't a table game, so it has no entry there). */
 function gameName(game: ProfileGame['game']): string {
   return game in TABLE_GAMES ? TABLE_GAMES[game as keyof typeof TABLE_GAMES].name : game;
 }
@@ -16,7 +15,6 @@ const RESULT_TEXT: Record<ProfileGame['result'], string> = {
   abandoned: 'Stopped',
 };
 
-/** "5 min ago", "3 h ago", "yesterday", or the date. */
 function timeAgo(iso: string | null): string {
   if (!iso) return '';
   const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -31,7 +29,6 @@ function timeAgo(iso: string | null): string {
 const percent = (part: number, whole: number) =>
   whole === 0 ? 0 : Math.round((part / whole) * 100);
 
-/** One game's record, with a bar split into wins, draws and losses. */
 function GameRow({ record }: { record: GameRecord }) {
   const played = record.wins + record.losses + record.draws;
   return (
@@ -78,7 +75,6 @@ function HistoryRow({ game }: { game: ProfileGame }) {
   );
 }
 
-/** Who is logged in (from the session cookie). Checked again whenever sign-in changes. */
 function useMe(signedIn: boolean): PublicUser | null {
   const [me, setMe] = useState<PublicUser | null>(null);
   useEffect(() => {
@@ -96,8 +92,7 @@ function useMe(signedIn: boolean): PublicUser | null {
   return signedIn ? me : null;
 }
 
-// Profile: who you are, your numbers, and connection details. Stats, record by game and
-// recent games come from the saved matches (GET /api/profile). Signed out, it's the login page.
+//profile page
 export default function ProfilePage({
   signedIn,
   loginPanel,
@@ -108,13 +103,11 @@ export default function ProfilePage({
   const me = useMe(signedIn);
   const navigate = useNavigate();
   const location = useLocation();
-  // Sent here from Play, Chat or Friends? Go back there once logged in.
   const from = (location.state as { from?: string } | null)?.from;
   useEffect(() => {
     if (me && from) void navigate(from, { replace: true });
   }, [me, from, navigate]);
   const { stats, error } = useProfileStats(me !== null);
-  /** A number, or a dash while loading (or if it couldn't be loaded). */
   const show = (n: number | undefined) => (n === undefined ? '–' : n);
   const since = stats?.memberSince
     ? new Date(stats.memberSince).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })

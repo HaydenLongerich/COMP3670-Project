@@ -27,14 +27,11 @@ import './play.css';
 import './room.css';
 import './room-pop.css';
 
-/** /play/:code — one table: scoreboard, proposals, the game, End Series. */
 export default function TablePage() {
   const { code = '' } = useParams();
-  // key: going to another table starts a fresh screen (and a fresh join).
   return <TableScreen key={code} code={code.toUpperCase()} />;
 }
 
-/** The band's big title when no game is on the table. */
 function statusTitle(table: TableView): string {
   switch (table.status) {
     case 'waiting':
@@ -62,15 +59,14 @@ function statusLine(table: TableView): string {
   }
 }
 
+//table screen
 function TableScreen({ code }: { code: string }) {
   const navigate = useNavigate();
   const { view, error, connected } = useTable(code);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState<'forfeit' | 'leave' | null>(null);
-  /** The drawer's tab; until picked, Series once a game has been played, else Room. */
   const [drawerTab, setDrawerTab] = useState<'series' | 'room' | null>(null);
 
-  /** Send a request; buttons are disabled until the reply comes back. */
   async function run<T>(request: () => Promise<TableReply<T>>): Promise<TableReply<T>> {
     setBusy(true);
     try {
@@ -87,7 +83,6 @@ function TableScreen({ code }: { code: string }) {
     if (reply.ok) navigate('/play');
   }
 
-  /** Two clicks for anything you can't undo. */
   function confirmThen(action: 'forfeit' | 'leave', doIt: () => void) {
     if (confirming === action) {
       setConfirming(null);
@@ -120,7 +115,6 @@ function TableScreen({ code }: { code: string }) {
   }
 
   const playing = view.status === 'playing';
-  // Gave up a game that goes on without you (Trivia with three or more): nothing to forfeit.
   const live = view.game;
   const out = playing && live?.game === 'trivia' && live.view.out[view.you] === true;
   const othersHere = othersAt(view).length > 0;
@@ -148,9 +142,6 @@ function TableScreen({ code }: { code: string }) {
   const kicker = `Room ${view.code}${playing ? ` · game ${view.history.length + 1}` : ''}`;
   const tab = drawerTab ?? (view.history.length > 0 ? 'series' : 'room');
 
-  // Rail and drawer: the players down a slim rail on the left, the game in the middle under
-  // one header line, and the series and room details in a drawer on the right. Sized to the
-  // window, so the page never scrolls; only a game too big for its space scrolls inside it.
   return (
     <div className="page play table-page room">
       <nav className="room-rail" aria-label="Players">
@@ -295,7 +286,6 @@ function TableScreen({ code }: { code: string }) {
 
 const SEAT_COLORS = ['seat0', 'seat1', 'seat2', 'seat3'];
 
-/** One seat in the rail: an avatar with the series points on it, or a dashed open seat. */
 function RailSeat({ table, seat }: { table: TableView; seat: Seat }) {
   const player = table.players[seat];
   if (!player) {
@@ -327,7 +317,7 @@ function RailSeat({ table, seat }: { table: TableView; seat: Seat }) {
   );
 }
 
-/** The running (or last finished) game, drawn by that game's board. */
+//game area
 function GameArea({ table, onMove }: { table: TableView; onMove: (move: GameMove) => void }) {
   const ref = useRef<HTMLElement>(null);
   useFitToStage(ref);
@@ -352,14 +342,9 @@ function GameArea({ table, onMove }: { table: TableView; onMove: (move: GameMove
   );
 }
 
-/** Below this a board gets too small to play, so the stage scrolls instead. */
 const MIN_BOARD_SCALE = 0.5;
 
-/**
- * Shrink a board that is bigger than the room's stage so the whole game fits without
- * scrolling, keeping its proportions (CSS zoom, so clicks and layout stay right). Re-checked
- * when the window resizes or the board changes (Battleship's placing and firing phases differ).
- */
+//Fit board
 function useFitToStage(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current;

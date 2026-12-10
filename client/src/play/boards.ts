@@ -14,18 +14,15 @@ import type {
   TableView,
 } from '@group22/shared';
 
-/** What every live game board gets from the table page. */
 export interface BoardProps<G extends PlayableGame> {
   view: GameViewMap[G];
   table: TableView;
-  /** The game has finished: show the final position, no more moves. */
   over: boolean;
-  /** Once over: who won (null = draw). */
   winner: Seat | null;
   send: (move: GameMoveMap[G]) => void;
 }
 
-/** The live board for each game. Each game's step adds one line here. */
+//board per game
 export const BOARDS: { [G in PlayableGame]: ComponentType<BoardProps<G>> } = {
   battleship: BattleshipBoard,
   connect4: Connect4Board,
@@ -37,7 +34,6 @@ export const BOARDS: { [G in PlayableGame]: ComponentType<BoardProps<G>> } = {
 
 export const isPlayable = (game: TableGame): boolean => game in BOARDS;
 
-/** The table's current game without its per-game types, for code that handles any game. */
 export interface AnyGame {
   game: TableGame;
   id: number;
@@ -59,7 +55,6 @@ interface AnyBoardProps {
 
 const anyBoards = BOARDS as unknown as Partial<Record<TableGame, ComponentType<AnyBoardProps>>>;
 
-/** Draw the board for any game, or nothing if that game isn't built yet. */
 export function renderBoard(game: TableGame, props: AnyBoardProps): ReactNode {
   const Board = anyBoards[game];
   return Board ? createElement(Board, props) : null;

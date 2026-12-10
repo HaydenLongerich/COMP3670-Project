@@ -1,4 +1,3 @@
-// Tic Tac Toe rules. X moves first; who gets X is random each game.
 import type { Seat, TicTacToeMove, TicTacToeView } from '@group22/shared';
 import {
   conflict,
@@ -10,7 +9,6 @@ import {
   type GameEngine,
 } from '../engine';
 
-/** Every way to get three in a row: rows, columns, diagonals. */
 export const LINES = [
   [0, 1, 2],
   [3, 4, 5],
@@ -31,6 +29,7 @@ export interface TicTacToeState {
   winLine: number[] | null;
 }
 
+//Tic tac toe engine
 export const ticTacToe: GameEngine<TicTacToeState, TicTacToeMove, TicTacToeView> = {
   create(ctx) {
     const x = randomSeat(ctx.random);

@@ -1,27 +1,19 @@
 import { TABLE_GAMES, TABLE_GAME_ORDER, type TableGame } from '@group22/shared';
 
-// The games as shown on Home and the Play page's game shelf. Names, points and
-// blurbs come from the server's game list (TABLE_GAMES), so they always match what a
-// live table plays. Every game is played at a live table, so every card leads to /play.
 export interface GameInfo {
   key: TableGame;
   name: string;
   players: string;
   description: string;
   points: number;
-  /** Pale card background, and a deeper shade of the same palette colour for text on it. */
   tint: string;
   ink: string;
-  /** The deeper corner colour of the card's frosted tile. */
   deep: string;
-  /** Two palette colours for the wallpaper behind the game's icon. */
   wall: [string, string];
 }
 
 type Look = Pick<GameInfo, 'players' | 'tint' | 'ink' | 'deep' | 'wall'>;
 
-// One palette colour per game (Peony, Carnation, Cotton Candy, Caramel, Mustard), with the
-// next one along for its wallpaper. Logos are drawn by components/GameIcon.tsx (no emojis).
 const LOOK: Record<TableGame, Look> = {
   tictactoe: {
     players: '2 players',
@@ -67,7 +59,7 @@ const LOOK: Record<TableGame, Look> = {
   },
 };
 
-/** In order of points, like everywhere else (TABLE_GAME_ORDER). */
+//Game list
 export const GAMES: GameInfo[] = TABLE_GAME_ORDER.map((key) => ({
   key,
   name: TABLE_GAMES[key].name,

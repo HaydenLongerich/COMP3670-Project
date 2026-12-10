@@ -3,7 +3,6 @@ import { TABLE_GAMES, TRIVIA_ANSWER_MS, type Seat, type TriviaView } from '@grou
 import type { BoardProps } from '../boards';
 import { useRtt } from '../rtt';
 import { CheckIcon, CrossIcon } from '../../components/GameIcon';
-// Hayden's styles from the Trivia Royale mockup page, so the live board looks the same.
 import '../../games/TriviaRoyale.css';
 import './trivia.css';
 import { initials } from '../../initials';
@@ -11,15 +10,7 @@ import { initials } from '../../initials';
 const LETTERS = ['A', 'B', 'C', 'D'];
 const POINTS = TABLE_GAMES.trivia.points;
 
-/**
- * Time left in the current phase, counting down on this computer.
- *
- * The server measured `msLeft` when it sent the update, and the update then spent a while on
- * the way here (processing, queueing, transmission and propagation delay, Lect-1 slides
- * 26-30). One-way delay can't be measured without synced clocks, so we take half of
- * EstimatedRTT (Lect4 slide 33), assuming the trip takes as long both ways. The countdown
- * restarts only when a new update arrives, not each time the RTT estimate moves.
- */
+//countdown
 function useCountdown(msLeft: number, seq: number, running: boolean): number {
   const rtt = useRtt();
   const start = Math.max(0, msLeft - (rtt.estimated ?? 0) / 2);
@@ -43,7 +34,6 @@ type Tone = 'gold' | 'good' | 'bad';
 
 const CARD_CLASS = ['player-one', 'player-two', 'player-three', 'player-four'];
 
-/** One player's card: name, score, and how they're doing on this question. */
 function PlayerCard(props: { seat: Seat; label: string; score: number; note: [string, Tone] }) {
   const [note, tone] = props.note;
   return (
@@ -59,14 +49,12 @@ function PlayerCard(props: { seat: Seat; label: string; score: number; note: [st
   );
 }
 
-/** Live Trivia Royale: the same 10 questions for everyone (2-4 players), 15 seconds each. */
+//trivia board
 export default function TriviaBoard({ view, table, over, winner, send }: BoardProps<'trivia'>) {
   const you = table.you;
-  /** Everyone who started this game, by seat. */
   const seats = view.scores.map((_, seat) => seat);
   const others = seats.filter((seat) => seat !== you);
   const name = (seat: Seat) => table.players[seat]?.user.username ?? `Player ${seat + 1}`;
-  /** Still answering this question: in the game and not answered yet. */
   const thinking = others.filter((seat) => !view.out[seat] && !view.answered[seat]);
   const done = view.phase === 'done';
   const asking = !over && view.phase === 'question';
@@ -74,7 +62,6 @@ export default function TriviaBoard({ view, table, over, winner, send }: BoardPr
   const left = useCountdown(view.msLeft, table.seq, asking || revealing);
   const seconds = Math.ceil(left / 1000);
 
-  // Your click shows straight away; the server's reply (yourAnswer) confirms it.
   const [sent, setSent] = useState<{ number: number; choice: number } | null>(null);
   const yours = view.yourAnswer ?? (sent?.number === view.number ? sent.choice : null);
   const timeUp = asking && left <= 0;
@@ -87,7 +74,6 @@ export default function TriviaBoard({ view, table, over, winner, send }: BoardPr
     send({ choice });
   };
 
-  // What each seat picked, once it's revealed.
   const pickOf = (seat: Seat) => (seat === you ? view.yourAnswer : (reveal?.picks[seat] ?? null));
 
   const result = (): string => {
@@ -123,13 +109,11 @@ export default function TriviaBoard({ view, table, over, winner, send }: BoardPr
       if (pick === null) return ['No answer', 'bad'];
       return pick === reveal.correct ? ['Correct', 'good'] : ['Wrong', 'bad'];
     }
-    // Before the reveal you only learn *that* they answered, never what.
     const answered = seat === you ? yours !== null : view.answered[seat];
     if (answered) return ['Answered', 'good'];
     return timeUp ? ['No answer', 'bad'] : ['Thinking…', 'gold'];
   };
 
-  // The timer circle: seconds left to answer, then a tick or a cross for your answer.
   let timer: ReactNode = String(seconds);
   let timerTone: Tone = 'gold';
   if (done || over) timer = <CheckIcon size={34} />;
@@ -150,7 +134,6 @@ export default function TriviaBoard({ view, table, over, winner, send }: BoardPr
     />
   );
 
-  // Cards on both sides of the quiz: even seats on the left, odd seats on the right.
   const side = (parity: number) => (
     <div className="trivia-side">{seats.filter((seat) => seat % 2 === parity).map(card)}</div>
   );
@@ -223,12 +206,10 @@ interface Tag {
   label: string;
 }
 
-/** The four answers. At the reveal: the right one in green, your wrong pick in red. */
 function Answers(props: {
   view: TriviaView;
   yours: number | null;
   locked: boolean;
-  /** Everyone's name tag, by seat. */
   tags: Tag[];
   onChoose: (choice: number) => void;
 }) {

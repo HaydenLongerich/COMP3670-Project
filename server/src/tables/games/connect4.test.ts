@@ -5,12 +5,10 @@ import { connect4, type Connect4State } from './connect4';
 
 const ctx = (random = 0.1) => ({ now: 0, random: () => random });
 
-/** A new game where seat 0 is red (moves first). */
 function newGame(): Connect4State {
   return connect4.create(ctx(0.1));
 }
 
-/** Play columns in order, alternating turns. Fails the test if any move is refused. */
 function play(state: Connect4State, columns: number[]) {
   for (const column of columns) {
     const refused = connect4.move(state, state.turn, { column }, ctx());
@@ -43,11 +41,11 @@ test('four in a row wins: horizontal, vertical and both diagonals', () => {
   play(vertical, [0, 1, 0, 1, 0, 1, 0]);
   assert.deepEqual(connect4.outcome(vertical), { winner: 0 });
 
-  const diagonal = newGame(); // red builds / from (5,0) to (2,3)
+  const diagonal = newGame();
   play(diagonal, [0, 1, 1, 2, 2, 3, 2, 3, 3, 6, 3]);
   assert.deepEqual(connect4.outcome(diagonal), { winner: 0 });
 
-  const antiDiagonal = newGame(); // red builds \ from (2,0) to (5,3)
+  const antiDiagonal = newGame();
   play(antiDiagonal, [3, 2, 2, 1, 1, 0, 1, 0, 0, 6, 0]);
   assert.deepEqual(connect4.outcome(antiDiagonal), { winner: 0 });
 });
@@ -61,7 +59,6 @@ test('moving out of turn is 403, a full column is 409', () => {
 
 test('a full board with no four in a row is a draw', () => {
   const state = newGame();
-  // A known drawn position (A = seat 0, B = seat 1) with only the top-right cell empty.
   const rows = ['AABBAA.', 'BBAABBA', 'AABBAAB', 'BBAABBA', 'AABBAAB', 'BBAABBA'];
   state.grid = rows.map((row) => [...row].map((ch) => (ch === '.' ? null : ch === 'A' ? 0 : 1)));
   state.turn = 1;

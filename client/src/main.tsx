@@ -7,9 +7,9 @@ import './index.css';
 import './theme-dark.css';
 import './theme-pop.css';
 
-// Hover and click sounds on every button and link (sounds.ts).
 installUiSounds();
 
+//start app
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>

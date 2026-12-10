@@ -1,4 +1,3 @@
-// Connect 4 rules. Red moves first; who gets red is random each game.
 import {
   CONNECT4_COLS as COLS,
   CONNECT4_ROWS as ROWS,
@@ -17,7 +16,6 @@ import {
 } from '../engine';
 
 export interface Connect4State {
-  /** Row 0 is the top. */
   grid: (Seat | null)[][];
   red: Seat;
   turn: Seat;
@@ -27,7 +25,7 @@ export interface Connect4State {
   last: { row: number; col: number } | null;
 }
 
-/** The line of 4 or more through (row, col), in any of the 4 directions, or null. */
+//Find four in a row
 export function winningLine(
   grid: (Seat | null)[][],
   row: number,
@@ -36,10 +34,10 @@ export function winningLine(
   const who = grid[row][col];
   if (who === null) return null;
   const directions = [
-    [0, 1], // horizontal
-    [1, 0], // vertical
-    [1, 1], // diagonal \
-    [1, -1], // diagonal /
+    [0, 1],
+    [1, 0],
+    [1, 1],
+    [1, -1],
   ];
   for (const [dr, dc] of directions) {
     const cells: [number, number][] = [[row, col]];
@@ -57,6 +55,7 @@ export function winningLine(
   return null;
 }
 
+//connect 4 engine
 export const connect4: GameEngine<Connect4State, Connect4Move, Connect4View> = {
   create(ctx) {
     const red = randomSeat(ctx.random);
@@ -78,7 +77,6 @@ export const connect4: GameEngine<Connect4State, Connect4Move, Connect4View> = {
   move(state, seat, { column }) {
     if (seat !== state.turn) return notYourTurn();
 
-    // The disc falls to the lowest empty row in that column.
     let row = -1;
     for (let r = ROWS - 1; r >= 0; r--) {
       if (state.grid[r][column] === null) {
@@ -95,7 +93,7 @@ export const connect4: GameEngine<Connect4State, Connect4Move, Connect4View> = {
       state.winner = seat;
       state.winLine = line;
     } else if (state.grid[0].every((cell) => cell !== null)) {
-      state.full = true; // top row full = board full = draw
+      state.full = true;
     } else {
       state.turn = otherSeat(seat);
     }
