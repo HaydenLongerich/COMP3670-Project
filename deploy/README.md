@@ -17,12 +17,13 @@ restarts. If a build fails, it goes back to the previous version and keeps runni
 
 ## One-time setup (Hayden, needs sudo)
 
-With the VPN on, copy the script to the VM and log in (PowerShell, project folder). The repo
-is private, so the VM can't download it from GitHub yet:
+With the VPN on, copy the script to the VM and log in (PowerShell, project folder). Replace
+YOUR-USERNAME with your account on the VM. The repo is private, so the VM can't download it
+from GitHub yet:
 
 ```powershell
-scp deploy/setup.sh longeri@grp22.cs.uwindsor.ca:~/setup.sh
-ssh longeri@grp22.cs.uwindsor.ca
+scp deploy/setup.sh YOUR-USERNAME@grp22.cs.uwindsor.ca:~/setup.sh
+ssh YOUR-USERNAME@grp22.cs.uwindsor.ca
 ```
 
 On the VM:
